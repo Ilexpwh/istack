@@ -1,42 +1,36 @@
 # Publishing
 
-The public repository is [Ilexpwh/context-ledger](https://github.com/Ilexpwh/context-ledger). GitHub repository creation requires a signed-in web or API session; SSH authentication supports Git fetch and push but cannot create a repository.
+The public repository is [Ilexpwh/ilex-stack](https://github.com/Ilexpwh/ilex-stack). Creating a GitHub repository needs a signed-in web or API session; SSH supports fetch and push but can't create a repository.
 
-For the first publication, create an empty **public** repository named `context-ledger` under `Ilexpwh` at [GitHub](https://github.com/new). Do not initialize it with a README, license or `.gitignore`: those files are already committed locally. Alternatively, use GitHub CLI after checking that its active account is `Ilexpwh`:
+## Before every release
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/package.py
+python3 scripts/validate.py --private-terms ~/.ilex/private-terms.txt
+python3 evals/routing/run.py
+claude plugin validate .claude-plugin/plugin.json
+claude plugin validate .claude-plugin/marketplace.json
+```
+
+`~/.ilex/private-terms.txt` is a local, never-committed list of words (employer, colleague, host and account names) that must not appear in the repository.
+
+## Version bump
+
+1. Set `VERSION` in `scripts/package.py` and in `skills/ledger/scripts/ledger.py`.
+2. Run `python3 scripts/package.py` to regenerate manifests.
+3. Add a CHANGELOG entry, commit, tag `vX.Y.Z`, push the tag, and create a GitHub release from it.
+
+## First publication
+
+Check that `gh` is using the right account, then create the empty repository and push over SSH:
 
 ```sh
 gh api user --jq .login
-gh repo create Ilexpwh/context-ledger --public --description 'Local goals, compact handoffs and Markdown retrieval for Codex and Claude Code'
-```
-
-From the local repository root, confirm the SSH identity and remote:
-
-```sh
-ssh -T git@github.com
-git remote -v
-```
-
-GitHub's successful SSH greeting should name `Ilexpwh`; the SSH check normally exits with status 1 because GitHub provides no interactive shell. If no `origin` exists, add it:
-
-```sh
-git remote add origin git@github.com:Ilexpwh/context-ledger.git
-```
-
-Inspect an existing remote before changing it. After the empty repository exists, publish the committed `main` branch over SSH:
-
-```sh
+gh repo create Ilexpwh/ilex-stack --public --description 'Delegate outcomes to coding agents. Trust the ledger. Done means seen working.'
+ssh -T git@github.com            # the greeting should name the publishing account
+git remote add origin git@github.com:Ilexpwh/ilex-stack.git
 git push -u origin main
 ```
 
-For later updates, run the checks in `AGENTS.md`, review and commit the changes, then run `git push`. Do not force-push over unrelated remote history.
-
-Users can register the GitHub marketplace:
-
-```sh
-claude plugin marketplace add ilexpwh/context-ledger
-claude plugin install context-ledger@context-ledger-marketplace
-codex plugin marketplace add ilexpwh/context-ledger
-codex plugin add context-ledger@context-ledger-marketplace
-```
-
-Publishing to a host's public directory is a separate process from publishing this GitHub repository. No directory submission is part of this project setup.
+Don't force-push over published history. Publishing to a host's public plugin directory is a separate process and isn't part of this setup.

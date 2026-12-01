@@ -1,0 +1,16 @@
+name: Bug
+description: A script, hook, installer or manifest misbehaves.
+labels: [bug]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands, inputs, and the exact output or error. Remove secrets.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: ilex-stack 0.1.0, Python 3.x, Claude Code / Codex version, OS

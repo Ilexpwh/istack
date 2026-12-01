@@ -1,0 +1,5 @@
+{"prompt": "build a project context ledger as the single source of truth for this run", "expect": "ledger"}
+{"prompt": "track W3 as merged and record the evidence file", "expect": "ledger"}
+{"prompt": "record the decision to use a token bucket and why", "expect": "ledger"}
+{"prompt": "status? is everything deployed?", "not": "ledger"}
+{"prompt": "draft a reply to the PM about the delay", "not": "ledger"}

@@ -1,0 +1,6 @@
+{"prompt": "fan these four issues out to parallel workers", "expect": "fan-out"}
+{"prompt": "spin up subagents for the api, docs and client slices, each in its own worktree", "expect": "fan-out"}
+{"prompt": "run the three fixes in parallel", "expect": "fan-out"}
+{"prompt": "what are those two subagents doing? are they stuck?", "expect": "fan-out"}
+{"prompt": "break the rate limiter outcome into issue-sized slices", "not": "fan-out"}
+{"prompt": "resume yesterday's run where the last session left off", "not": "fan-out"}

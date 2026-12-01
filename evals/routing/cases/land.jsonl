@@ -1,0 +1,8 @@
+{"prompt": "CI is red on my PR", "expect": "land"}
+{"prompt": "babysit PR 482 until the checks are green and it merges", "expect": "land"}
+{"prompt": "open a pull request for this branch and get it merged", "expect": "land"}
+{"prompt": "address the review comments on my pull request and push", "expect": "land"}
+{"prompt": "checks keep failing on the PR, fix CI", "expect": "land"}
+{"prompt": "is the fix actually working on staging now?", "not": "land"}
+{"prompt": "bump the api image digest in the gitops repo", "not": "land"}
+{"prompt": "review this diff for bugs before I open the PR", "not": "land"}

@@ -1,0 +1,6 @@
+{"prompt": "/threat-model the new tenant export feature", "expect": "threat-model"}
+{"prompt": "threat model this design before we start building", "expect": "threat-model"}
+{"prompt": "map the attack surface and abuse cases for the spec", "expect": "threat-model"}
+{"prompt": "what could go wrong if we give the agent tools to send email? prompt injection, permissions", "expect": "threat-model"}
+{"prompt": "is this diff safe? check for vulnerabilities", "not": "threat-model"}
+{"prompt": "draw the system overview diagram", "not": "threat-model"}

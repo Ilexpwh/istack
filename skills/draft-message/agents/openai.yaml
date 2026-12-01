@@ -1,0 +1,4 @@
+interface:
+  display_name: "Draft Message"
+  short_description: "Reply to a colleague in their language, from a file"
+  default_prompt: "Use $draft-message to draft a reply to this thread in the recipient's language."

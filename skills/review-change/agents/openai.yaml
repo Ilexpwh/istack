@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Change"
+  short_description: "Independent review with run-proven findings"
+  default_prompt: "Use $review-change to review this pull request with a fresh reviewer before merge."

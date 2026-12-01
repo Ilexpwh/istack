@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend UI"
+  short_description: "UI built to a reference, proven by screenshots"
+  default_prompt: "Use $frontend-ui to build this screen to match the reference and prove it with screenshots."

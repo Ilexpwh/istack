@@ -52,4 +52,4 @@ python3 -I "$LEDGER" checkpoint --task checkout-fix --from-file work/checkpoint.
 python3 -I "$LEDGER" resume --task checkout-fix
 ```
 
-Use the skill's bundled examples as a format guide, replacing the facts with actual observations. The CLI reference is [commands.md](../skills/context-ledger/references/commands.md).
+Use the skill's bundled examples as a format guide, replacing the facts with actual observations. The CLI reference is [commands.md](../skills/ledger/references/commands.md).

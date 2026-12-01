@@ -1,0 +1,6 @@
+{"prompt": "show me the work and tell me what it does and why", "expect": "show-the-work"}
+{"prompt": "explain this PR in plain words", "expect": "show-the-work"}
+{"prompt": "draw me the logic flow and a system overview", "expect": "show-the-work"}
+{"prompt": "walk me through what you changed", "expect": "show-the-work"}
+{"prompt": "review this PR and tell me if it's ready to merge", "not": "show-the-work"}
+{"prompt": "threat model the new upload feature before we build it", "not": "show-the-work"}

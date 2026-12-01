@@ -1,0 +1,6 @@
+{"prompt": "grill me on this plan", "expect": "grill"}
+{"prompt": "stress-test this design and poke holes in it", "expect": "grill"}
+{"prompt": "interview me until we agree what we're actually building", "expect": "grill"}
+{"prompt": "are we sure about this approach? what am I missing", "expect": "grill"}
+{"prompt": "write the definition of done for this outcome", "not": "grill"}
+{"prompt": "design the interface for the billing module", "not": "grill"}

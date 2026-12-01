@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "skills/context-ledger/scripts/ledger.py"
+CLI = ROOT / "skills/ledger/scripts/ledger.py"
 sys.path.insert(0, str(CLI.parent))
 import ledger
 

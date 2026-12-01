@@ -1,0 +1,7 @@
+{"prompt": "bump the helm values image for the api in the gitops repo", "expect": "deploy-safely"}
+{"prompt": "apply this terraform change to the shared cluster", "expect": "deploy-safely"}
+{"prompt": "change the kustomize overlay replicas for the worker and roll it out", "expect": "deploy-safely"}
+{"prompt": "sync the argo cd app with the new manifest, and keep a rollback ready", "expect": "deploy-safely"}
+{"prompt": "CI is red on my PR", "not": "deploy-safely"}
+{"prompt": "everything deployed?", "not": "deploy-safely"}
+{"prompt": "remove the stale worktrees from the old run", "not": "deploy-safely"}

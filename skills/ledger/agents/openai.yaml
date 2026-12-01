@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ledger"
+  short_description: "Durable goal, run tracker and evidence"
+  default_prompt: "Use $ledger to keep this outcome's goal, tracker and evidence current."

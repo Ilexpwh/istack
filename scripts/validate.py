@@ -1,75 +1,243 @@
 #!/usr/bin/env python3
-"""Validate package wiring and execute bundled hook commands in an isolated project."""
+"""Validate the ilex-stack package: skills, agents, manifests, links, hooks, evals and secret hygiene.
+
+    python3 scripts/validate.py [--private-terms FILE]
+
+--private-terms (or $ILEX_PRIVATE_TERMS, or ~/.ilex/private-terms.txt if it exists) names a local,
+never-committed file with one word per line (company, colleague, host names) that must not appear
+in the repository. CI runs without it; run it locally before publishing.
+"""
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/context-ledger/scripts"))
-import ledger
+sys.path.insert(0, str(ROOT / "skills/ledger/scripts"))
+sys.path.insert(0, str(ROOT / "skills/ilex-mode/scripts"))
+import ledger  # noqa: E402
+import guard  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("package", ROOT / "scripts/package.py")
+package = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(package)
+
+REQUIRED_SECTIONS = ("## When to use", "## Steps", "## Red flags", "## Verify", "## Reply")
+MAX_SKILL_LINES = 150
+TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".txt", ".sh", ".html", ".css", ".js"}
+problems = []
 
 
-def require(condition, message):
-    if not condition:
-        raise RuntimeError(message)
+def problem(message):
+    problems.append(message)
 
 
-def validate():
-    portable = json.loads((ROOT / "plugin.json").read_text())
-    codex = json.loads((ROOT / ".codex-plugin/plugin.json").read_text())
-    claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
-    for manifest in (portable, codex, claude):
-        require(manifest["name"] == "context-ledger", "Plugin identity mismatch")
-        require(manifest["version"] == ledger.VERSION, "Version mismatch")
+def text_files():
+    for path in ROOT.rglob("*"):
+        parts = path.relative_to(ROOT).parts
+        if path.is_file() and path.suffix in TEXT_SUFFIXES and ".git" not in parts and ledger.STORE not in parts \
+                and "__pycache__" not in parts:
+            yield path
+
+
+def check_manifests():
+    for relative in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"):
+        manifest = json.loads((ROOT / relative).read_text())
+        if manifest.get("name") != package.NAME or manifest.get("version") != package.VERSION:
+            problem(f"{relative}: name/version must be {package.NAME} {package.VERSION}")
+    if ledger.VERSION != package.VERSION:
+        problem(f"ledger.py VERSION {ledger.VERSION} != package VERSION {package.VERSION}")
+    if "hooks" in json.loads((ROOT / ".claude-plugin/plugin.json").read_text()):
+        problem("Claude auto-discovers hooks/hooks.json; don't declare hooks in .claude-plugin/plugin.json")
     for path in ROOT.rglob("*.json"):
         if ".git" not in path.parts and ledger.STORE not in path.parts:
-            json.loads(path.read_text())
-    skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
-    require(len(skills) == 4, "Expected four skills")
-    for skill in skills:
-        text = skill.read_text()
-        require(text.startswith("---\n"), f"Missing skill frontmatter: {skill}")
-        require(f"name: {skill.parent.name}\n" in text, f"Skill identity mismatch: {skill}")
-        require("description: " in text.split("---", 2)[1], f"Missing description: {skill}")
-        require((skill.parent / "agents/openai.yaml").is_file(), f"Missing Codex UI metadata: {skill}")
-    require(len(list((ROOT / "commands").glob("*.md"))) == 8, "Expected eight command aliases")
-    require("hooks" not in claude, "Claude auto-discovers hooks/hooks.json; avoid duplicate registration")
-    require(codex["hooks"] == "./hooks/codex.json", "Codex must use its own protocol adapter")
+            try:
+                json.loads(path.read_text())
+            except ValueError as exc:
+                problem(f"{path.relative_to(ROOT)}: invalid JSON ({exc})")
+    stale = [rel for rel, content in package.outputs().items()
+             if not (ROOT / rel).exists() or (ROOT / rel).read_text() != content]
+    if stale:
+        problem("Generated files out of date, run scripts/package.py: " + ", ".join(stale))
 
-    with tempfile.TemporaryDirectory(prefix="context ledger validation ") as folder:
+
+def check_skills():
+    names = []
+    for path, meta, body in package.skills():
+        rel = path.relative_to(ROOT)
+        folder = path.parent.name
+        names.append(folder)
+        text = path.read_text()
+        if meta is None or not meta:
+            problem(f"{rel}: missing frontmatter")
+            continue
+        if meta.get("name") != folder:
+            problem(f"{rel}: name must equal folder name {folder}")
+        description = meta.get("description", "")
+        if not description or len(description) > 1024:
+            problem(f"{rel}: description missing or over 1,024 characters")
+        if "Use when" not in description:
+            problem(f"{rel}: description needs a 'Use when' clause")
+        phase = (meta.get("metadata") or {}).get("phase")
+        if phase not in package.PHASES:
+            problem(f"{rel}: metadata.phase must be one of {', '.join(package.PHASES)}")
+        if "disable-model-invocation" in meta and meta["disable-model-invocation"] not in ("true", "false"):
+            problem(f"{rel}: disable-model-invocation must be true or false")
+        lines = text.count("\n") + 1
+        if lines > MAX_SKILL_LINES:
+            problem(f"{rel}: {lines} lines; the limit is {MAX_SKILL_LINES}. Move detail to references/")
+        positions = [body.find("\n" + heading + "\n") for heading in REQUIRED_SECTIONS]
+        for heading, position in zip(REQUIRED_SECTIONS, positions):
+            if position < 0:
+                problem(f"{rel}: missing section '{heading}'")
+        found = [p for p in positions if p >= 0]
+        if found != sorted(found):
+            problem(f"{rel}: sections must appear in the order {', '.join(REQUIRED_SECTIONS)}")
+        codex = path.parent / "agents/openai.yaml"
+        if not codex.is_file() or "display_name:" not in codex.read_text() or "default_prompt:" not in codex.read_text():
+            problem(f"{rel}: needs agents/openai.yaml with display_name and default_prompt")
+    return names
+
+
+def check_agents():
+    for path in sorted((ROOT / "agents").glob("*.md")):
+        meta, _ = package.frontmatter(path.read_text())
+        if not meta or meta.get("name") != path.stem or not meta.get("description"):
+            problem(f"agents/{path.name}: needs frontmatter name={path.stem} and a description")
+
+
+def check_links():
+    pattern = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+    for path in text_files():
+        if path.suffix != ".md":
+            continue
+        inside_code = False
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if line.strip().startswith("```"):
+                inside_code = not inside_code
+                continue
+            if inside_code:
+                continue
+            for target in pattern.findall(line):
+                if re.match(r"[a-z]+:", target) or target.startswith("#") or "$" in target or "<" in target:
+                    continue
+                file_part = target.split("#", 1)[0]
+                if file_part and not (path.parent / file_part).exists():
+                    problem(f"{path.relative_to(ROOT)}:{number}: broken link {target}")
+
+
+def check_secrets_and_terms(private_file):
+    terms = []
+    if private_file and Path(private_file).expanduser().is_file():
+        terms = [t.strip() for t in Path(private_file).expanduser().read_text().splitlines()
+                 if t.strip() and not t.startswith("#")]
+    term_pattern = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(map(re.escape, terms)) + r")(?![A-Za-z0-9])", re.I) \
+        if terms else None
+    for path in text_files():
+        try:
+            content = path.read_text()
+        except UnicodeDecodeError:
+            continue
+        for number, line in enumerate(content.splitlines(), 1):
+            kinds = guard.find_secrets(line, include_weak=False)
+            if kinds:
+                problem(f"{path.relative_to(ROOT)}:{number}: secret-shaped string ({', '.join(kinds)})")
+            if term_pattern and term_pattern.search(line):
+                problem(f"{path.relative_to(ROOT)}:{number}: private term '{term_pattern.search(line).group(1)}'")
+    return len(terms)
+
+
+def check_evals(names):
+    cases = ROOT / "evals/routing/cases"
+    for name in names:
+        path = cases / f"{name}.jsonl"
+        if not path.is_file():
+            problem(f"evals/routing/cases/{name}.jsonl is missing")
+            continue
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        positive = sum(1 for r in rows if r.get("expect") == name)
+        negative = sum(1 for r in rows if r.get("not") == name)
+        if positive < 3 or negative < 2:
+            problem(f"evals/routing/cases/{name}.jsonl: needs ≥3 positive and ≥2 negative cases ({positive}/{negative})")
+        for row in rows:
+            target = row.get("expect") or row.get("not")
+            if target not in names or not row.get("prompt"):
+                problem(f"evals/routing/cases/{name}.jsonl: bad row {row}")
+
+
+def check_hooks():
+    """Execute every configured hook command for both hosts against a throwaway project."""
+    with tempfile.TemporaryDirectory(prefix="ilex stack validation ") as folder:
         project = Path(folder)
-        goal = (ROOT / "skills/context-ledger/assets/goal.example.md").read_text()
-        state = (ROOT / "skills/context-ledger/assets/state.example.md").read_text()
+        goal = (ROOT / "skills/ledger/assets/goal.example.md").read_text()
+        state = (ROOT / "skills/ledger/assets/state.example.md").read_text()
         ledger.initialize(project, "fixture", goal)
         ledger.checkpoint(project, "fixture", state, 0)
+        runs = 0
         for host, filename in (("claude", "hooks.json"), ("codex", "codex.json")):
             ledger.bind(project, "fixture", host, host + "-fixture")
-            hooks = json.loads((ROOT / "hooks" / filename).read_text())["hooks"]
-            for event, groups in hooks.items():
-                require(len(groups) == 1 and len(groups[0]["hooks"]) == 1, "Duplicate hook wiring")
-                handler = groups[0]["hooks"][0]
-                payload = {"hook_event_name": event, "session_id": host + "-fixture",
-                           "cwd": str(project), "trigger": "manual", "source": "compact",
-                           "stop_hook_active": False}
-                env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
-                result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,
-                                        input=json.dumps(payload), text=True, capture_output=True,
-                                        timeout=handler["timeout"], env=env)
-                require(result.returncode == 0, f"{host}/{event}: {result.stderr}")
-                if event in ("SessionStart", "UserPromptSubmit", "PostToolUse", "Stop") and result.stdout.strip():
-                    value = json.loads(result.stdout)
-                    require(isinstance(value, dict), "Hook output must be a JSON object")
-                if host == "codex" and event == "PreCompact":
-                    require(not result.stdout, "Codex PreCompact must be silent")
-                if host == "claude" and event == "PreCompact":
-                    require(0 < len(result.stdout) < 10000, "Claude compaction guidance must be bounded")
-            handoff = project / ledger.STORE / "tasks/fixture/HANDOFF.md"
-            require(handoff.is_file(), "Configured hook did not create the recovery handoff")
-    print("Validated: four skills, eight commands, three manifests, two host adapters, twelve hook executions.")
+            wiring = json.loads((ROOT / "hooks" / filename).read_text())["hooks"]
+            if wiring.get("PreToolUse", [{}])[0].get("matcher") != "Bash":
+                problem(f"hooks/{filename}: guard must match Bash on PreToolUse")
+            for event, groups in wiring.items():
+                for group in groups:
+                    for handler in group["hooks"]:
+                        payload = {"hook_event_name": event, "session_id": host + "-fixture", "cwd": str(project),
+                                   "trigger": "manual", "source": "compact", "stop_hook_active": False,
+                                   "prompt": "continue", "tool_name": "Bash",
+                                   "tool_input": {"command": "git push --force"}}
+                        env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
+                        env.pop("ILEX_GUARD", None)
+                        result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,
+                                                input=json.dumps(payload), text=True, capture_output=True,
+                                                timeout=handler["timeout"], env=env)
+                        runs += 1
+                        if result.returncode != 0:
+                            problem(f"{host}/{event}: exit {result.returncode}: {result.stderr.strip()}")
+                            continue
+                        is_guard = "guard.py" in handler["command"]
+                        if is_guard and event == "PreToolUse":
+                            decision = json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"]
+                            if decision != "deny":
+                                problem(f"{host}: guard did not deny a force-push")
+                        elif event in ("SessionStart", "UserPromptSubmit", "PostToolUse", "Stop") \
+                                and result.stdout.strip() and not isinstance(json.loads(result.stdout), dict):
+                            problem(f"{host}/{event}: hook output must be a JSON object")
+                        if not is_guard and host == "codex" and event == "PreCompact" and result.stdout:
+                            problem("Codex PreCompact must be silent")
+            if not (project / ledger.STORE / "tasks/fixture/HANDOFF.md").is_file():
+                problem("PreCompact did not write HANDOFF.md")
+        return runs
+
+
+def main(argv):
+    private = None
+    if "--private-terms" in argv:
+        private = argv[argv.index("--private-terms") + 1]
+    private = private or os.environ.get("ILEX_PRIVATE_TERMS")
+    if not private and Path("~/.ilex/private-terms.txt").expanduser().is_file():
+        private = "~/.ilex/private-terms.txt"
+    check_manifests()
+    names = check_skills()
+    check_agents()
+    check_links()
+    terms = check_secrets_and_terms(private)
+    check_evals(names)
+    runs = check_hooks()
+    if problems:
+        print(f"{len(problems)} problem(s):", file=sys.stderr)
+        for item in problems:
+            print("  - " + item, file=sys.stderr)
+        return 1
+    print(f"Validated {len(names)} skills, {len(list((ROOT / 'agents').glob('*.md')))} agents, 3 manifests, "
+          f"{runs} hook executions, links, evals coverage, secret scan"
+          + (f" and {terms} private terms." if terms else " (no private-terms file)."))
+    return 0
 
 
 if __name__ == "__main__":
-    validate()
+    raise SystemExit(main(sys.argv[1:]))

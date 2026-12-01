@@ -1,0 +1,8 @@
+{"prompt": "here are the minutes from today's sync, pull out the action items", "expect": "intake"}
+{"prompt": "what did we agree in the meeting? notes below", "expect": "intake"}
+{"prompt": "summarise this chat thread from a colleague and tell me who owes what", "expect": "intake"}
+{"prompt": "meeting notes", "expect": "intake"}
+{"prompt": "look at the item below from the team channel", "expect": "intake"}
+{"prompt": "draft a reply to the team lead saying the fix is live", "not": "intake"}
+{"prompt": "set the definition of done and the tier before you start", "not": "intake"}
+{"prompt": "research how other projects structure their release notes", "not": "intake"}

@@ -1,0 +1,7 @@
+{"prompt": "continue where we left off yesterday", "expect": "pickup"}
+{"prompt": "stop the agent and take over its remaining jobs here", "expect": "pickup"}
+{"prompt": "resume the checkout task after compaction", "expect": "pickup"}
+{"prompt": "here's the waiting on you list from last week, I did 1 and 3, pick it up", "expect": "pickup"}
+{"prompt": "save state before I go offline", "not": "pickup"}
+{"prompt": "the workers look stuck, nudge or restart them", "not": "pickup"}
+{"prompt": "why do you keep using https remotes, I keep telling you", "not": "pickup"}

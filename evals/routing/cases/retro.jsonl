@@ -1,0 +1,6 @@
+{"prompt": "retro on this run, what went wrong", "expect": "retro"}
+{"prompt": "why do you keep pushing to main? I keep telling you", "expect": "retro"}
+{"prompt": "mine my chats from last week for lessons", "expect": "retro"}
+{"prompt": "debug why the login test fails", "not": "retro"}
+{"prompt": "review my PR before merge", "not": "retro"}
+{"prompt": "pick up yesterday's task", "not": "retro"}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "TDD"
+  short_description: "Failing test first, smallest fix, suite green"
+  default_prompt: "Use $tdd to make this change test-first."

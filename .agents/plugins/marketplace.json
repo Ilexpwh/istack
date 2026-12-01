@@ -1,11 +1,11 @@
 {
-  "name": "context-ledger-marketplace",
+  "name": "ilex-stack",
   "interface": {
-    "displayName": "Context Ledger"
+    "displayName": "ilex-stack"
   },
   "plugins": [
     {
-      "name": "context-ledger",
+      "name": "ilex-stack",
       "source": {
         "source": "local",
         "path": "./"

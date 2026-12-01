@@ -1,0 +1,7 @@
+{"prompt": "draft a reply to the PM", "expect": "draft-message"}
+{"prompt": "notify the QA lead to review and validate the fix on staging", "expect": "draft-message"}
+{"prompt": "reply to her comment in Chinese", "expect": "draft-message"}
+{"prompt": "write a comment on the issue telling them it's fixed", "expect": "draft-message"}
+{"prompt": "status?", "not": "draft-message"}
+{"prompt": "fix the failing checks and push to the PR", "not": "draft-message"}
+{"prompt": "what do you need from me?", "not": "draft-message"}

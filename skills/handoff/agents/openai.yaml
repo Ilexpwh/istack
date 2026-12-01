@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handoff"
+  short_description: "Checkpoint and handoff package before a break"
+  default_prompt: "Use $handoff to save a checkpoint and verified handoff before we stop."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Performance"
+  short_description: "Measure, profile and optimise against a budget"
+  default_prompt: "Use $performance to measure and improve this against its budget."

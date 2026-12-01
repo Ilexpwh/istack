@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architect"
+  short_description: "Types, interfaces and boundaries before code"
+  default_prompt: "Use $architect to design the types, interfaces and module boundaries before implementation."

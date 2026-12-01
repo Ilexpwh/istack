@@ -36,7 +36,7 @@ class InstallTests(unittest.TestCase):
 
     def test_user_edits_block_upgrade_before_any_writes(self):
         installer.install(self.root, "codex")
-        target = self.root / ".agents/skills/context-ledger/SKILL.md"
+        target = self.root / ".agents/skills/ledger/SKILL.md"
         target.write_text("user-customized")
         with self.assertRaises(installer.LedgerError):
             installer.install(self.root, "codex", hooks=True)
@@ -44,7 +44,7 @@ class InstallTests(unittest.TestCase):
         self.assertFalse((self.root / ".codex/hooks.json").exists())
 
     def test_unowned_collision_is_not_overwritten(self):
-        target = self.root / ".agents/skills/context-ledger/SKILL.md"
+        target = self.root / ".agents/skills/ledger/SKILL.md"
         target.parent.mkdir(parents=True)
         target.write_text("existing independent skill")
         with self.assertRaises(installer.LedgerError):
@@ -61,7 +61,7 @@ class InstallTests(unittest.TestCase):
     def test_installed_hook_executes_with_spaces_and_quotes_in_path(self):
         installer.install(self.root, "claude", hooks=True)
         from ledger import initialize
-        goal = (ROOT / "skills/context-ledger/assets/goal.example.md").read_text()
+        goal = (ROOT / "skills/ledger/assets/goal.example.md").read_text()
         initialize(self.root, "checkout", goal, "claude", "test-session")
         config = json.loads((self.root / ".claude/settings.local.json").read_text())
         command = config["hooks"]["SessionStart"][0]["hooks"][0]["command"]
@@ -70,6 +70,12 @@ class InstallTests(unittest.TestCase):
                                 timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("exactly one order", json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
+        guard = config["hooks"]["PreToolUse"][0]
+        self.assertEqual(guard["matcher"], "Bash")
+        result = subprocess.run(guard["hooks"][0]["command"], shell=True, executable="/bin/sh", capture_output=True,
+                                text=True, timeout=15, input=json.dumps({"hook_event_name": "PreToolUse",
+                                "tool_name": "Bash", "tool_input": {"command": "git push --force"}}))
+        self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
 
     def test_modified_hook_is_not_orphaned_on_uninstall(self):
         installer.install(self.root, "codex", hooks=True)
@@ -79,7 +85,7 @@ class InstallTests(unittest.TestCase):
         path.write_text(json.dumps(config))
         with self.assertRaises(installer.LedgerError):
             installer.install(self.root, "codex", uninstall=True)
-        self.assertTrue((self.root / ".agents/skills/context-ledger/scripts/ledger.py").exists())
+        self.assertTrue((self.root / ".agents/skills/ledger/scripts/ledger.py").exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Slices"
+  short_description: "Vertical slices with edges, waves and issues"
+  default_prompt: "Use $plan-slices to break this outcome into vertical slices, waves and issues."

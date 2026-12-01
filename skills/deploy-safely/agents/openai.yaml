@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Safely"
+  short_description: "One workload at a time, diffed, with a rollback"
+  default_prompt: "Use $deploy-safely to prepare this config change with a rollback and a live diff."

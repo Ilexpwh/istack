@@ -1,0 +1,26 @@
+name: Skill gap
+description: An agent did the wrong thing, or no skill covered a situation you hit in a real run.
+labels: [skill-gap]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The request, what the agent did, and what you expected. Paste the shortest excerpt that shows it. Remove secrets and private names.
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill or playbook involved
+      placeholder: e.g. land, prove-it-live, playbooks/afk-run.md, or "none fired"
+  - type: textarea
+    id: correction
+    attributes:
+      label: The correction you had to give
+      description: Your words to the agent, if any. Repeated corrections are the strongest signal.
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options: [Claude Code, Codex, Other]

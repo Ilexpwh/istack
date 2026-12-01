@@ -1,0 +1,7 @@
+{"prompt": "clean up the stale worktrees", "expect": "cleanup"}
+{"prompt": "delete the merged branches and worktrees from this run", "expect": "cleanup"}
+{"prompt": "kill the port-forwards and processes you started", "expect": "cleanup"}
+{"prompt": "tidy up after the run and restore the temp config", "expect": "cleanup"}
+{"prompt": "squash and reorder the commits on my PR so it's easy to review", "not": "cleanup"}
+{"prompt": "pause here, I'm going offline", "not": "cleanup"}
+{"prompt": "roll back the deploy, the new image is crashing", "not": "cleanup"}

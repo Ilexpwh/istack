@@ -1,0 +1,6 @@
+{"prompt": "write the charter for this outcome before I go", "expect": "charter"}
+{"prompt": "what does done mean here? set the definition of done", "expect": "charter"}
+{"prompt": "include this into your goal too", "expect": "charter"}
+{"prompt": "set the goal and the tier, then start", "expect": "charter"}
+{"prompt": "grill me on this idea before we commit to it", "not": "charter"}
+{"prompt": "break the outcome into issues and waves", "not": "charter"}

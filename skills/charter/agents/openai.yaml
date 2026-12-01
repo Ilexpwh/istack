@@ -1,0 +1,4 @@
+interface:
+  display_name: "Charter"
+  short_description: "Agree the goal, done criteria and tier once"
+  default_prompt: "Use $charter to write the goal, Definition of Done and stake tier for this outcome."

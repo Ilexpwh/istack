@@ -1,0 +1,4 @@
+interface:
+  display_name: "Land"
+  short_description: "PR, green CI, review, merge and release"
+  default_prompt: "Use $land to take this branch through PR, CI, review, merge and release."

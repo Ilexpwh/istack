@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cleanup"
+  short_description: "Remove this run's merged worktrees and leftovers"
+  default_prompt: "Use $cleanup to remove the worktrees, branches and processes this run created."

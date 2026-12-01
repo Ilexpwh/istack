@@ -1,0 +1,6 @@
+{"prompt": "make it look like this screenshot", "expect": "frontend-ui"}
+{"prompt": "the dashboard breaks on mobile and dark mode looks wrong", "expect": "frontend-ui"}
+{"prompt": "build the settings page to match the mockup", "expect": "frontend-ui"}
+{"prompt": "fix the CSS on the pricing component", "expect": "frontend-ui"}
+{"prompt": "design the REST API for invoices", "not": "frontend-ui"}
+{"prompt": "check the release actually works on staging", "not": "frontend-ui"}

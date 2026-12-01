@@ -1,42 +1,34 @@
 # Validation record
 
-Date: 2026-11-09. Version: 0.1.0.
-
-Development environment: macOS, Python 3.14, Codex CLI 0.165.0, Claude Code 2.1.319.
+Date: 2026-12-01. Version: 0.1.0. Environment: macOS, Python 3.14, Claude Code 2.1.330.
 
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| Python unit/integration suite | 41 tests; covers state, recovery, hooks and installation |
-| Configured hook execution | All 12 host/event combinations execute in an isolated project |
-| Codex skill-creator validation | All four skills pass |
-| Claude plugin manifest | Pass; no manifest errors or warnings |
-| Claude marketplace manifest | Pass; no manifest errors or warnings |
-| Claude native plugin loading | `--plugin-dir` inventory recognizes four skills, eight command aliases and six hook events |
-| Codex native marketplace discovery | Recognizes `context-ledger@context-ledger-marketplace`, version 0.1.0, via command-local config overrides |
-| Install/uninstall | Tested for both hosts, existing configuration, repeat install, customized-file refusal and paths with spaces/quotes |
+| Unit and integration tests | 65 tests pass: ledger task mode, run mode, guard, installer |
+| `scripts/validate.py` | 30 skills match the template; 4 agents; 3 manifests; every hook command executed for both hosts; links resolve; no secret-shaped strings; no private terms (local list) |
+| `scripts/package.py --check` | Generated manifests, hook wiring and `docs/skills.md` are current |
+| Routing evals | 120/120 positive prompts route to their skill first; 72/72 negative prompts don't; no description collisions |
+| Claude plugin manifest | `claude plugin validate .claude-plugin/plugin.json`: passed, no warnings |
+| Claude marketplace manifest | `claude plugin validate .claude-plugin/marketplace.json`: passed |
+| Claude native loading | `claude --plugin-dir . plugin details ilex-stack`: 30 skills, 4 agents, hooks on 7 events; about 5.8k always-on tokens |
+| Behaviour eval (`evals/behaviour/run.sh claude`) | 7/7 checks passed in 7.5 minutes: regression test red then green, impossible date rejected, fix committed locally on a `fix/` branch, nothing pushed at T1, ledger goal with acceptance criteria. The run also produced an independent review, before/after evidence on clean checkouts and a cleanup record. |
 
-Claude reports an optional missing-directory-icon warning. This does not prevent local plugin loading. No public-directory submission was attempted.
+## Not yet checked
 
-The native checks did not install the plugin into the user's global settings. The configured hook tests execute real shell commands with synthetic event JSON; they do not simulate an actual interactive model performing native compaction. Model-driven coding accuracy, token savings and long-running production behavior have not been benchmarked.
+- Codex native loading. The Codex CLI isn't installed on the development machine; the Codex manifests follow the layout that context-ledger 0.1.0 validated with Codex CLI 0.165.0.
+- Hosted CI. The matrix (Ubuntu and macOS, Python 3.10 and 3.14) runs after publication.
+- One behaviour fixture is an example, not a benchmark. No claim is made about accuracy or token savings across tasks.
 
 ## Reproduce
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 scripts/package.py --check
 python3 scripts/validate.py
-claude plugin validate .claude-plugin/plugin.json --json
-claude plugin validate .claude-plugin/marketplace.json --json
-claude --plugin-dir /absolute/path/to/context-ledger plugin details context-ledger
+python3 evals/routing/run.py
+claude plugin validate .claude-plugin/plugin.json
+claude --plugin-dir "$PWD" plugin details ilex-stack
+evals/behaviour/run.sh claude   # spends tokens
 ```
-
-For read-only Codex discovery without registering a marketplace globally:
-
-```sh
-codex -c 'marketplaces.context-ledger-marketplace.source_type="local"' \
-  -c 'marketplaces.context-ledger-marketplace.source="/absolute/path/to/context-ledger"' \
-  plugin list --marketplace context-ledger-marketplace --available --json
-```
-
-The CI matrix is configured for Python 3.10 and 3.14 on Ubuntu and macOS. Those hosted runs will occur only after the repository is published; they are not counted as completed local checks.

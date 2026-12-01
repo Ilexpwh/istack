@@ -1,0 +1,7 @@
+{"prompt": "build a harness to drive the CLI through tmux", "expect": "build-harness"}
+{"prompt": "automate the browser flow with playwright and take screenshots", "expect": "build-harness"}
+{"prompt": "I keep checking the electron app by hand, script it over CDP", "expect": "build-harness"}
+{"prompt": "we need a headless smoke check for the signup page", "expect": "build-harness"}
+{"prompt": "record a verdict with evidence for the released change", "not": "build-harness"}
+{"prompt": "write a failing unit test before fixing the bug", "not": "build-harness"}
+{"prompt": "the build is broken after the dependency bump", "not": "build-harness"}

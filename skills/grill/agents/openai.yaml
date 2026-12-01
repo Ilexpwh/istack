@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grill"
+  short_description: "Interview in rounds until the design is settled"
+  default_prompt: "Use $grill to stress-test this idea until every decision is settled."

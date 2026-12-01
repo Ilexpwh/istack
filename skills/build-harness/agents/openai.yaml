@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Harness"
+  short_description: "Script a CLI, browser or API check that runs unattended"
+  default_prompt: "Use $build-harness to drive and check this app without a human."

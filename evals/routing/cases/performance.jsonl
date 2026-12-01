@@ -1,0 +1,6 @@
+{"prompt": "search p95 latency is over budget, make it faster", "expect": "performance"}
+{"prompt": "benchmark the new serializer against the old one", "expect": "performance"}
+{"prompt": "the dashboard got slow after the last release, profile it", "expect": "performance"}
+{"prompt": "page load takes six seconds, optimize it", "expect": "performance"}
+{"prompt": "the export job crashes with an index out of range error, find the root cause", "not": "performance"}
+{"prompt": "confirm the caching change is live on staging and record evidence", "not": "performance"}

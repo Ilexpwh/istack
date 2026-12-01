@@ -1,0 +1,6 @@
+{"prompt": "security review this diff before merge", "expect": "security-check"}
+{"prompt": "did I leak a secret or api key in this branch?", "expect": "security-check"}
+{"prompt": "is the new webhook handler safe from injection?", "expect": "security-check"}
+{"prompt": "check the github workflow change for supply chain risk", "expect": "security-check"}
+{"prompt": "threat model the agent permissions for the new feature before we build it", "not": "security-check"}
+{"prompt": "review my PR for correctness and tests", "not": "security-check"}

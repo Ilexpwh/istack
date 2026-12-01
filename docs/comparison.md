@@ -1,0 +1,44 @@
+# How it compares
+
+ilex-stack stands on four well-known packs. They are good; use them alongside this one if you like. This page says honestly where ilex-stack differs and what it borrowed.
+
+## At a glance
+
+| | ilex-stack | [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan) | [agent-skills](https://github.com/addyosmani/agent-skills) (Addy Osmani) | [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | [mattpocock/skills](https://github.com/mattpocock/skills) |
+|---|---|---|---|---|---|
+| Core stance | Delegate the outcome, walk away, come back to evidence | Go deep first; one reliable agent, then scale; "the best spec is code" | Senior-engineer discipline at every lifecycle step | Concrete git, PR and CI procedures | The human stays in control; small composable skills |
+| Shape | One router, 12 playbooks, ~30 skills, ledger engine, hooks | One router, 22 playbooks, ~60 skills incl. 24 principles | ~26 lifecycle skills, 10 phase commands, 5 agents | 18 flat procedures, 2 agents | ~25 skills, user- and model-invoked |
+| Where state lives | A local ledger: goal, tracker, decisions, blocked, evidence | Decision log (TSV), session pickup playbook | Spec and plan files | Nothing persistent | Issue tracker, glossary, ADRs |
+| "Done" | Seen working on the target, per-claim verdict and evidence | "Prove it works", run-proven findings | Verification checklist per skill | `verify-this` three-verdict check | Red-before-green tests, "it's working if" |
+| Planning | One-page charter, one question round, then slices | Deliberately none | Spec-first | None | Grill, then spec, then tickets |
+| Parallel work | Named waves, worktree per change, time limits, takeover | `swarm`, `arena`, fearless parallelism | Parallel review agents at ship time | CI watcher agent | Parallel implementers for a spec |
+| Autonomy | Stake tiers T0–T3, set per outcome | "Just do it"; pause before irreversible | Human checkpoints per phase | Per-skill guardrails | User-driven |
+| Hooks | Ledger save and restore, secret and destructive-git guard | None | Session start router, caches | None | One git-guardrails hook (optional) |
+| Routing evals | TF-IDF routing in CI | Blind eval playbook | Three tiers incl. CI routing | None | Frontmatter check |
+
+## What ilex-stack adds
+
+- **A run ledger with a state machine.** Tracker items can't reach `verified` without evidence, and the goal can't be marked complete while items or blockers are open. Hooks restore it after compaction.
+- **Stake tiers.** The same agent behaves differently on a personal app and a team staging service, and the charter says which.
+- **Specs that arrive as meetings and messages.** `intake` turns minutes and chat threads in any language into a brief with decisions, owners and supersessions; `draft-message` closes the loop in the recipient's language.
+- **A guard hook.** Secret-shaped prompts are stopped before they reach the model; destructive git on shared hosts is denied.
+- **Takeover.** Stuck workers are a named, expected event with a procedure, not a surprise.
+
+## What it borrowed, and from whom
+
+| Idea | From |
+|---|---|
+| A router that copies a playbook into the todo list verbatim; principles the agent cites by name; a worker contract every subagent reads; "subtract before you add"; run-proven findings | pstack |
+| Lifecycle phases; Red flags / rationalization tables; verification checklists; trigger-first descriptions; routing evals with positive and negative cases in CI | agent-skills |
+| `gh pr checks` as the CI source of truth; one failure cause per fix; tree-hash check before rewriting PR history; three-verdict verification with baseline and treatment; harnesses for CLIs and UIs; confidence-rated lessons from chats | Cursor team kit |
+| Grilling in rounds with recommended answers; glossary and gated decision records; separate policies for user- and model-invoked skills; a scope bar for contributions | Matt Pocock's skills |
+| The five-part gate for security findings; demonstrated-impact severity; guidance mode by default; supply-chain classes | [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) |
+| One home repository that routes to many repositories | [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern), AI Hero |
+| AGENTS.md as a table of contents; the repository as the system of record | [Harness engineering](https://openai.com/index/harness-engineering/), OpenAI |
+| Context as a curated, finite resource; notes outside the context window | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic |
+
+All prose in this repository is original. Where a skill uses an idea from these sources, its `## Credits` section says so.
+
+## Lineage
+
+The ledger engine was first published as [context-ledger](https://github.com/Ilexpwh/context-ledger) by the same author: task goals, bounded checkpoints and recovery hooks for Claude Code and Codex. ilex-stack merges it, adds run mode, and builds the method around it.

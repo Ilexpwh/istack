@@ -1,0 +1,8 @@
+{"prompt": "status?", "expect": "report"}
+{"prompt": "everything deployed?", "expect": "report"}
+{"prompt": "are all the changes deployed and live", "expect": "report"}
+{"prompt": "what's done and what do you need from me", "expect": "report"}
+{"prompt": "morning, where are we? give me the summary", "expect": "report"}
+{"prompt": "draft a reply to the PM saying the fix is live", "not": "report"}
+{"prompt": "record the decision to pin the image digest", "not": "report"}
+{"prompt": "prove the checkout fix works on staging", "not": "report"}

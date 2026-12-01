@@ -1,0 +1,6 @@
+{"prompt": "verify the fix is live on staging", "expect": "prove-it-live"}
+{"prompt": "did it actually fix it? show me the evidence", "expect": "prove-it-live"}
+{"prompt": "prove it works on the real target before you mark it verified", "expect": "prove-it-live"}
+{"prompt": "confirm the canary is really working before we go further", "expect": "prove-it-live"}
+{"prompt": "write a playwright script that drives the settings page", "not": "prove-it-live"}
+{"prompt": "write unit tests for the date parser", "not": "prove-it-live"}

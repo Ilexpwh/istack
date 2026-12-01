@@ -1,0 +1,6 @@
+{"prompt": "/subtract", "expect": "subtract"}
+{"prompt": "deslop this branch", "expect": "subtract"}
+{"prompt": "remove the AI slop and useless comments from my diff", "expect": "subtract"}
+{"prompt": "trim the branch, delete dead code and one-use wrappers", "expect": "subtract"}
+{"prompt": "review the code quality of this PR", "not": "subtract"}
+{"prompt": "explain what the cleanup commit does", "not": "subtract"}

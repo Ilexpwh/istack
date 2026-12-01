@@ -1,0 +1,4 @@
+interface:
+  display_name: "Retro"
+  short_description: "Turn repeated corrections into approved fixes"
+  default_prompt: "Use $retro to find what keeps going wrong and propose fixes."

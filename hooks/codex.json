@@ -1,13 +1,13 @@
 {
-  "description": "Context Ledger local checkpoints and bounded recovery.",
+  "description": "ilex-stack: ledger checkpoints and recovery, plus the guard for secrets and destructive git.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
           }
         ]
       }
@@ -17,8 +17,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ilex-mode/scripts/guard.py\""
           }
         ]
       }
@@ -28,8 +37,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
           }
         ]
       }
@@ -39,8 +48,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
           }
         ]
       }
@@ -50,8 +59,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
           }
         ]
       }
@@ -61,8 +70,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/context-ledger/scripts/ledger.py\" --host codex hook",
-            "timeout": 15
+            "timeout": 15,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ledger/scripts/ledger.py\" --host codex hook"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ilex-mode/scripts/guard.py\""
           }
         ]
       }

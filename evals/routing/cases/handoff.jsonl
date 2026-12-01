@@ -1,0 +1,7 @@
+{"prompt": "save a handoff before I compact", "expect": "handoff"}
+{"prompt": "switching to codex, hand this over", "expect": "handoff"}
+{"prompt": "wrap up and save state, I'm going offline", "expect": "handoff"}
+{"prompt": "moving to my other laptop, bundle the unpushed work", "expect": "handoff"}
+{"prompt": "pick up where we left off yesterday", "not": "handoff"}
+{"prompt": "status? is it deployed yet", "not": "handoff"}
+{"prompt": "record the decision to drop the cache and why", "not": "handoff"}

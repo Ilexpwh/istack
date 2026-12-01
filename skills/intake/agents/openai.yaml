@@ -1,0 +1,4 @@
+interface:
+  display_name: "Intake"
+  short_description: "Turn minutes and messages into one brief"
+  default_prompt: "Use $intake to turn these meeting notes into a brief with decisions, action items and owners."

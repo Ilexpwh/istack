@@ -1,0 +1,6 @@
+{"prompt": "break this down into slices", "expect": "plan-slices"}
+{"prompt": "split this into tasks and create issues", "expect": "plan-slices"}
+{"prompt": "what order should we build these in? map the dependencies", "expect": "plan-slices"}
+{"prompt": "turn the charter into tickets grouped in waves", "expect": "plan-slices"}
+{"prompt": "fan out wave 1 to parallel workers", "not": "plan-slices"}
+{"prompt": "set the goal and definition of done", "not": "plan-slices"}

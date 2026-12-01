@@ -1,0 +1,6 @@
+{"prompt": "orders endpoint throws 500s since this morning, find the root cause", "expect": "diagnose"}
+{"prompt": "here's the stack trace, why is it crashing", "expect": "diagnose"}
+{"prompt": "this test is flaky and fails one run in ten, investigate", "expect": "diagnose"}
+{"prompt": "it worked yesterday and now login is broken, debug it", "expect": "diagnose"}
+{"prompt": "search got slow after the upgrade, profile it", "not": "diagnose"}
+{"prompt": "the fix is released, prove it works on staging", "not": "diagnose"}

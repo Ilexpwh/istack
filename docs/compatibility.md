@@ -1,16 +1,28 @@
 # Compatibility and troubleshooting
 
-Compatibility baseline checked on 2026-11-09. The implementation targets the documented command-hook contracts and is tested with synthetic event fixtures. Host behavior can change; rerun native validation after upgrades.
+Compatibility baseline checked on 2026-12-01. The implementation targets the documented command-hook contracts and is tested with synthetic event fixtures. Host behavior can change; rerun native validation after upgrades.
 
 | Surface | Integration |
 | --- | --- |
-| Codex CLI / desktop | Portable root plugin manifest plus `.codex-plugin` fallback, four skills, `hooks/codex.json` |
-| Claude Code | `.claude-plugin/plugin.json`, native skill and command discovery, `hooks/hooks.json` |
-| Standalone Codex skills | Project `.agents/skills`; optional `.codex/hooks.json` |
-| Standalone Claude skills | Project `.claude/skills`; optional `.claude/settings.local.json` |
-| Runtime | Python 3.10+; macOS/Linux; no third-party runtime packages |
+| Claude Code | `.claude-plugin/plugin.json`; skills, `agents/` subagents and `hooks/hooks.json` discovered by default. User-invoked skills appear as `/ilex-stack:<name>` (or `/<name>` when no other command uses it). |
+| Codex CLI / desktop | Portable `plugin.json` plus `.codex-plugin/plugin.json`; skills with `agents/openai.yaml` metadata; `hooks/codex.json`. The `agents/` subagent files are Claude Code only; Codex workers follow `skills/ilex-mode/worker.md` directly. |
+| Any agent reading `SKILL.md` | `npx skills add Ilexpwh/ilex-stack`, or copy `skills/`. No hooks: restore the ledger with `pickup` and save with `handoff`. |
+| Standalone project install | `scripts/install.py --project DIR --host claude|codex [--hooks]` into `.claude/skills` or `.agents/skills`. |
+| Runtime | Python 3.10+; macOS and Linux; standard library only. |
 
-The local host versions used during development are recorded in [VALIDATION.md](../VALIDATION.md). Full interactive model behavior is separate from manifest/protocol validation; no coding-accuracy claim follows from those checks.
+## Hooks
+
+| Event | Handler | What it does |
+| --- | --- | --- |
+| SessionStart, UserPromptSubmit | ledger | Restores the bound task's goal, state and run section after start or compaction; injects changes once. |
+| PostToolUse | ledger | Reminds the agent to checkpoint every N tool calls (default 20). |
+| PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state. |
+| UserPromptSubmit | guard | Blocks a prompt that contains a secret (set `ILEX_GUARD_SECRETS=warn` to warn instead). |
+| PreToolUse (Bash) | guard | Denies `git reset --hard`, force-push (not `--force-with-lease`), `git clean -f`, bare `git stash`, `git checkout/restore .`, and literal secrets in commands. |
+
+`ILEX_GUARD=off` disables the guard. The guard fails open: if it crashes it prints an error and allows the action, so a bug never locks you out of a session.
+
+The host versions used during development are recorded in [VALIDATION.md](../VALIDATION.md). Full interactive model behavior is separate from manifest/protocol validation; no coding-accuracy claim follows from those checks.
 
 ## Different compaction contracts
 
@@ -49,4 +61,4 @@ It found an existing unowned skill or a modified installed file. Preserve the cu
 
 ## Platform limits
 
-The hook commands and standalone installer use POSIX shell quoting and `python3`; Windows has not been validated. Hosts that do not support the required hook events can still use the four skills and CLI manually. The package does not alter compaction thresholds, implement a token counter, provide a persistent autonomous loop, or train an SSSM.
+The hook commands and standalone installer use POSIX shell quoting and `python3`; Windows has not been validated. Hosts that do not support the required hook events can still use the skills and the ledger CLI manually. The package does not alter compaction thresholds, implement a token counter, provide a persistent autonomous loop, or train an SSSM.

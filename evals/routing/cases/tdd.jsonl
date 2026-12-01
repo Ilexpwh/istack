@@ -1,0 +1,6 @@
+{"prompt": "write a failing test first, then fix the parser", "expect": "tdd"}
+{"prompt": "add a regression test for the coupon rounding bug before changing the code", "expect": "tdd"}
+{"prompt": "do this red green refactor", "expect": "tdd"}
+{"prompt": "tdd the new retry helper", "expect": "tdd"}
+{"prompt": "checkout returns 500 on staging, find out why", "not": "tdd"}
+{"prompt": "script the TUI with tmux so we can check it without me", "not": "tdd"}

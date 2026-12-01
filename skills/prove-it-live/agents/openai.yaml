@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prove It Live"
+  short_description: "One verdict per claim on the real target, with evidence"
+  default_prompt: "Use $prove-it-live to verify this change on the running target."

@@ -1,19 +1,28 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "context-ledger",
+  "name": "ilex-stack",
   "version": "0.1.0",
-  "description": "Local goals, bounded handoffs and Markdown retrieval for coding agents.",
+  "description": "Delegate whole outcomes to coding agents. Trust the ledger. Done means seen working.",
   "author": {
-    "name": "ilexpwh"
+    "name": "Ilexpwh"
   },
   "license": "MIT",
-  "repository": "https://github.com/ilexpwh/context-ledger",
+  "repository": "https://github.com/Ilexpwh/ilex-stack",
+  "homepage": "https://github.com/Ilexpwh/ilex-stack",
+  "keywords": [
+    "skills",
+    "agents",
+    "methodology",
+    "ledger",
+    "claude-code",
+    "codex"
+  ],
   "extensions": {
     "com.openai": {
       "hooks": "./hooks/codex.json",
       "interface": {
-        "displayName": "Context Ledger",
-        "shortDescription": "Persistent goals and compact coding handoffs"
+        "displayName": "ilex-stack",
+        "shortDescription": "Delegate outcomes; done means seen working"
       }
     }
   }

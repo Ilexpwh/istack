@@ -1,0 +1,4 @@
+interface:
+  display_name: "Show the Work"
+  short_description: "Explain what a change does, why, and how"
+  default_prompt: "Use $show-the-work to explain this PR: what it does, why, and how it flows."

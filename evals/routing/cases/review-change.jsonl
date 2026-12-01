@@ -1,0 +1,7 @@
+{"prompt": "review PR 412 before I merge it", "expect": "review-change"}
+{"prompt": "can you do a code review of my changes on this branch", "expect": "review-change"}
+{"prompt": "is this diff ready to merge? LGTM?", "expect": "review-change"}
+{"prompt": "get a second opinion on the PR from a fresh reviewer", "expect": "review-change"}
+{"prompt": "explain this PR to me, I won't read the code", "not": "review-change"}
+{"prompt": "security review the auth changes in this PR", "not": "review-change"}
+{"prompt": "deslop my branch before review", "not": "review-change"}

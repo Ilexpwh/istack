@@ -1,172 +1,197 @@
-# Context Ledger
+# ilex-stack
 
-Keep coding agents on the same goal across long sessions, compaction and agent handoffs. Context Ledger packages **four skills, eight Claude Code commands, and native Codex and Claude Code hooks** around small local Markdown records.
+**Delegate outcomes. Trust the ledger. Done means seen working.**
 
-It uses Python 3.10+ and the standard library. No service, database, model API, embeddings or transcript ingestion is required. It is designed for macOS and Linux.
+[![CI](https://github.com/Ilexpwh/ilex-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/Ilexpwh/ilex-stack/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-0.1.0-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555)
 
-## How it works
+A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
-```text
-Durable goal + small working state + selected source ranges
-                         ↓
-                 inspect → act → verify
-                         ↓
-                save a new checkpoint
-                         ↓
-            compact / switch agent / resume
+It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 12 playbooks, 30 skills, a ledger engine and two hooks, for Claude Code and Codex.
+
+```
+/ilex-mode I'll be away until 09:00. Take over and finish this outcome end to end:
+Outcome: requests over the per-key limit get HTTP 429 on staging
+Done means: merged, released to staging, and seen working under a 200-request burst
+Tier: T2. Don't touch production.
 ```
 
-The runtime separates four responsibilities:
+## Why
 
-| Record | Purpose |
-| --- | --- |
-| `GOAL.md` | Objective, constraints and acceptance criteria; changed only through an explicit revision |
-| `STATE.md` | Agent-written facts, decisions, verification, dead ends and next actions |
-| `HANDOFF.md` | Generated recovery packet combining the goal, saved state and freshness warnings |
-| `INDEX.md` | Local Markdown paths and headings for selective retrieval |
+Agents are good at tasks. Delegated outcomes fail in the gaps between tasks:
 
-The skills maintain the semantic state. The hooks preserve and restore it. A PreCompact shell hook cannot recover reasoning that the agent never saved.
+- **Homework handed back.** "Here are the steps to deploy" when the agent had a shell.
+- **Done without evidence.** "Tests pass" while the running service still misbehaves.
+- **Lost context.** Days, compactions and machine switches erase what was decided and why.
+- **Silent parallel failure.** Subagents stall, or a rate limit swaps in a weaker model, and nobody notices.
+- **Re-taught environment.** The same accounts, network quirks and tool versions, explained every session.
+- **Secrets in prompts.** Pasted once, stored in plain-text history forever.
 
-## Install
+ilex-stack closes each gap with a principle, a skill, or a hook. The full argument is in [docs/methodology.md](docs/methodology.md).
 
-Use **one** installation method per host/project to avoid duplicate hooks. Installing the plugin alone does not create task memory; start a named task first.
+## Quickstart
 
-### Claude Code plugin
-
-Register the GitHub marketplace:
-
+**Claude Code**
 ```sh
-claude plugin marketplace add Ilexpwh/context-ledger
-claude plugin install context-ledger@context-ledger-marketplace
+claude plugin marketplace add Ilexpwh/ilex-stack
+claude plugin install ilex-stack@ilex-stack
 ```
 
-For development without installation:
-
+**Codex**
 ```sh
-claude --plugin-dir /absolute/path/to/context-ledger
+codex plugin marketplace add Ilexpwh/ilex-stack
+codex plugin add ilex-stack@ilex-stack      # then trust the hooks in /hooks
 ```
 
-Restart Claude Code after installation. Review the installed commands and hooks with `/plugin` and `/hooks`.
-
-### Codex plugin
-
-Register the GitHub marketplace:
-
+**Skills only (any agent that reads SKILL.md)**
 ```sh
-codex plugin marketplace add Ilexpwh/context-ledger
-codex plugin add context-ledger@context-ledger-marketplace
+npx skills add Ilexpwh/ilex-stack
 ```
 
-Restart Codex and review/trust the hook definitions in `/hooks` or the desktop Hooks settings. Codex skips untrusted hooks. Releases with a Plugins UI but no `plugin add` command can install from the registered marketplace there. Both hosts also accept `/absolute/path/to/context-ledger` in place of `Ilexpwh/context-ledger` for a local marketplace checkout.
+Then run `/ilex-setup` once to write your private profile, and start with `/ilex-mode`. Walkthrough: [docs/getting-started.md](docs/getting-started.md).
 
-This repository is a Git-distributable marketplace, not a listing in OpenAI's public plugin directory. OpenAI currently excludes hook-bearing plugins from that directory; local/manual plugin installation is supported. [Official packaging guidance](https://developers.openai.com/plugins/build/plugins)
+## The method in one picture
 
-### Project-local skills and hooks
-
-For projects that prefer checked-in configuration or hosts without plugin management:
-
-```sh
-python3 scripts/install.py --host codex --project /path/to/project --hooks
-python3 scripts/install.py --host claude --project /path/to/project --hooks
+```mermaid
+flowchart LR
+  I[Intake] --> C[Charter] --> D[Design] --> P[Plan slices] --> B[Build<br/>fan-out + tdd]
+  B --> V[Verify] --> R[Independent review] --> S[Land<br/>PR, CI, merge, release]
+  S --> L[Prove it live] --> Rep[Report] --> Le[Retro]
+  Ledger[(Ledger)] -.- C & P & B & S & L & Rep
 ```
 
-Omit `--hooks` for skills only. The installer copies the complete skill bundle and merges its own hook groups into `.codex/hooks.json` or `.claude/settings.local.json`. It preserves other settings, refuses unowned file collisions, supports idempotent upgrades and refuses to overwrite customized installed files. Review generated files before committing project configuration. Installed hook commands use the absolute project path; reinstall after moving the project.
+One router, [`/ilex-mode`](skills/ilex-mode/SKILL.md), reads your request, picks a playbook, copies its steps into the agent's todo list, sets the stake tier and keeps the ledger. You steer with one-liners ("continue", "status?", "merged 31, continue"); each is read against the ledger, not the agent's memory.
 
-Remove this installation with the same project and host:
+## Principles
 
-```sh
-python3 scripts/install.py --host codex --project /path/to/project --uninstall
-python3 scripts/install.py --host claude --project /path/to/project --uninstall
+| | |
+|---|---|
+| **Delegation** | [outcome-not-task](skills/ilex-mode/principles/outcome-not-task.md) · [no-homework](skills/ilex-mode/principles/no-homework.md) · [autonomy-by-stakes](skills/ilex-mode/principles/autonomy-by-stakes.md) |
+| **Truth** | [ledger-is-truth](skills/ilex-mode/principles/ledger-is-truth.md) · [evidence-not-diary](skills/ilex-mode/principles/evidence-not-diary.md) · [seen-working](skills/ilex-mode/principles/seen-working.md) |
+| **Execution** | [parallel-and-visible](skills/ilex-mode/principles/parallel-and-visible.md) · [smallest-change](skills/ilex-mode/principles/smallest-change.md) · [check-the-claim](skills/ilex-mode/principles/check-the-claim.md) |
+| **Safety** | [clean-shared-hosts](skills/ilex-mode/principles/clean-shared-hosts.md) · [secrets-stay-out](skills/ilex-mode/principles/secrets-stay-out.md) · [denied-means-stop](skills/ilex-mode/principles/denied-means-stop.md) |
+
+Agents cite a principle by name when it changes a decision, and only after reading it that session. One line each: [docs/principles.md](docs/principles.md).
+
+## Stake tiers
+
+Autonomy is set per outcome, in the charter, not globally.
+
+| Tier | Scope | The agent may | It asks before |
+|---|---|---|---|
+| **T0** | Read and explore | Read, search, run tests, write scratch files and throwaway worktrees | Changing the product or anything shared |
+| **T1** | Personal project | Edit, test, commit locally; review gate per wave | Pushing, anything shared |
+| **T2** | Team, non-production | Issue → PR → merge → staging deploy → verify, no check-ins | Production, shared infra, spend |
+| **T3** | Production, irreversible | Prepare, dry-run, stage with a rollback | Executing it |
+
+## Skills
+
+Thirty skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
+
+| Phase | Skills |
+|---|---|
+| Entry | [`ilex-mode`](skills/ilex-mode/SKILL.md) · [`ilex-setup`](skills/ilex-setup/SKILL.md) |
+| Intake | [`intake`](skills/intake/SKILL.md) · [`research`](skills/research/SKILL.md) |
+| Charter | [`charter`](skills/charter/SKILL.md) · [`grill`](skills/grill/SKILL.md) |
+| Design | [`architect`](skills/architect/SKILL.md) · [`frontend-ui`](skills/frontend-ui/SKILL.md) |
+| Plan | [`plan-slices`](skills/plan-slices/SKILL.md) |
+| Build | [`fan-out`](skills/fan-out/SKILL.md) · [`tdd`](skills/tdd/SKILL.md) · [`diagnose`](skills/diagnose/SKILL.md) |
+| Verify | [`prove-it-live`](skills/prove-it-live/SKILL.md) · [`build-harness`](skills/build-harness/SKILL.md) |
+| Review | [`review-change`](skills/review-change/SKILL.md) · [`show-the-work`](skills/show-the-work/SKILL.md) · [`security-check`](skills/security-check/SKILL.md) · [`threat-model`](skills/threat-model/SKILL.md) · [`subtract`](skills/subtract/SKILL.md) · [`performance`](skills/performance/SKILL.md) |
+| Ship | [`land`](skills/land/SKILL.md) · [`deploy-safely`](skills/deploy-safely/SKILL.md) · [`cleanup`](skills/cleanup/SKILL.md) |
+| Report | [`report`](skills/report/SKILL.md) · [`draft-message`](skills/draft-message/SKILL.md) |
+| Ledger | [`ledger`](skills/ledger/SKILL.md) · [`handoff`](skills/handoff/SKILL.md) · [`pickup`](skills/pickup/SKILL.md) |
+| Learn | [`retro`](skills/retro/SKILL.md) |
+| Workspace | [`home-repo`](skills/home-repo/SKILL.md) |
+
+Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a trigger-first description, When to use / Not for, steps that each end in *Done when*, a Red flags table drawn from real runs, a Verify checklist, and an exact Reply shape.
+
+**Subagents** (Claude Code): [`worker`](agents/worker.md), [`reviewer`](agents/reviewer.md), [`security-auditor`](agents/security-auditor.md), [`ci-watcher`](agents/ci-watcher.md).
+
+## Playbooks
+
+| Playbook | For |
+|---|---|
+| [afk-run](skills/ilex-mode/playbooks/afk-run.md) | Hand over outcomes and walk away |
+| [meeting-to-shipped](skills/ilex-mode/playbooks/meeting-to-shipped.md) | Minutes or a message thread become verified work |
+| [steer](skills/ilex-mode/playbooks/steer.md) | "continue", "status?", "merged X, continue" |
+| [pickup-or-takeover](skills/ilex-mode/playbooks/pickup-or-takeover.md) | New session on old work, or a stuck agent |
+| [bug-fix](skills/ilex-mode/playbooks/bug-fix.md) · [feature](skills/ilex-mode/playbooks/feature.md) | The core delivery paths |
+| [review-a-pr](skills/ilex-mode/playbooks/review-a-pr.md) | Explain, review, draft the review and the reply |
+| [research](skills/ilex-mode/playbooks/research.md) | A cited answer from authoritative sources |
+| [personal-project](skills/ilex-mode/playbooks/personal-project.md) | T1: local commits and a gate per wave |
+| [infra-change](skills/ilex-mode/playbooks/infra-change.md) | Deploy config and cloud resources, with a rollback |
+| [pause-safely](skills/ilex-mode/playbooks/pause-safely.md) · [retro](skills/ilex-mode/playbooks/retro.md) | Stop cleanly; learn from the run |
+
+## The ledger
+
+One local, git-ignored ledger per outcome, written by the agent through a small CLI (`skills/ledger/scripts/ledger.py`, Python standard library) and restored by hooks after compaction or a restart.
+
+```
+.context-ledger/tasks/<outcome>/
+  GOAL.md        objective, constraints, acceptance criteria; changed only by explicit revision
+  STATE.md       current state, decisions, verification, dead ends, next actions, open questions
+  HANDOFF.md     generated recovery packet
+  run/
+    SUMMARY.md   Question / Answer / Evidence, then "Waiting on you" with exact commands
+    TRACKER.md   todo → doing → pr-open → merged → released → verified (| blocked | dropped)
+    DECISIONS.md BLOCKED.md GLOSSARY.md evidence/
 ```
 
-Uninstall removes only recorded, unchanged skill files and exact owned hook groups. It leaves task memory and unrelated configuration intact. Native plugins are removed with their host's plugin uninstall/remove command instead.
+The engine enforces the method: an item can't reach `verified` without evidence, and the outcome can't be marked complete while any item or blocker is open. See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 
-## Use it
+## Hooks
 
-In Codex:
+| Hook | Does |
+|---|---|
+| Ledger | Restores the goal, state and run section at session start and after compaction; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. |
+| Guard | Stops a prompt that contains a secret before it reaches the model. Denies `git reset --hard`, force-push, `git clean -f`, bare `git stash` and literal secrets in shell commands. |
 
-```text
-$context-ledger Track this checkout fix as task checkout-fix. Preserve the API and add regression coverage.
-$context-handoff Save a verified checkpoint before compaction.
-$context-resume Resume checkout-fix and verify the working tree first.
-$context-index Find the checkout contract in the local docs.
-```
+`ILEX_GUARD=off` turns the guard off; `ILEX_GUARD_SECRETS=warn` downgrades prompt blocking to a warning. Details: [docs/compatibility.md](docs/compatibility.md).
 
-In Claude Code:
+## Compatibility
 
-| Command | Action |
-| --- | --- |
-| `/context-ledger:start` | Create a named goal and bind this chat |
-| `/context-ledger:handoff` | Write a semantic checkpoint and handoff |
-| `/context-ledger:resume checkout-fix` | Bind and recover the selected task |
-| `/context-ledger:index checkout` | Index or search local Markdown |
-| `/context-ledger:goal` | Inspect or explicitly revise scope |
-| `/context-ledger:status` | Inspect the current task |
-| `/context-ledger:doctor` | Check integrity and freshness |
-| `/context-ledger:compact` | Prepare a handoff for the host's native `/compact` |
+| Host | Skills | Playbooks | Subagents | Hooks |
+|---|---|---|---|---|
+| Claude Code | ✓ | ✓ | ✓ | ✓ |
+| Codex | ✓ | ✓ | workers follow `worker.md` | ✓ (trust in `/hooks`) |
+| Other `SKILL.md` agents (`npx skills`) | ✓ | ✓ | — | — |
 
-The `compact` command **prepares** a checkpoint; it does not invoke native compaction. You can then run `/compact`. The four skills are also available as native skill commands. Standalone installations expose the skills, not the eight plugin command aliases.
+Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude Code: about 5.8k tokens of skill descriptions in every session (`claude plugin details ilex-stack`); a skill's body loads only when it is used.
 
-## What the hooks do
+## How it compares
 
-| Event | Behavior |
-| --- | --- |
-| `SessionStart` | Restore the bound goal and checkpoint; include freshness warnings after compaction |
-| `UserPromptSubmit` | Inject changed state once; avoid repeating unchanged full handoffs |
-| `PostToolUse` | Give a short checkpoint reminder every 20 tool events by default |
-| `PreCompact` | Write HANDOFF.md and archive a bounded recovery copy |
-| `Stop`, `SessionEnd` | Refresh the recovery wrapper without claiming a new semantic checkpoint |
+| | Stance |
+|---|---|
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Go deep first, then fan out; no planning. |
+| [agent-skills](https://github.com/addyosmani/agent-skills) | Senior-engineer discipline at every lifecycle step. |
+| [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | Concrete PR, CI and verification procedures. |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Small composable skills; the human stays in control. |
+| **ilex-stack** | Delegate the outcome; a ledger and stake tiers make walking away safe. |
 
-Claude's PreCompact adapter also supplies concise compaction instructions. Codex's PreCompact adapter is silent and restores context through `SessionStart` with source `compact`. These are separate adapters because the host contracts differ. [Claude hooks](https://code.claude.com/docs/en/hooks), [Codex hooks](https://learn.chatgpt.com/docs/hooks)
+They combine well. What ilex-stack borrowed from each, and what it adds: [docs/comparison.md](docs/comparison.md).
 
-Hooks do nothing in projects without a ledger. A new chat must select a task explicitly. Host/session bindings isolate chats, and checkpoint revisions reject conflicting concurrent updates. Use separate tasks or worktrees for independent work.
+## Quality
 
-## Local layout and budgets
+- `python3 -m unittest discover -s tests`: ledger engine, run mode, guard, installer.
+- `python3 scripts/validate.py`: every skill against the template, links, manifests, every hook command for both hosts, and a secret scan.
+- `python3 evals/routing/run.py`: from descriptions alone, ≥95% of prompts route to the right skill, and close-sounding prompts don't.
+- `evals/behaviour/run.sh`: a real model fixing a planted bug end to end (manual; spends tokens).
 
-```text
-.context-ledger/                # Git-ignored by its own .gitignore
-├── config.json
-├── INDEX.md
-├── index.json
-├── sessions/<host-id-hash>.json
-└── tasks/checkout-fix/
-    ├── GOAL.md                 # ≤ 4,000 characters
-    ├── goal.json               # revision, status, digest and evidence records
-    ├── STATE.md                # ≤ 7,000 characters, plus metadata
-    ├── HANDOFF.md
-    └── history/                # at most 20 files per record type
-```
+All four run in CI except the behaviour eval. See [docs/evaluation.md](docs/evaluation.md).
 
-`resume` renders current source records rather than trusting the generated HANDOFF.md. Hook recovery output is bounded to 14,000 characters. These are **character limits, not token measurements**. This plugin neither changes model context windows nor forces a specific compaction threshold.
+## Credits
 
-Configure reminders in `.context-ledger/config.json`:
+Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, the [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit), [Matt Pocock's skills](https://github.com/mattpocock/skills), Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill), AI Hero's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern), OpenAI's [Harness engineering](https://openai.com/index/harness-engineering/) and Anthropic's [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) writing. All prose and code here is original; each skill credits its sources. More in [docs/research.md](docs/research.md).
 
-```json
-{"remind_after_tools": 20, "stop_guard": false}
-```
+The ledger engine began as [context-ledger](https://github.com/Ilexpwh/context-ledger).
 
-Set `stop_guard` to true only if you want one checkpoint request before a turn finishes when the checkpoint is due. The host's recursion flag prevents repeated Stop continuations. This does not enforce task completion or override a user pause.
+## Contributing
 
-## Verification and limits
+Changes need an observed failure from a real run or a concrete gap. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SCOPE.md](SCOPE.md).
 
-- Goal and state digests detect accidental drift. They do not authenticate a user instruction or defend against an attacker who can rewrite all local files.
-- Completion requires an evidence record for every acceptance criterion. The runtime checks the records, not the truth of their claims.
-- Dirty Git status and changed HEAD produce warnings. A status fingerprint is not a content hash of the entire working tree; relevant source and tests must be rechecked.
-- Context quality still depends on the agent's checkpoints. The included file-only recovery tests do not establish a benchmark accuracy gain or measured token/cost savings.
-- Runtime data stays local and ignored by default. Hooks do not read transcripts, call a model, execute saved instructions, make Git commits or send network requests. Do not put credentials in task memory.
-- Symlink and parent-traversal paths are refused. These checks support normal local operation; they are not a sandbox against a hostile process racing filesystem writes.
+## License
 
-See [the workflow guide](docs/workflow.md), [compatibility and troubleshooting](docs/compatibility.md), [research and design notes](docs/research.md), and [evaluation plan](docs/evaluation.md).
-
-## Development
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 scripts/validate.py
-claude plugin validate .claude-plugin/plugin.json
-claude plugin validate .claude-plugin/marketplace.json
-```
-
-Edit `scripts/package.py` and regenerate manifests/commands with `python3 scripts/package.py`. The runtime has no dependencies outside Python's standard library. Skill metadata can additionally be validated with Codex's skill-creator validator.
-
-MIT licensed. See [publishing](docs/publishing.md) for repository setup and the SSH push workflow.
+[MIT](LICENSE)

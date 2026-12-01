@@ -1,0 +1,4 @@
+interface:
+  display_name: "ilex Setup"
+  short_description: "Profile, install health check and skill audit"
+  default_prompt: "Use $ilex-setup to set up ilex-stack and check its health."

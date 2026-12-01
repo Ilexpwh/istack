@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install a project-local skill bundle and optional hooks, preserving other config."""
+"""Install ilex-stack skills (and optional ledger + guard hooks) into one project, preserving other config."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ import shlex
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/context-ledger/scripts"))
+sys.path.insert(0, str(ROOT / "skills/ledger/scripts"))
 from ledger import LedgerError, atomic_write, bounded_read, safe_path, write_json
 
 
@@ -21,7 +21,7 @@ def install(project, host, hooks=False, uninstall=False):
     if not project.is_dir():
         raise LedgerError("Project must be an existing directory")
     config_dir = ".codex" if host == "codex" else ".claude"
-    receipt_path = safe_path(project, config_dir, "context-ledger-install.json")
+    receipt_path = safe_path(project, config_dir, "ilex-stack-install.json")
     receipt = json.loads(bounded_read(receipt_path)) if receipt_path.exists() else {"files": {}, "groups": {}}
     target_root = ".agents/skills" if host == "codex" else ".claude/skills"
     hook_path = safe_path(project, config_dir, "hooks.json" if host == "codex" else "settings.local.json")
@@ -45,7 +45,8 @@ def install(project, host, hooks=False, uninstall=False):
             if expected is None:
                 raise LedgerError(f"Unowned file collision: {relative}")
     hooks_map = config.get("hooks", {})
-    installed_cli = str(safe_path(project, target_root, "context-ledger/scripts/ledger.py"))
+    installed_cli = str(safe_path(project, target_root, "ledger/scripts/ledger.py"))
+    installed_guard = str(safe_path(project, target_root, "ilex-mode/scripts/guard.py"))
     for event, existing in hooks_map.items():
         if not isinstance(existing, list):
             raise LedgerError(f"Malformed hooks for {event}")
@@ -58,7 +59,7 @@ def install(project, host, hooks=False, uninstall=False):
                         tokens = shlex.split(command)
                     except ValueError:
                         tokens = []
-                    if installed_cli in tokens or installed_cli in command:
+                    if any(path in tokens or path in command for path in (installed_cli, installed_guard)):
                         raise LedgerError("A hook referencing this installation was customized; reconcile it before upgrading or uninstalling")
     for event, groups in receipt.get("groups", {}).items():
         existing = hooks_map.get(event, [])
@@ -69,14 +70,17 @@ def install(project, host, hooks=False, uninstall=False):
             hooks_map.pop(event)
     groups = {}
     if not uninstall and (hooks or receipt.get("groups")):
-        cli = Path(installed_cli)
-        command = "python3 -I " + shlex.quote(str(cli)) + " --host " + host + " hook"
-        for event in ("SessionStart", "UserPromptSubmit", "PostToolUse", "PreCompact", "Stop", "SessionEnd"):
+        command = "python3 -I " + shlex.quote(installed_cli) + " --host " + host + " hook"
+        guard = "python3 -I " + shlex.quote(installed_guard)
+        wiring = [(event, {"hooks": [{"type": "command", "command": command, "timeout": 15}]})
+                  for event in ("SessionStart", "UserPromptSubmit", "PostToolUse", "PreCompact", "Stop", "SessionEnd")]
+        wiring += [("UserPromptSubmit", {"hooks": [{"type": "command", "command": guard, "timeout": 10}]}),
+                   ("PreToolUse", {"matcher": "Bash", "hooks": [{"type": "command", "command": guard, "timeout": 10}]})]
+        for event, group in wiring:
             if not isinstance(hooks_map.get(event, []), list):
                 raise LedgerError(f"Malformed hooks for {event}")
-            group = {"hooks": [{"type": "command", "command": command, "timeout": 15}]}
             hooks_map.setdefault(event, []).append(group)
-            groups[event] = [group]
+            groups.setdefault(event, []).append(group)
     for relative, data in planned.items():
         atomic_write(safe_path(project, relative), data.decode("utf-8"))
     for relative in set(receipt["files"]) - set(planned):
@@ -106,5 +110,5 @@ if __name__ == "__main__":
     try:
         print(json.dumps(install(args.project, args.host, args.hooks, args.uninstall), indent=2))
     except (OSError, ValueError, LedgerError) as exc:
-        print(f"context-ledger install: {exc}", file=sys.stderr)
+        print(f"ilex-stack install: {exc}", file=sys.stderr)
         raise SystemExit(1)

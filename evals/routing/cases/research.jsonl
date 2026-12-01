@@ -1,0 +1,7 @@
+{"prompt": "research the official way to stream responses in this SDK, with sources", "expect": "research"}
+{"prompt": "what do others do for rate limiting? cite sources", "expect": "research"}
+{"prompt": "is this API still supported in the latest version? check the official docs", "expect": "research"}
+{"prompt": "compare options for a background job queue, with authority", "expect": "research"}
+{"prompt": "research", "expect": "research"}
+{"prompt": "why is the login page broken after the upgrade", "not": "research"}
+{"prompt": "pull the action items out of these meeting notes", "not": "research"}

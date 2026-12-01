@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diagnose"
+  short_description: "Root cause from live evidence, guarded by a test"
+  default_prompt: "Use $diagnose to find the root cause of this failure."

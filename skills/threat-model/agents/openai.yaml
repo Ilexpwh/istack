@@ -1,0 +1,4 @@
+interface:
+  display_name: "Threat Model"
+  short_description: "Threats and mitigations before you build"
+  default_prompt: "Use $threat-model to threat model this feature before we build it."

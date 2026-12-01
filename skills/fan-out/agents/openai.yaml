@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fan Out"
+  short_description: "Parallel workers with briefs, worktrees and time limits"
+  default_prompt: "Use $fan-out to run these independent slices as parallel workers."

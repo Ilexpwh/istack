@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Check"
+  short_description: "Pre-merge security review with proven verdicts"
+  default_prompt: "Use $security-check to review this diff for security issues before merge."

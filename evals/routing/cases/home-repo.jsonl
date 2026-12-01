@@ -1,0 +1,5 @@
+{"prompt": "index all the repos in my workspace", "expect": "home-repo"}
+{"prompt": "set up a home repo with a root AGENTS.md", "expect": "home-repo"}
+{"prompt": "agents keep getting lost across my repos, map them", "expect": "home-repo"}
+{"prompt": "remove stale worktrees and merged branches", "not": "home-repo"}
+{"prompt": "check my gh account and git email", "not": "home-repo"}

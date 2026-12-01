@@ -1,0 +1,6 @@
+{"prompt": "architect this before writing code", "expect": "architect"}
+{"prompt": "what should the API look like for the export service", "expect": "architect"}
+{"prompt": "define the data model and module boundaries first", "expect": "architect"}
+{"prompt": "types first for the new webhook handler", "expect": "architect"}
+{"prompt": "make the settings page match this mockup", "not": "architect"}
+{"prompt": "split this feature into tickets", "not": "architect"}

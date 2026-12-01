@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pickup"
+  short_description: "Resume old work or take over a stuck agent"
+  default_prompt: "Use $pickup to resume this task from its ledger and the live state."
