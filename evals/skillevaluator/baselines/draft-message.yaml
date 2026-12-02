@@ -1,0 +1,7 @@
+# Reviewed SkillSpector exceptions for skills/draft-message. Rule paths are relative to the skill.
+version: 2
+rules:
+  - id: "P3"
+    path: "SKILL.md"
+    message: "*Send the message t[o]*"
+    reason: "Reviewed: the text is the `need` of a ledger block item that hands the send command to the human; the skill sends nothing itself."

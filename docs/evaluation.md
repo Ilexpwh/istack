@@ -1,13 +1,13 @@
 # Evaluation
 
-Three layers, cheapest first. Only the first two run in CI.
+Four layers, cheapest first. All but the behaviour eval run in CI.
 
 | Layer | Command | What it proves |
 | --- | --- | --- |
 | Structure | `python3 scripts/validate.py` | Every skill has the template's sections, ≤150 lines, valid frontmatter and Codex metadata; links resolve; manifests are current; every hook command runs for both hosts; no secret-shaped strings (and, locally, no private terms). |
 | Routing | `python3 evals/routing/run.py` | From descriptions alone, ≥95% of positive prompts rank their skill first, ≥90% of negative prompts don't, and no two descriptions are too similar. A TF-IDF proxy, not a model. |
 | Behaviour | `evals/behaviour/` (manual) | A real model, in a headless session, follows a skill on a fixture repository. See [evals/behaviour/README.md](../evals/behaviour/README.md). |
-| External | NVIDIA SkillEvaluator (manual) | Static quality, schema, security, PII and harness-loading checks from an independent open-source tool, compared with six other packs. See [skillevaluator/README.md](skillevaluator/README.md). |
+| External | NVIDIA SkillEvaluator Tier 1 (CI) | Static quality, schema, security, PII and harness-loading checks on every skill from an independent open-source tool. Reviewed false positives sit in per-skill [baselines](../evals/skillevaluator/README.md); anything new fails the job. Results and the comparison with six other packs: [skillevaluator/README.md](skillevaluator/README.md). |
 
 Every skill ships at least three prompts that should route to it and two close-sounding prompts that shouldn't, in `evals/routing/cases/<skill>.jsonl`.
 

@@ -25,3 +25,27 @@ jobs:
         run: python scripts/validate.py
       - name: Routing evals
         run: python evals/routing/run.py
+
+  skillevaluator:
+    name: SkillEvaluator Tier 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install NVIDIA SkillEvaluator 1.4.0 (pinned source commit)
+        run: python -m pip install "skillevaluator @ git+https://github.com/NVIDIA/SkillEvaluator@38ff45ea3e78c87f7f55db996a69ad239ee9cc88"
+      - name: Tier 1 on every skill, with reviewed baselines only
+        run: |
+          status=0
+          for skill in skills/*/; do
+            name=$(basename "$skill")
+            args=(--no-llm -r cli -o "$RUNNER_TEMP/skillevaluator/$name")
+            baseline="evals/skillevaluator/baselines/$name.yaml"
+            if [ -f "$baseline" ]; then args+=(--skillspector-baseline "$baseline"); fi
+            echo "::group::$name"
+            skillevaluator tier1 "$skill" "${args[@]}" || { status=1; echo "::error::$name failed SkillEvaluator Tier 1"; }
+            echo "::endgroup::"
+          done
+          exit $status

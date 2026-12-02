@@ -1,0 +1,11 @@
+# Reviewed SkillSpector exceptions for skills/land. Rule paths are relative to the skill.
+version: 2
+rules:
+  - id: "TM1"
+    path: "references/reviewable-pr.md"
+    message: "*reset --har[d]*"
+    reason: "Reviewed: the reference says never to hard-reset and to use a soft reset instead."
+  - id: "TM1"
+    path: "references/reviewable-pr.md"
+    message: "*push --forc[e]*"
+    reason: "Reviewed: the reference allows only --force-with-lease on a branch only you push to."
