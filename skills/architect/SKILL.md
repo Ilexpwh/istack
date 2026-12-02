@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Design types, interfaces, data flow and module boundaries before implementation, compare two shapes, then write the signatures and get them compiling. Use when the user says "architect", "design the interface", "what should the API look like", "module boundaries", "data model", "schema", "contract", "types first", or when a change crosses several modules or services. Not for screen layout and screenshots (frontend-ui) or splitting work into issues (plan-slices).
+description: Design types, interfaces, data model and module boundaries before implementation, then get the signatures compiling. Use when the user says architect, design the interface or API, what should the API look like, schema, contract, types first, or a change crosses modules. Not for screen layout (frontend-ui) or tickets (plan-slices).
 metadata:
   phase: design
 ---

@@ -2,3 +2,5 @@ interface:
   display_name: "istack-setup"
   short_description: "Profile, install health check and skill audit"
   default_prompt: "Use $istack-setup to set up istack and check its health."
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: show-the-work
-description: Explain a PR, branch, finished agent run or system to someone who will not read the code, covering what it does and why, a mermaid diagram of how it flows, what behaviour changed, the risks and how it was verified, with links to the files. Use when asked to "show me the work", "tell me what it does and why", "explain this PR", "what does this PR do", "walk me through it", "what did you change", "draw the logic flow", "draw a diagram", "system overview" or "how does this work". Not for a verdict on whether the change is right (review-change).
+description: Explain a PR, branch, finished run or system to someone who won't read the code, covering what it does and why, a mermaid diagram of the flow, the risks and how it was verified. Use when asked to show me the work, explain this PR, what does it do, walk me through it, what did you change, draw the logic flow or a diagram, or system overview. Not for a merge verdict (review-change).
 metadata:
   phase: review
 ---

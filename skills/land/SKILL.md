@@ -1,6 +1,6 @@
 ---
 name: land
-description: Take a ready branch through a reviewable pull request, green CI checks, reviewer feedback, merge and release. Use when a change is ready for a PR, when CI is red or checks keep failing on a PR, when asked to babysit or watch CI, fix CI, address review comments, resolve PR comment threads and push fixes, tidy or reorder commits for review, get a PR merged, use the merge queue, or land a branch and follow its release. Not for judging whether a diff is correct (review-change), infrastructure manifests (deploy-safely) or proving behaviour on the running target (prove-it-live).
+description: Take a ready branch through a pull request, green CI, review feedback, merge and release. Use when a change is ready for a PR, CI is red or checks keep failing, or when asked to babysit or fix CI, address review comments, get a PR merged, use the merge queue or land a branch. Not for judging a diff (review-change) or infra manifests (deploy-safely).
 metadata:
   phase: ship
 ---

@@ -1,6 +1,6 @@
 ---
 name: fan-out
-description: Run independent slices in parallel as named, timeboxed workers (subagents), each in its own git worktree and branch, and keep every worker visible until it hands back. Use when the user says fan out, parallelise, parallelize, in parallel, at once, spin up agents or subagents, dispatch workers, swarm, or asks whether workers or agents are stuck, idle, hung, or need a nudge or restart. Not for splitting an outcome into slices (plan-slices) or resuming an old session (pickup).
+description: Run independent slices in parallel as named, timeboxed workers (subagents), each in its own worktree, and keep every worker visible. Use when the user says fan out, parallelise, in parallel, spin up agents or subagents, dispatch workers, or asks whether workers are stuck, idle or what they are doing. Not for slicing an outcome (plan-slices) or resuming (pickup).
 metadata:
   phase: build
 ---

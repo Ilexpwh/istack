@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Independent code review of a change by a fresh reviewer agent that did not write it, judged against a written rubric (correctness against intent, design, readability, tests) and keeping only findings that a command, test or trace demonstrates. Use when asked to review a PR or diff, "review my changes", "code review", "is this ready to merge", "LGTM?", "get a second opinion", or for the independent read before landing your own change. Not for a plain-language walkthrough (show-the-work), a vulnerability hunt (security-check) or deleting slop (subtract).
+description: Independent code review of a change by a fresh reviewer that didn't write it, keeping only findings a command, test or trace demonstrates. Use when asked to review a PR or diff, code review, check my changes, is this ready to merge, LGTM, or get a second opinion before landing. Not for walkthroughs (show-the-work), vulnerabilities (security-check) or deslop (subtract).
 metadata:
   phase: review
 ---

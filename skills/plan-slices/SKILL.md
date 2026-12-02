@@ -1,6 +1,6 @@
 ---
 name: plan-slices
-description: Break an outcome into thin vertical slices with acceptance criteria and blocking edges, group them into waves, and create one tracker item and one issue per slice, named by wave and slot (W1-api). Use when the user says "break this down", "split into tasks", "slices", "tickets", "create issues", "work breakdown", "what order", "dependencies" or "waves", or when a charter is ready and the work needs more than one change. Not for setting the goal and Definition of Done (charter) or dispatching parallel workers (fan-out).
+description: Break an outcome into thin vertical slices with acceptance criteria and dependencies, grouped into waves, with one tracker item and issue per slice. Use when the user says break this down, split into tasks, slices, tickets, create issues, what order, dependencies or waves, or a charter needs more than one change. Not for the goal (charter) or dispatching workers (fan-out).
 metadata:
   phase: plan
 ---

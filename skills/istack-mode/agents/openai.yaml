@@ -2,3 +2,5 @@ interface:
   display_name: "istack-mode"
   short_description: "Delegate an outcome end to end"
   default_prompt: "Use $istack-mode to take over this outcome and finish it to a verified result."
+policy:
+  allow_implicit_invocation: false

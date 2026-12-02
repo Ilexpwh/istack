@@ -1,6 +1,6 @@
 ---
 name: intake
-description: Turn meeting minutes, a transcript or recording, pasted colleague messages in any language, an issue or a URL into one written brief with decisions, action items (ID, owner, priority), open questions, unclear or inferred marks and what it supersedes. Use when the user shares minutes, meeting notes, a transcript, a chat thread or forwarded messages, asks for action items or who owes what, or says "what did we agree", "summarise the meeting" or "look at the item below". Not for drafting the reply to colleagues (draft-message) or setting the goal and Definition of Done (charter).
+description: Turn meeting minutes, transcripts, colleague messages in any language, an issue or a URL into one brief with decisions, action items and open questions. Use when the user shares minutes, meeting notes, a transcript or chat thread, asks who owes what or for action items, or says what did we agree, summarise the meeting or look at the item below. Not for replies (draft-message).
 metadata:
   phase: intake
 ---

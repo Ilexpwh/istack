@@ -33,11 +33,11 @@ metadata:
 - Lead with the action, then `Use when`, then `Not for`. The description is the only part loaded before the skill fires, so it is the routing signal.
 - Use the words people actually type ("status", "is it deployed", "draft a reply"), including short ones.
 - Never summarise the steps. An agent that reads a summary may follow it instead of the skill.
-- At most 1,024 characters.
+- At most 1,024 characters, and for a model-invoked skill, name plus description under 450. Claude Code lists every model-invoked skill in each session and shortens the list past about 8,000 characters on a 200k-token model, so the validator keeps the total under 7,500. Cut words a request wouldn't contain before you cut triggers, and rerun the routing evals.
 
 **Invocation policy.**
 - Model-invoked (default): craft skills that should fire on a natural request, such as `tdd` or `land`.
-- User-invoked (`disable-model-invocation: true`): skills that are expensive, opinionated or start a long run, such as `istack-mode`, `charter` or `retro`.
+- User-invoked (`disable-model-invocation: true`): skills that are expensive, opinionated or start a long run, such as `istack-mode`, `charter` or `retro`. Codex ignores that flag, so these also set `policy: allow_implicit_invocation: false` in `agents/openai.yaml`.
 - Playbooks call sibling skills by reading `../<name>/SKILL.md`, so invocation policy never blocks routing.
 
 ## Body (required sections, in this order)

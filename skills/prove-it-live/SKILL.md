@@ -1,6 +1,6 @@
 ---
 name: prove-it-live
-description: Prove a released change works on the real target and record one verdict per claim, VERIFIED, NOT VERIFIED or INCONCLUSIVE, with an evidence file. Use when the user says verify, prove it, prove it works, check it live, does it actually work, did it fix it, confirm it on staging, canary, show me the evidence or proof, or before marking an item verified. Not for test-first coding (tdd) or building a driver for a CLI or UI (build-harness).
+description: Prove a released change works on the real target and record one verdict per claim (VERIFIED, NOT VERIFIED, INCONCLUSIVE) with an evidence file. Use when the user says verify, prove it works, check it live, did it actually fix it, confirm on staging or canary, show me the evidence, or before marking an item verified. Not for test-first coding (tdd) or harnesses (build-harness).
 metadata:
   phase: verify
 ---

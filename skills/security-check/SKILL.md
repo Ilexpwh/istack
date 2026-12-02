@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: Security review of a diff or PR before merge in guidance mode, triaging changed files by risk and giving each candidate vulnerability a confirmed, needs-validation or rejected verdict, with severity capped at the demonstrated impact and the smallest fix. Use when a change touches auth, login, sessions, permissions, tokens, secrets, crypto, user input, uploads, file paths, URLs, webhooks, deserialization, dependencies or CI workflows, or when asked for a "security review", "is this safe", "any vulnerabilities", "did I leak a secret, key or credential", "hardcoded password", "injection", "CVE" or "supply chain". Not for a full codebase audit or pen test (install Cloudflare's security-audit skill) or for threats in a design before code exists (threat-model).
+description: Security review of a diff or PR before merge that triages risky files and gives each candidate vulnerability a verdict and the smallest fix. Use when a change touches auth, sessions, tokens, secrets, user input, uploads, file paths, webhooks, deserialization, dependencies or CI workflows, or for a security review, is this safe, injection, a leaked secret or api key, CVE or supply chain. Not for design-stage threats (threat-model).
 metadata:
   phase: review
 ---

@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Find the root cause of a bug from live evidence on the real system, then guard the fix with a test. Use when something is broken, the build breaks or a build or job fails, it crashes, throws an exception, returns errors or 500s, a stack trace or error log is pasted, a test fails, fails intermittently or is flaky, it worked yesterday, or the user asks why, debug this, investigate, troubleshoot, or what broke. Not for speed work (performance) or confirming a released fix (prove-it-live).
+description: Find the root cause of a bug from live evidence, then guard the fix with a test. Use when something is broken, the build or a job fails, it crashes, throws errors or 500s, a stack trace is pasted, a test fails or is flaky, it worked yesterday, or the user says why, debug, investigate or what broke. Not for speed (performance) or confirming a release (prove-it-live).
 metadata:
   phase: build
 ---

@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Change behaviour test-first, with a test that is red before the code change and green after it, using the repository's own test commands. Use when the user says TDD, test first, test-driven, red green refactor, write a failing test, add a unit test or regression test, cover this with tests, or when adding or changing logic, a function or an edge case. Not for root-causing a failure (diagnose) or checking a running target (prove-it-live).
+description: Change behaviour test-first, with a test that is red before the code change and green after, using the repository's own test commands. Use when the user says TDD, test first, red green refactor, write a failing test, add a unit or regression test, or when adding logic, a function or an edge case. Not for root-causing failures (diagnose) or live checks (prove-it-live).
 metadata:
   phase: build
 ---

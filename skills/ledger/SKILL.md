@@ -1,6 +1,6 @@
 ---
 name: ledger
-description: Keep the durable goal, checkpoints, run tracker, decisions, blocked items, glossary and evidence for long or delegated work, so it survives compaction, days away and agent handoffs. Use when work spans sessions or many changes, when recording a decision, a blocker or verification evidence, when tracking items through todo, PR, merged, released and verified, or when the user asks for a project ledger or single source of truth. Not for one-off questions, and not for answering the user's status question (use report).
+description: Keep the durable goal, checkpoints, tracker, decisions, blockers and evidence for long or delegated work so it survives compaction and handoffs. Use when work spans sessions, when recording a decision, blocker or evidence, tracking items to merged, released and verified, or when asked for a project ledger or single source of truth. Not for status questions (report).
 metadata:
   phase: ledger
 ---
