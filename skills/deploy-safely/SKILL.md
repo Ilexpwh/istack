@@ -1,6 +1,6 @@
 ---
 name: deploy-safely
-description: Change infrastructure or release configuration one workload at a time, with a recorded rollback, a rendered-versus-live diff and a plan or dry run before anything is applied. Use when editing GitOps manifests or the GitOps repo, Helm values or charts, Kustomize overlays, Argo CD or Flux apps, Terraform, Kubernetes resources, bumping image tags or digests, replicas, cluster, DNS or cloud resources, or when asked to roll out, apply, sync or roll back a config change. Not for application code PRs (land) or checking the behaviour afterwards (prove-it-live).
+description: Change infrastructure or release config one workload at a time, with a rollback and a dry run before applying. Use when editing GitOps manifests or the GitOps repo, Helm values, Kustomize overlays, Argo CD or Flux apps, Terraform, Kubernetes, bumping image tags or digests, replicas or a cluster, or to roll out, apply, sync or roll back config. Not for app PRs (land).
 metadata:
   phase: ship
 ---

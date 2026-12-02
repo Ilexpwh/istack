@@ -1,6 +1,6 @@
 ---
 name: performance
-description: Measure and improve speed against a budget (latency, p95, p99, throughput, memory use or a memory leak, CPU, startup time, page load, bundle size, Core Web Vitals) with baseline and after numbers you can explain. Use when something is slow or got slower, or the user says benchmark, run a benchmark of old against new, profile, profiler, flame graph, optimise, optimize, make it faster, perf, performance budget or perf regression. Not for errors or wrong output (diagnose).
+description: Measure and improve speed against a budget (latency, p95, throughput, memory, CPU, startup, page load, bundle size) with before and after numbers. Use when something is slow or got slower, or the user says benchmark, profile, flame graph, optimise, optimize, make it faster or perf regression. Not for errors or wrong output (diagnose).
 metadata:
   phase: review
 ---

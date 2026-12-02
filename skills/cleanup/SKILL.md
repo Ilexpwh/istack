@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Remove what this run created once it has merged or the run ends, and only that, with proof for each removal. Use when asked to clean up, tidy up after a run, remove stale or merged worktrees, delete merged branches, prune worktrees, free disk space taken by old checkouts, kill leftover processes or port-forwards, restore temporary config or delete temp files. Not for tidying code or commits (land) or pausing a run that isn't finished (the pause-safely playbook).
+description: Remove what this run created, and only that, with proof for each removal. Use when asked to clean up or tidy up after a run, remove stale or merged worktrees, delete merged branches, kill leftover processes or port-forwards, or restore temp config and files. Not for tidying commits (land) or pausing a run (pause-safely).
 metadata:
   phase: ship
 ---

@@ -1,6 +1,6 @@
 ---
 name: build-harness
-description: Build a small reusable harness that operates a CLI, TUI, web page, Electron app or HTTP service the way a user would and asserts what it sees, so outcomes can be checked with nobody at the keyboard. Use when the user says harness, drive, control, automate or script the app, terminal or browser, tmux, pty, Playwright, Chrome DevTools Protocol, CDP, headless, screenshots, e2e or smoke check, or when a check would otherwise need a person to click or type. Not for test-first coding (tdd) or recording a verdict (prove-it-live).
+description: Build a reusable harness that drives a CLI, TUI, browser, Electron app or HTTP service like a user and asserts what it sees. Use when asked to harness, drive, automate or script the app, tmux, pty, Playwright, CDP, headless, screenshots, e2e or smoke check. Not for test-first coding (tdd) or verdicts (prove-it-live).
 metadata:
   phase: verify
 ---

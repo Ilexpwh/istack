@@ -28,7 +28,7 @@ Check that `gh` is using the right account, then create the empty repository and
 ```sh
 gh api user --jq .login
 gh repo create Ilexpwh/istack --public --description 'Delegate outcomes to coding agents. Trust the ledger. Done means seen working.'
-ssh -T git@github.com            # the greeting should name the publishing account
+ssh -T -l git github.com         # the greeting should name the publishing account
 git remote add origin git@github.com:Ilexpwh/istack.git
 git push -u origin main
 ```

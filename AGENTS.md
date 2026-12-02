@@ -13,6 +13,7 @@ To feed in sessions, ledgers or ideas, use the maintainer skill `evolve-stack` (
 ## Commands
 - Tests: `python3 -m unittest discover -s tests -v`
 - Regenerate manifests, hook wiring and `docs/skills.md`: `python3 scripts/package.py` (never edit generated files by hand)
+- Redraw the README images after changing a number they show: `python3 scripts/readme_images.py`
 - Validate: `python3 scripts/validate.py --private-terms ~/.istack/private-terms.txt`
 - Routing evals: `python3 evals/routing/run.py --verbose`
 - Behaviour eval (spends tokens): `evals/behaviour/run.sh claude`
@@ -23,7 +24,7 @@ To feed in sessions, ledgers or ideas, use the maintainer skill `evolve-stack` (
 - `skills/ledger/scripts/ledger.py`: the one ledger engine, used by every skill and both hosts' hooks.
 - `agents/`: Claude Code subagents. `hooks/`: generated wiring.
 - `evals/`: routing cases and behaviour fixtures. `tests/`: engine, guard, installer and miner tests.
-- `.agents/skills/`: maintainer-only skills, not shipped (`.claude/skills` links here).
+- `.agents/skills/`: maintainer-only skills, not shipped. `.claude/skills` holds generated pointers to them, and `.claude/CLAUDE.md` imports this file.
 - `evolve/`: `inbox/` is private and git-ignored; `LOG.md` records every processed input.
 
 ## Rules

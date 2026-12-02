@@ -1,0 +1,15 @@
+# Reviewed SkillSpector exceptions for skills/istack-mode. Rule paths are relative to the skill.
+version: 2
+rules:
+  - id: "TM1"
+    path: "principles/clean-shared-hosts.md"
+    message: "*reset --har[d]*"
+    reason: "Reviewed: the principle forbids hard reset on shared hosts."
+  - id: "TM1"
+    path: "scripts/guard.py"
+    message: "*reset --har[d]*"
+    reason: "Reviewed: the guard hook matches this command in order to deny it."
+  - id: "TM1"
+    path: "worker.md"
+    message: "*reset --har[d]*"
+    reason: "Reviewed: the worker contract forbids hard reset."

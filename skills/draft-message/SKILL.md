@@ -1,6 +1,6 @@
 ---
 name: draft-message
-description: Draft a short message to a colleague in their language, save it to a file, and send it only from that file when the tier allows. Use when asked to draft a reply, reply to someone, write back, notify or ping a person, ask someone to review and validate, tell the team it's fixed, post a comment on a PR or issue, write a review comment, announce a change in a channel, or answer in Chinese or English. Not for answering the user's own status question (report) or fixing what a reviewer flagged (land).
+description: Draft a short message to a colleague in their language, save it to a file, and send it only when the tier allows. Use when asked to draft or write a reply, reply to someone, notify or ping a person, ask someone to review and validate, tell the team it's fixed, comment on a PR or issue, or answer in Chinese or English. Not for the user's own status question (report).
 metadata:
   phase: report
 ---

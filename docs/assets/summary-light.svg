@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="556" viewBox="0 0 960 556" role="img" aria-label="Example run summary: Question, Answer, Evidence; tracker W1 verified, W2 merged, W3 doing; waiting on you: B1, sign in to the staging deploy CLI">
+<title>Example run summary: Question, Answer, Evidence; tracker W1 verified, W2 merged, W3 doing; waiting on you: B1, sign in to the staging deploy CLI</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#161E35" flood-opacity="0.16"/></filter></defs>
+<rect width="960" height="556" rx="16" fill="#F3F5FA"/>
+<rect x="24.0" y="24.0" width="912.0" height="508.0" rx="12" fill="#FFFFFF" stroke="#DCE2EC" filter="url(#shadow)"/>
+<text x="44.0" y="49.0" class="m" font-size="12.5" fill="#586177">.context-ledger/tasks/rate-limit/run/SUMMARY.md</text>
+<text x="916.0" y="49.0" class="m" font-size="12.5" fill="#586177" text-anchor="end">09:02</text>
+<line x1="24.0" y1="64.0" x2="936.0" y2="64.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="100.0" class="d" font-size="20" fill="#161E35" font-weight="600">Summary: rate limiting for the todo API</text>
+<text x="44.0" y="136.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">QUESTION</text>
+<text x="250.0" y="136.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">ANSWER</text>
+<text x="716.0" y="136.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">EVIDENCE</text>
+<line x1="44.0" y1="148.0" x2="916.0" y2="148.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="173.0" class="b" font-size="15" fill="#161E35">Is it done?</text>
+<text x="250.0" y="173.0" class="b" font-size="15" fill="#161E35">1 of 3 verified; 1 merged, 1 doing</text>
+<text x="716.0" y="173.0" class="m" font-size="13" fill="#586177">TRACKER.md</text>
+<line x1="44.0" y1="186.0" x2="916.0" y2="186.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="211.0" class="b" font-size="15" fill="#161E35">What needs me?</text>
+<text x="250.0" y="211.0" class="b" font-size="15" fill="#161E35">1 item: B1</text>
+<text x="716.0" y="211.0" class="m" font-size="13" fill="#586177">BLOCKED.md</text>
+<line x1="44.0" y1="224.0" x2="916.0" y2="224.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="249.0" class="b" font-size="15" fill="#161E35">What was decided?</text>
+<text x="250.0" y="249.0" class="b" font-size="15" fill="#161E35">Token bucket per API key</text>
+<text x="716.0" y="249.0" class="m" font-size="13" fill="#586177">DECISIONS.md</text>
+<text x="44.0" y="288.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">ID</text>
+<text x="96.0" y="288.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">CHANGE</text>
+<text x="716.0" y="288.0" class="m" font-size="11" fill="#586177" letter-spacing="1.2">STATE</text>
+<line x1="44.0" y1="300.0" x2="916.0" y2="300.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="327.0" class="m" font-size="13.5" fill="#161E35" font-weight="600">W1</text>
+<text x="96.0" y="327.0" class="b" font-size="15" fill="#161E35">Limiter middleware</text>
+<g transform="rotate(-6 300.5 321.0)"><rect x="257.2" y="309.0" width="86.6" height="24" rx="4" fill="none" stroke="#18925A" stroke-width="2"/><text x="300.5" y="325.3" class="m" font-size="12" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#18925A">VERIFIED</text></g>
+<rect x="716.0" y="310.5" width="96.0" height="23" rx="11.5" fill="#18925A" fill-opacity="0.13" stroke="#18925A" stroke-opacity="0.4"/>
+<circle cx="728.5" cy="322.0" r="3.6" fill="#18925A"/>
+<text x="738.0" y="326.5" class="m" font-size="12.5" font-weight="500" fill="#18925A">verified</text>
+<line x1="44.0" y1="342.0" x2="916.0" y2="342.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="369.0" class="m" font-size="13.5" fill="#161E35" font-weight="600">W2</text>
+<text x="96.0" y="369.0" class="b" font-size="15" fill="#161E35">Per-key limits in gateway config</text>
+<rect x="716.0" y="352.5" width="80.8" height="23" rx="11.5" fill="#4656D2" fill-opacity="0.13" stroke="#4656D2" stroke-opacity="0.4"/>
+<circle cx="728.5" cy="364.0" r="3.6" fill="#4656D2"/>
+<text x="738.0" y="368.5" class="m" font-size="12.5" font-weight="500" fill="#4656D2">merged</text>
+<line x1="44.0" y1="384.0" x2="916.0" y2="384.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="44.0" y="411.0" class="m" font-size="13.5" fill="#161E35" font-weight="600">W3</text>
+<text x="96.0" y="411.0" class="b" font-size="15" fill="#161E35">Docs: limits and Retry-After</text>
+<rect x="716.0" y="394.5" width="73.1" height="23" rx="11.5" fill="#2869DA" fill-opacity="0.13" stroke="#2869DA" stroke-opacity="0.4"/>
+<circle cx="728.5" cy="406.0" r="3.6" fill="#2869DA"/>
+<text x="738.0" y="410.5" class="m" font-size="12.5" font-weight="500" fill="#2869DA">doing</text>
+<rect x="44.0" y="438.0" width="872.0" height="74.0" rx="8" fill="none" stroke="#B87308" stroke-dasharray="5 4" stroke-width="1.5"/>
+<text x="62.0" y="463.0" class="m" font-size="11" fill="#B87308" letter-spacing="1.2">WAITING ON YOU</text>
+<text x="62.0" y="492.0" xml:space="preserve"><tspan class="m" font-size="13.5" fill="#161E35" font-weight="700">B1</tspan><tspan class="b" font-size="15" fill="#161E35">  Sign in to the staging deploy CLI: run </tspan><tspan class="m" font-size="13.5" fill="#161E35">deployctl login --env staging</tspan><tspan class="b" font-size="15" fill="#586177">  (unblocks W2)</tspan></text>
+</svg>

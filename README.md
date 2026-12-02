@@ -1,15 +1,16 @@
-# istack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 30 skills, 12 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
+</picture>
 
-**Delegate outcomes. Trust the ledger. Done means seen working.**
-
-[![CI](https://github.com/Ilexpwh/istack/actions/workflows/ci.yml/badge.svg)](https://github.com/Ilexpwh/istack/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.2.0-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
-![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555)
-[![SkillEvaluator Tier 1](https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201-25%2F30%20skills%20pass-2B4FC6)](docs/skillevaluator/README.md)
-[![routing evals](https://img.shields.io/badge/routing%20evals-120%2F120-2B4FC6)](docs/evaluation.md)
-
-**30** skills · **12** playbooks · **12** principles · **4** subagents · **2** hooks
+<p align="center">
+  <a href="https://github.com/Ilexpwh/istack/actions/workflows/ci.yml"><img src="https://github.com/Ilexpwh/istack/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
+  <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
+  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-30%2F30%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 30 of 30 skills"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-120%2F120-2B4FC6" alt="routing evals 120 of 120"></a>
+</p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
@@ -24,16 +25,14 @@ Tier: T2. Don't touch production.
 
 ## Why
 
-Agents are good at tasks. Delegated outcomes fail in the gaps between tasks:
+Agents are good at tasks. Delegated outcomes fail in the gaps between tasks, and istack closes each gap with a principle, a skill or a hook:
 
-- **Homework handed back.** "Here are the steps to deploy" when the agent had a shell.
-- **Done without evidence.** "Tests pass" while the running service still misbehaves.
-- **Lost context.** Days, compactions and machine switches erase what was decided and why.
-- **Silent parallel failure.** Subagents stall, or a rate limit swaps in a weaker model, and nobody notices.
-- **Re-taught environment.** The same accounts, network quirks and tool versions, explained every session.
-- **Secrets in prompts.** Pasted once, stored in plain-text history forever.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/why-dark.svg">
+  <img src="docs/assets/why-light.svg" alt="Six gaps and what closes them. Homework handed back: no-homework. Done without evidence: prove-it-live. Lost context: ledger. Silent parallel failure: fan-out. Re-taught environment: istack-setup. Secrets in prompts: guard hook." width="100%">
+</picture>
 
-istack closes each gap with a principle, a skill, or a hook. The full argument is in [docs/methodology.md](docs/methodology.md).
+The full argument is in [docs/methodology.md](docs/methodology.md).
 
 ## Quickstart
 
@@ -58,13 +57,10 @@ Then run `/istack-setup` once to write your private profile, and start with `/is
 
 ## The method in one picture
 
-```mermaid
-flowchart LR
-  I[Intake] --> C[Charter] --> D[Design] --> P[Plan slices] --> B[Build<br/>fan-out + tdd]
-  B --> V[Verify] --> R[Independent review] --> S[Land<br/>PR, CI, merge, release]
-  S --> L[Prove it live] --> Rep[Report] --> Le[Retro]
-  Ledger[(Ledger)] -.- C & P & B & S & L & Rep
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
+  <img src="docs/assets/flow-light.svg" alt="How a run goes: 01 Intake, 02 Charter, 03 Design, 04 Plan, 05 Build, 06 Verify, 07 Review, 08 Land, 09 Prove live, 10 Report, 11 Learn. The ledger records goal, tracker, decisions, blockers and evidence at every step." width="100%">
+</picture>
 
 One router, [`/istack-mode`](skills/istack-mode/SKILL.md), reads your request, picks a playbook, copies its steps into the agent's todo list, sets the stake tier and keeps the ledger. You steer with one-liners ("continue", "status?", "merged 31, continue"); each is read against the ledger, not the agent's memory.
 
@@ -80,13 +76,10 @@ Say what should be true. Then leave.
 
 What you come back to, from an overnight run (`run/SUMMARY.md`):
 
-| Question | Answer | Evidence |
-|---|---|---|
-| Is it done? | 1 of 3 verified; 1 merged, 1 doing | `TRACKER.md` |
-| What needs me? | 1 item: B1 | `BLOCKED.md` |
-| What was decided? | Token bucket per API key | `DECISIONS.md` |
-
-> **Waiting on you.** B1: sign in to the staging deploy CLI. Run `deployctl login --env staging` (unblocks W2).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/summary-dark.svg">
+  <img src="docs/assets/summary-light.svg" alt="Example run summary. Is it done? 1 of 3 verified; 1 merged, 1 doing (TRACKER.md). What needs me? 1 item, B1 (BLOCKED.md). What was decided? Token bucket per API key (DECISIONS.md). W1 Limiter middleware: verified. W2 Per-key limits in gateway config: merged. W3 Docs, limits and Retry-After: doing. Waiting on you: B1, sign in to the staging deploy CLI with deployctl login --env staging (unblocks W2)." width="100%">
+</picture>
 
 ## Principles
 
@@ -164,6 +157,11 @@ One local, git-ignored ledger per outcome, written by the agent through a small 
     DECISIONS.md BLOCKED.md GLOSSARY.md evidence/
 ```
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ledger-dark.svg">
+  <img src="docs/assets/ledger-light.svg" alt="Tracker states todo, doing, pr-open, merged, released, verified; blocked or dropped from any state, each with a reason. Gates: pr-open needs a PR, verified needs evidence, complete means complete. Example evidence file run/evidence/w1-staging.md: claim, target, baseline, treatment, verdict VERIFIED." width="100%">
+</picture>
+
 Merged, released, verified and accepted are four different facts, and the engine keeps them apart:
 
 - **`pr-open` needs a PR.** The tracker won't record the state without the link.
@@ -189,7 +187,7 @@ See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 | Codex | ✓ | ✓ | workers follow `worker.md` | ✓ (trust in `/hooks`) |
 | Other `SKILL.md` agents (`npx skills`) | ✓ | ✓ | — | — |
 
-Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude Code: about 5.7k tokens of skill descriptions in every session (`claude plugin details istack`); a skill's body loads only when it is used.
+Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude Code: about 3.6k tokens of skill descriptions in every session (`claude plugin details istack`); a skill's body loads only when it is used.
 
 ## How it compares
 
@@ -205,6 +203,11 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 ## Checked, not claimed
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
+  <img src="docs/assets/scorecard-light.svg" alt="69 tests pass; 120 of 120 routing prompts reach their skill and 72 of 72 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 30 of 30 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+</picture>
+
 | | Result | Command |
 |---|---|---|
 | Unit and integration tests | **69 pass** (ledger engine, run mode, guard, installer, session miner) | `python3 -m unittest discover -s tests` |
@@ -217,13 +220,18 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
 
-- **25 of 30 skills pass every blocking Tier 1 check**, the second-highest rate of the seven packs.
+- **30 of 30 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
 - **Zero schema failures**, one of three packs with none.
-- **Quality 87.7 / 100 (grade B)**, with every skill above the pass mark.
+- **Quality 88.2 / 100 (grade B)**, with every skill above the pass mark.
 - **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.
 - **Every skill loads in all 7 agent harnesses checked** (Claude Code, Codex, Copilot CLI, OpenCode, OpenClaw, Hermes, pi). None is dropped, though some harnesses ignore features such as user-only skills.
 
-Full results, the comparison table, the security triage and what we're fixing next: [docs/skillevaluator](docs/skillevaluator/README.md). This is a self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation (Tier 3) has not run yet.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tier1-packs-dark.svg">
+  <img src="docs/assets/tier1-packs-light.svg" alt="Share of skills passing every blocking SkillEvaluator Tier 1 check, as each pack ships: Cursor Team Kit 100% (18 of 18), istack 83% (25 of 30), pstack 81% (48 of 59), superpowers 53% (8 of 15), addyosmani/agent-skills 50% (13 of 26), mattpocock/skills 26% (7 of 27), gstack 0% (0 of 61)." width="100%">
+</picture>
+
+Full results, the comparison table, the security triage and what changed after the first run: [docs/skillevaluator](docs/skillevaluator/README.md). This is a self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation (Tier 3) has not run yet.
 
 See [docs/evaluation.md](docs/evaluation.md) for how each layer works.
 
@@ -246,6 +254,10 @@ The maintainer skill mines sessions with secrets and private terms redacted. It 
 Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, the [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit), [Matt Pocock's skills](https://github.com/mattpocock/skills), Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill), AI Hero's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern), OpenAI's [Harness engineering](https://openai.com/index/harness-engineering/) and Anthropic's [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) writing. All prose and code here is original; each skill credits its sources. More in [docs/research.md](docs/research.md).
 
 The ledger engine began as [context-ledger](https://github.com/Ilexpwh/context-ledger).
+
+## Privacy
+
+istack collects nothing and sends nothing. Its hooks and scripts run locally on the Python standard library and make no network calls. The ledger and your private profile stay on your machine. Your agent's own provider terms still apply to what the agent sends.
 
 ## Contributing
 

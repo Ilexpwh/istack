@@ -2,3 +2,5 @@ interface:
   display_name: "Home Repo"
   short_description: "Route-only workspace index and AGENTS.md audit"
   default_prompt: "Use $home-repo to index the repositories in this workspace."
+policy:
+  allow_implicit_invocation: false

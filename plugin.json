@@ -22,7 +22,22 @@
       "hooks": "./hooks/codex.json",
       "interface": {
         "displayName": "istack",
-        "shortDescription": "Delegate outcomes; done means seen working"
+        "shortDescription": "Delegate outcomes; done means seen working",
+        "longDescription": "A methodology pack for coding agents, for when you hand over a whole outcome. A router picks one of 12 playbooks, 30 skills cover intake to release, and a local ledger keeps the goal, tracker, decisions and evidence through compactions and handoffs.",
+        "developerName": "Ilexpwh",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/Ilexpwh/istack",
+        "privacyPolicyURL": "https://github.com/Ilexpwh/istack#privacy",
+        "termsOfServiceURL": "https://github.com/Ilexpwh/istack/blob/main/LICENSE",
+        "defaultPrompt": [
+          "Use $istack-mode to finish this outcome end to end. Done means seen working on staging. Tier T2.",
+          "Use $istack-mode to turn these meeting notes into verified work.",
+          "Use $istack-mode: status? What's done and what needs me?"
+        ]
       }
     }
   }

@@ -1,0 +1,12 @@
+# Reviewed SkillSpector exceptions for skills/security-check. Rule paths are relative to the skill.
+version: 2
+rules:
+  - id: "PE3"
+    path: "references/secrets.md"
+    reason: "Reviewed: a checklist of credential files a reviewer should look for in a diff; nothing reads them."
+  - id: "PE3"
+    path: "references/supply-chain.md"
+    reason: "Reviewed: names registry config files to check for committed tokens; nothing reads them."
+  - id: "SC2"
+    path: "references/supply-chain.md"
+    reason: "Reviewed: a supply-chain checklist item telling the reviewer to flag pipe-to-shell installers."

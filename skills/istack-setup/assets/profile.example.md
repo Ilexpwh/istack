@@ -6,13 +6,13 @@ Facts every istack session reads first, so you don't re-teach them. Keep this fi
 | Where | gh account | SSH key file | Commit name and email |
 |---|---|---|---|
 | `github.com/acme/*` (work) | `octocat-acme` | `~/.ssh/id_ed25519_acme` | Octo Cat, `octocat@example.com` |
-| everything else (personal) | `octocat` | `~/.ssh/id_ed25519` | Octo Cat, `octocat@users.noreply.github.com` |
+| everything else (personal) | `octocat` | `~/.ssh/id_ed25519` | Octo Cat, `octocat@example.org` |
 
 - Switch with `gh auth switch --user <account>`; check with `gh auth status`.
 - Sign-in is always the tool's own login, run by me (`! gh auth login`).
 
 ## Network quirks
-- GitHub is reachable only over SSH and `gh`; HTTPS git times out. Use `git@github.com:` remotes.
+- GitHub is reachable only over SSH and `gh`; HTTPS git times out. Use SSH remotes.
 - `staging.example.com` resolves only on the VPN. If it doesn't resolve, ask me to connect; don't work around it.
 
 ## Toolchain versions

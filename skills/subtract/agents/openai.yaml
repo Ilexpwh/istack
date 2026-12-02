@@ -2,3 +2,5 @@ interface:
   display_name: "Subtract"
   short_description: "Remove AI slop without changing behaviour"
   default_prompt: "Use $subtract to remove slop and unneeded code from this branch."
+policy:
+  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: frontend-ui
-description: Build or change a user interface to match a reference screenshot, mockup or spec, and prove it with screenshots at desktop and mobile widths in light and dark themes, keyboard and accessibility checks, and real empty, loading and error states. Use when the work is a page, screen, component, layout, CSS or styling, or the user says "make it look like this", "pixel perfect", "match the mockup", "responsive", "dark mode", "frontend" or "UI". Not for API and data model design (architect) or checking that a released service behaves (prove-it-live).
+description: Build or change a UI to match a screenshot, mockup or spec, proven with screenshots on desktop and mobile, light and dark themes, and accessibility checks. Use when the work is a page, screen, component, layout or CSS, or the user says make it look like this, match the mockup, responsive, dark mode, frontend or UI. Not for API design (architect).
 metadata:
   phase: design
 ---

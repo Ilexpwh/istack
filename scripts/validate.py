@@ -85,7 +85,30 @@ def check_skills():
         check_skill(path, meta, body, package.PHASES)
     for path, meta, body in maintainer_skills():
         check_skill(path, meta, body, ("maintain",))
+    check_listing_budget()
     return names
+
+
+# Claude Code lists every model-invocable skill's name and description in each session and shortens the list
+# past about 1% of the context window (8,000 characters on a 200k-token model). Stay under it with room to spare.
+LISTING_BUDGET = 7_500
+LISTING_PER_SKILL = 450
+
+
+def check_listing_budget():
+    total = 0
+    for path, meta, _ in package.skills():
+        if str(meta.get("disable-model-invocation", "")).lower() == "true":
+            continue
+        size = len(meta.get("name", "")) + len(meta.get("description", ""))
+        total += size
+        if size > LISTING_PER_SKILL:
+            problem(f"{path.relative_to(ROOT)}: name and description are {size} characters; keep them under "
+                    f"{LISTING_PER_SKILL} so the skill list fits Claude Code's budget")
+    if total > LISTING_BUDGET:
+        problem(f"model-invocable skills list {total} characters of names and descriptions; keep the total under "
+                f"{LISTING_BUDGET:,} (Claude Code shortens the list past about 8,000 on 200k-token models)")
+    return total
 
 
 def check_skill(path, meta, body, phases):
@@ -211,7 +234,8 @@ def check_hooks():
                                    "tool_input": {"command": "git push --force"}}
                         env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
                         env.pop("ISTACK_GUARD", None)
-                        result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,
+                        # nosec B602: runs the plugin's own hook commands from hooks/*.json, as the hosts do
+                        result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,  # nosec B602
                                                 input=json.dumps(payload), text=True, capture_output=True,
                                                 timeout=handler["timeout"], env=env)
                         runs += 1

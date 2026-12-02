@@ -1,6 +1,6 @@
 ---
 name: report
-description: Answer a status question from the ledger plus a fresh live check of PRs, CI and the version each target actually serves, never from memory. Use when the user asks "status?", "what's done", "is it done yet", "where are we", "progress?", "is everything deployed?", "is it live yet", "what do you need from me", "what needs me", "what's blocked", or comes back after time away and wants the summary. Not for writing ledger records (ledger) or a message to a colleague (draft-message).
+description: Answer a status question from the ledger plus a fresh live check of PRs, CI and what each target actually serves, never from memory. Use when the user asks status?, what's done, is it done, where are we, is everything deployed or live, what do you need from me, what's blocked, or wants the summary after time away. Not for ledger records (ledger) or messages (draft-message).
 metadata:
   phase: report
 ---

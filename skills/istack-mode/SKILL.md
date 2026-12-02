@@ -43,6 +43,21 @@ Turn a request into a playbook, run it to a verified outcome, and keep the ledge
 5. **Run the steps.** Each step names a sibling skill; read `../<skill>/SKILL.md` and follow it. Subagents must read `worker.md` first (`../fan-out/SKILL.md` explains briefs). Checkpoint the ledger after every milestone. *Done when:* every todo is done or recorded as blocked with an exact human step.
 6. **Cite principles.** When a principle changes a decision, name it and the choice it changed. Cite only principles you read this session from `principles/`. *Done when:* the reply lists them.
 
+## Examples
+```text
+/istack-mode I'll be away until 09:00. Take over: requests over the per-key limit get HTTP 429 on staging. Tier T2.
+  → afk-run: goal with tier T2, slices W1–W3 to workers, ledger task rate-limit, summary waiting at 09:00
+/istack-mode here are today's meeting notes, ship what we agreed
+  → meeting-to-shipped: a brief with action items, then one tracker item per item
+/istack-mode continue
+  → steer: read the ledger, resume the next open item, reply with what moved
+```
+
+## Scripts
+| Script | Runs | What it does |
+|---|---|---|
+| `scripts/guard.py` | As a hook on every prompt and every Bash call, in both hosts | Blocks secret-shaped prompts; denies hard reset, force-push, `git clean -f`, bare stash and literal secrets in commands |
+
 ## Red flags
 | If you're thinking | Do this instead |
 |---|---|

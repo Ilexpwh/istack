@@ -2,6 +2,10 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-02: fixes from the SkillEvaluator run
+- **Input:** the seven findings deferred from the SkillEvaluator run below.
+- **Accepted:** all seven, as evidence rows E21–E24: no symlinks in the tree, runtime-built test credentials, example addresses, Codex manifest fields and implicit-invocation policy, Examples and Scripts sections, trimmed descriptions under a validator budget, and a SkillEvaluator Tier 1 job in CI with reviewed per-skill baselines. Re-measured results are in [docs/skillevaluator](../docs/skillevaluator/README.md#after-the-fixes).
+
 ## 2026-12-02: NVIDIA SkillEvaluator run
 - **Input:** NVIDIA SkillEvaluator 1.4.0 (Tier 1 static checks, harness check, Tier 2 description similarity) on istack 0.2.0 and six other engineering packs, 236 skills in all.
 - **Accepted:** the results in [docs/skillevaluator/](../docs/skillevaluator/README.md), a "Checked, not claimed" section and a "Your part" walkthrough in the README, and a project page in `docs/index.html`. No rule or behaviour changed, so the evidence register is untouched.

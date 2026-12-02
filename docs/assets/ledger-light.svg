@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="Tracker states: todo, doing, pr-open, merged, released, verified; blocked or dropped from any state with a reason. Gates: pr-open needs a PR, verified needs evidence, complete means complete. Example evidence file with a VERIFIED verdict.">
+<title>Tracker states: todo, doing, pr-open, merged, released, verified; blocked or dropped from any state with a reason. Gates: pr-open needs a PR, verified needs evidence, complete means complete. Example evidence file with a VERIFIED verdict.</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#161E35" flood-opacity="0.16"/></filter></defs>
+<rect width="960" height="400" rx="16" fill="#F3F5FA"/>
+<rect x="127.7" y="37.0" width="69.2" height="26" rx="13.0" fill="#7F889C" fill-opacity="0.13" stroke="#7F889C" stroke-opacity="0.4"/>
+<circle cx="140.2" cy="50.0" r="3.6" fill="#7F889C"/>
+<text x="149.7" y="55.0" class="m" font-size="14" font-weight="500" fill="#7F889C">todo</text>
+<text x="213.9" y="56.0" class="b" font-size="17" fill="#586177" text-anchor="middle">→</text>
+<rect x="230.9" y="37.0" width="77.7" height="26" rx="13.0" fill="#2869DA" fill-opacity="0.13" stroke="#2869DA" stroke-opacity="0.4"/>
+<circle cx="243.4" cy="50.0" r="3.6" fill="#2869DA"/>
+<text x="252.9" y="55.0" class="m" font-size="14" font-weight="500" fill="#2869DA">doing</text>
+<text x="325.6" y="56.0" class="b" font-size="17" fill="#586177" text-anchor="middle">→</text>
+<rect x="342.6" y="37.0" width="94.8" height="26" rx="13.0" fill="#7646D0" fill-opacity="0.13" stroke="#7646D0" stroke-opacity="0.4"/>
+<circle cx="355.1" cy="50.0" r="3.6" fill="#7646D0"/>
+<text x="364.6" y="55.0" class="m" font-size="14" font-weight="500" fill="#7646D0">pr-open</text>
+<text x="454.4" y="56.0" class="b" font-size="17" fill="#586177" text-anchor="middle">→</text>
+<rect x="471.4" y="37.0" width="86.2" height="26" rx="13.0" fill="#4656D2" fill-opacity="0.13" stroke="#4656D2" stroke-opacity="0.4"/>
+<circle cx="483.9" cy="50.0" r="3.6" fill="#4656D2"/>
+<text x="493.4" y="55.0" class="m" font-size="14" font-weight="500" fill="#4656D2">merged</text>
+<text x="574.6" y="56.0" class="b" font-size="17" fill="#586177" text-anchor="middle">→</text>
+<rect x="591.6" y="37.0" width="103.3" height="26" rx="13.0" fill="#0C8586" fill-opacity="0.13" stroke="#0C8586" stroke-opacity="0.4"/>
+<circle cx="604.1" cy="50.0" r="3.6" fill="#0C8586"/>
+<text x="613.6" y="55.0" class="m" font-size="14" font-weight="500" fill="#0C8586">released</text>
+<text x="711.9" y="56.0" class="b" font-size="17" fill="#586177" text-anchor="middle">→</text>
+<rect x="728.9" y="37.0" width="103.3" height="26" rx="13.0" fill="#18925A" fill-opacity="0.13" stroke="#18925A" stroke-opacity="0.4"/>
+<circle cx="741.4" cy="50.0" r="3.6" fill="#18925A"/>
+<text x="750.9" y="55.0" class="m" font-size="14" font-weight="500" fill="#18925A">verified</text>
+<text x="140.4" y="107.0" class="b" font-size="14.5" fill="#586177">From any state:</text>
+<rect x="260.0" y="90.5" width="88.4" height="23" rx="11.5" fill="#B87308" fill-opacity="0.13" stroke="#B87308" stroke-opacity="0.4"/>
+<circle cx="272.5" cy="102.0" r="3.6" fill="#B87308"/>
+<text x="282.0" y="106.5" class="m" font-size="12.5" font-weight="500" fill="#B87308">blocked</text>
+<rect x="360.4" y="90.5" width="88.4" height="23" rx="11.5" fill="#7F889C" fill-opacity="0.13" stroke="#7F889C" stroke-opacity="0.4"/>
+<circle cx="372.9" cy="102.0" r="3.6" fill="#7F889C"/>
+<text x="382.4" y="106.5" class="m" font-size="12.5" font-weight="500" fill="#7F889C">dropped</text>
+<text x="460.8" y="107.0" class="b" font-size="14.5" fill="#586177">each needs a reason, and so does moving backwards.</text>
+<rect x="24.0" y="156.0" width="3.0" height="54.0" rx="0" fill="#18925A"/>
+<text x="42.0" y="176.0" class="b" font-size="16" fill="#161E35" font-weight="600">pr-open needs a PR</text>
+<text x="42.0" y="200.0" class="b" font-size="14" fill="#586177">No pull-request state without its link.</text>
+<rect x="24.0" y="228.0" width="3.0" height="54.0" rx="0" fill="#18925A"/>
+<text x="42.0" y="248.0" class="b" font-size="16" fill="#161E35" font-weight="600">verified needs evidence</text>
+<text x="42.0" y="272.0" class="b" font-size="14" fill="#586177">An evidence file or URL must exist first.</text>
+<rect x="24.0" y="300.0" width="3.0" height="54.0" rx="0" fill="#18925A"/>
+<text x="42.0" y="320.0" class="b" font-size="16" fill="#161E35" font-weight="600">Complete means complete</text>
+<text x="42.0" y="344.0" class="b" font-size="14" fill="#586177">No closing while an item or blocker is open.</text>
+<rect x="424.0" y="148.0" width="512.0" height="228.0" rx="12" fill="#FFFFFF" stroke="#DCE2EC" filter="url(#shadow)"/>
+<text x="442.0" y="172.0" class="m" font-size="12" fill="#586177">run/evidence/w1-staging.md</text>
+<line x1="424.0" y1="186.0" x2="936.0" y2="186.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="442.0" y="210.0" class="m" font-size="11" fill="#586177" letter-spacing="1">CLAIM</text>
+<text x="548.0" y="210.0" class="b" font-size="14.5" fill="#161E35">Over 100 requests in 10 s on one key get 429</text>
+<line x1="442.0" y1="224.0" x2="918.0" y2="224.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="442.0" y="248.0" class="m" font-size="11" fill="#586177" letter-spacing="1">TARGET</text>
+<text x="548.0" y="248.0" class="b" font-size="14.5" fill="#161E35">staging api, serving the merge commit's image</text>
+<line x1="442.0" y1="262.0" x2="918.0" y2="262.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="442.0" y="286.0" class="m" font-size="11" fill="#586177" letter-spacing="1">BASELINE</text>
+<text x="548.0" y="286.0" class="b" font-size="14.5" fill="#161E35">Before release: 200 of 200 returned 200</text>
+<line x1="442.0" y1="300.0" x2="918.0" y2="300.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="442.0" y="324.0" class="m" font-size="11" fill="#586177" letter-spacing="1">TREATMENT</text>
+<text x="548.0" y="324.0" class="b" font-size="14.5" fill="#161E35">After release: 100 got 200, 100 got 429</text>
+<line x1="442.0" y1="338.0" x2="918.0" y2="338.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="442.0" y="362.0" class="m" font-size="11" fill="#586177" letter-spacing="1">VERDICT</text>
+<rect x="548.0" y="345.5" width="96.0" height="23" rx="11.5" fill="#18925A" fill-opacity="0.13" stroke="#18925A" stroke-opacity="0.4"/>
+<circle cx="560.5" cy="357.0" r="3.6" fill="#18925A"/>
+<text x="570.0" y="361.5" class="m" font-size="12.5" font-weight="500" fill="#18925A">VERIFIED</text>
+</svg>

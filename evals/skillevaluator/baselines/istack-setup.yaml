@@ -1,0 +1,15 @@
+# Reviewed SkillSpector exceptions for skills/istack-setup. Rule paths are relative to the skill.
+version: 2
+rules:
+  - id: "TM1"
+    path: "SKILL.md"
+    message: "*reset --har[d]*"
+    reason: "Reviewed: the setup self-test pipes this command into the guard to prove the guard denies it."
+  - id: "AS1"
+    path: "SKILL.md"
+    message: "*installed_plugins.jso[n]*"
+    reason: "Reviewed: setup reads the plugin list only to find where istack is installed."
+  - id: "PE3"
+    path: "assets/profile.example.md"
+    message: "*id_ed2551[9]*"
+    reason: "Reviewed: the example profile names which key file each account uses; nothing reads the key."

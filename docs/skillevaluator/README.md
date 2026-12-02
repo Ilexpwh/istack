@@ -8,12 +8,12 @@ This is a self-run evaluation with a public tool. It is not a certification or a
 
 | Check | Result |
 | --- | --- |
-| Skills that pass every blocking Tier 1 check | **25 of 30**, the second-highest rate of the seven packs |
+| Skills that pass every blocking Tier 1 check | **25 of 30** as first shipped, the second-highest rate of the seven packs; **30 of 30** after the fixes below, with reviewed baselines |
 | Schema and repository-governance failures | **0** (one of three packs with none) |
 | Quality score, mean (A–F) | **87.7 (B)**, range 81.5–90.2; 13 skills at A, 17 at B; every skill above the 70 pass mark |
 | Critical and high security findings, whole repository | 39 occurrences, all reviewed: **none exploitable** ([triage](istack-security-triage.csv)) |
 | Secrets (Gitleaks), licence, Unicode smuggling, dependency audit | Pass |
-| Always-on context in Claude Code | At least 2,791 tokens by SkillEvaluator's static estimate; Claude Code itself reports about 5.7k (`claude plugin details istack`). Skill bodies load only when used |
+| Always-on context in Claude Code | At least 2,791 tokens by SkillEvaluator's static estimate; Claude Code itself reports about 5.7k (`claude plugin details istack`), about 3.6k after the fixes below. Skill bodies load only when used |
 | Agent harnesses that load the skills | All 30 load in all 7 checked: Claude Code, Codex, Copilot CLI, OpenCode, OpenClaw, Hermes, pi. None is dropped; most are marked degraded, because of the skill-list size below and because some harnesses ignore `disable-model-invocation` |
 
 The five skills that miss the Tier 1 gate are `draft-message`, `istack-setup`, `land` and `security-check` (scanner pattern hits, triaged below) and `istack-mode` (SkillEvaluator marks its security scan incomplete because SkillSpector's own risk score is lower than the issues it lists).
@@ -61,19 +61,32 @@ Tier 2 compared every skill description with every other (embedding similarity, 
 
 Each skill's closest match: [istack-overlap.csv](istack-overlap.csv).
 
-## What we're fixing next
+## After the fixes
 
-| # | Finding | Fix | Expected effect |
+The first run found seven things worth fixing. All seven are fixed, each with an evidence row ([E21–E24](../evidence.md)), and SkillEvaluator was run again on a clean export of the result.
+
+| | First run (0.2.0) | After the fixes |
+| --- | --- | --- |
+| Skills passing Tier 1 with the reviewed baselines (the CI gate) | not gated | **30 of 30**, checked on every push |
+| Skills passing Tier 1 with no suppressions | 25 of 30 | 25 of 30: the same reviewed false positives |
+| Quality mean / lowest skill | 87.7 / 81.5 | **88.2 / 83.0** |
+| Skill list (model-invoked names and descriptions) | 10,127 characters, 1.27× Claude Code's budget | **7,092 characters, 0.89×** |
+| Routing evals | 120/120, 72/72 | 120/120, 72/72 |
+| Plugin-level scan as shipped | stopped at a symlink | **runs on the whole tree** |
+| Critical findings, whole repository | 2 | 1: SkillSpector can't model hook scripts, as for superpowers |
+| Always-on context in Claude Code: SkillEvaluator estimate / `claude plugin details` | 2,791 / about 5.7k tokens | **2,032 / about 3.6k tokens** |
+
+| # | Finding | Fix | Result |
 | --- | --- | --- | --- |
-| 1 | The 19 model-invocable descriptions total 10,127 characters (439–765 each), so Claude Code shortens its skill list on 200k-token models | Trim each to a trigger-first sentence near 300 characters, or make phase skills that only the router calls user-invoked; add a validator check on the total; rerun the routing evals | List fits the budget; routing stays at 120/120 |
-| 2 | `CLAUDE.md` and `.claude/skills` are symlinks, and SkillEvaluator's plugin validation stops at the first one | Make `CLAUDE.md` a one-line `@AGENTS.md` import; generate `.claude/skills` from `scripts/package.py` or exclude it | Plugin-level validation runs as shipped |
-| 3 | Literal credential-shaped URL in `tests/test_guard.py` | Build it at runtime, as AGENTS.md already requires | Clears the only critical secret finding |
-| 4 | Example address in `istack-setup/assets/profile.example.md` | Use an example.com address; record the SSH remote as a reviewed PII waiver | `istack-setup` passes the PII check |
-| 5 | Reviewed false positives block the Tier 1 gate | Add SkillEvaluator to CI with a reviewed SkillSpector baseline, so only new findings fail | Tier 1 gate 30 of 30, held in CI |
-| 6 | `istack-mode` and `ledger` score 65 on correctness: no worked example, scripts not listed in a table | Add a short Examples section and a scripts table to each | Both reach the A band |
-| 7 | Codex manifest `interface` lacks longDescription, developerName, category and other fields | Fill them in `scripts/package.py` | Clears the manifest warning |
+| 1 | The skill list overflowed Claude Code's budget on 200k-token models | Each model-invoked description trimmed to a trigger-first sentence; `validate.py` fails above 7,500 characters in total or 450 per skill | 0.89× of the budget, routing unchanged |
+| 2 | `CLAUDE.md` and `.claude/skills` were symlinks, so plugin validation stopped | `.claude/CLAUDE.md` imports `AGENTS.md`, which also clears Claude's own plugin-root warning; `scripts/package.py` generates a pointer for the maintainer skill | The whole tree is scanned |
+| 3 | Credential-shaped URL written literally in a guard test | Built at runtime | Critical cleared |
+| 4 | Example address in the sample profile; SSH remotes read as emails | example.org address; `ssh -T -l git github.com` | `istack-setup` passes PII |
+| 5 | Reviewed false positives failed the gate | CI job with one reviewed baseline per affected skill ([evals/skillevaluator](../../evals/skillevaluator/README.md)) | 30 of 30, new findings still fail |
+| 6 | `istack-mode` and `ledger` showed no worked example and no scripts list | Examples and Scripts sections | 81.5 → 86.8 each (correctness 65 → 80); the rest of the gap is the scorer's `run_script()` convention, which istack doesn't use |
+| 7 | Codex manifest `interface` was missing fields | Filled in `scripts/package.py`, with a Privacy section for the privacy link | Manifest warning cleared |
 
-Each fix follows [AGENTS.md](../../AGENTS.md): an evidence row, a log entry, and the routing evals rerun after any description change.
+Codex ignores `disable-model-invocation`, so the 11 user-invoked skills now also set `allow_implicit_invocation: false` for Codex. harness-check still marks most skills degraded because it counts every skill's description toward the list budget, including the user-invoked ones Claude Code keeps out of the list.
 
 ## Not measured yet
 
