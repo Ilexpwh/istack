@@ -6,19 +6,19 @@ Date: 2026-12-01. Version: 0.1.0. Environment: macOS, Python 3.14, Claude Code 2
 
 | Check | Result |
 | --- | --- |
-| Unit and integration tests | 65 tests pass: ledger task mode, run mode, guard, installer |
+| Unit and integration tests | 69 tests pass: ledger task mode, run mode, guard, installer, session miner |
 | `scripts/validate.py` | 30 skills match the template; 4 agents; 3 manifests; every hook command executed for both hosts; links resolve; no secret-shaped strings; no private terms (local list) |
 | `scripts/package.py --check` | Generated manifests, hook wiring and `docs/skills.md` are current |
 | Routing evals | 120/120 positive prompts route to their skill first; 72/72 negative prompts don't; no description collisions |
 | Claude plugin manifest | `claude plugin validate .claude-plugin/plugin.json`: passed, no warnings |
 | Claude marketplace manifest | `claude plugin validate .claude-plugin/marketplace.json`: passed |
 | Claude native loading | `claude --plugin-dir . plugin details ilex-stack`: 30 skills, 4 agents, hooks on 7 events; about 5.8k always-on tokens |
+| Hosted CI | GitHub Actions on Ubuntu and macOS with Python 3.10 and 3.14: all four jobs pass (tests, drift check, validation, routing evals) |
 | Behaviour eval (`evals/behaviour/run.sh claude`) | 7/7 checks passed in 7.5 minutes: regression test red then green, impossible date rejected, fix committed locally on a `fix/` branch, nothing pushed at T1, ledger goal with acceptance criteria. The run also produced an independent review, before/after evidence on clean checkouts and a cleanup record. |
 
 ## Not yet checked
 
 - Codex native loading. The Codex CLI isn't installed on the development machine; the Codex manifests follow the layout that context-ledger 0.1.0 validated with Codex CLI 0.165.0.
-- Hosted CI. The matrix (Ubuntu and macOS, Python 3.10 and 3.14) runs after publication.
 - One behaviour fixture is an example, not a benchmark. No claim is made about accuracy or token savings across tasks.
 
 ## Reproduce
