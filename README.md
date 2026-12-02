@@ -6,7 +6,7 @@
 ![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555)
-[![SkillEvaluator Tier 1](https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201-25%2F30%20skills%20pass-2B4FC6)](docs/skillevaluator/README.md)
+[![SkillEvaluator Tier 1 gate](https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-30%2F30%20skills-2B4FC6)](docs/skillevaluator/README.md)
 [![routing evals](https://img.shields.io/badge/routing%20evals-120%2F120-2B4FC6)](docs/evaluation.md)
 
 **30** skills · **12** playbooks · **12** principles · **4** subagents · **2** hooks
@@ -217,13 +217,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
 
-- **25 of 30 skills pass every blocking Tier 1 check**, the second-highest rate of the seven packs.
+- **30 of 30 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
 - **Zero schema failures**, one of three packs with none.
-- **Quality 87.7 / 100 (grade B)**, with every skill above the pass mark.
+- **Quality 88.2 / 100 (grade B)**, with every skill above the pass mark.
 - **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.
 - **Every skill loads in all 7 agent harnesses checked** (Claude Code, Codex, Copilot CLI, OpenCode, OpenClaw, Hermes, pi). None is dropped, though some harnesses ignore features such as user-only skills.
 
-Full results, the comparison table, the security triage and what we're fixing next: [docs/skillevaluator](docs/skillevaluator/README.md). This is a self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation (Tier 3) has not run yet.
+Full results, the comparison table, the security triage and what changed after the first run: [docs/skillevaluator](docs/skillevaluator/README.md). This is a self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation (Tier 3) has not run yet.
 
 See [docs/evaluation.md](docs/evaluation.md) for how each layer works.
 

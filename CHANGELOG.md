@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Skills: model-invoked descriptions trimmed to fit Claude Code's skill-list budget (10,127 to 7,092 characters; routing unchanged at 120/120); `validate.py` enforces the budget. User-invoked skills opt out of implicit invocation in Codex. `istack-mode` and `ledger` gain Examples and Scripts sections.
+- CI: NVIDIA SkillEvaluator Tier 1 on every skill, with reviewed per-skill baselines in `evals/skillevaluator/`.
+- Hygiene: `CLAUDE.md` imports `AGENTS.md` instead of being a symlink; `.claude/skills` is a generated pointer; the guard test builds its credential URL at runtime; the sample profile uses example addresses.
+- Codex manifest: long description, developer, category, capabilities, links and starter prompts. README: Privacy section.
 - Docs: NVIDIA SkillEvaluator results for istack and six other engineering packs, with the comparison, security triage and planned fixes ([docs/skillevaluator](docs/skillevaluator/README.md)).
 - README: "Your part" walkthrough, an example run summary, the ledger's evidence gates, a fuller comparison table and a "Checked, not claimed" section.
 - Project page: `docs/index.html`, ready for GitHub Pages.

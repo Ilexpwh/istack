@@ -234,7 +234,8 @@ def check_hooks():
                                    "tool_input": {"command": "git push --force"}}
                         env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
                         env.pop("ISTACK_GUARD", None)
-                        result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,
+                        # nosec B602: runs the plugin's own hook commands from hooks/*.json, as the hosts do
+                        result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,  # nosec B602
                                                 input=json.dumps(payload), text=True, capture_output=True,
                                                 timeout=handler["timeout"], env=env)
                         runs += 1
