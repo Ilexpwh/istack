@@ -247,6 +247,10 @@ Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack)
 
 The ledger engine began as [context-ledger](https://github.com/Ilexpwh/context-ledger).
 
+## Privacy
+
+istack collects nothing and sends nothing. Its hooks and scripts run locally on the Python standard library and make no network calls. The ledger and your private profile stay on your machine. Your agent's own provider terms still apply to what the agent sends.
+
 ## Contributing
 
 Changes need an observed failure from a real run or a concrete gap. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SCOPE.md](SCOPE.md).

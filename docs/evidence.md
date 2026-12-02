@@ -26,6 +26,8 @@ Each row is an observation from real agent runs and where it is encoded. Before 
 | E18 | Work spanned dozens of repositories; agents needed a routing index, not one repo's view. | Medium | [`home-repo`](../skills/home-repo/SKILL.md); the home AGENTS.md template |
 | E19 | Handoff rules said: when a tool or classifier denies an action, don't work around it, report it. | Medium | [`denied-means-stop`](../skills/istack-mode/principles/denied-means-stop.md) |
 | E20 | Overnight runs worked best from one reusable mission prompt: issue, implement, deploy, verify, keep a ledger, fan out, don't wait on others. | Strong | `afk-run` playbook; [mission template](../skills/istack-mode/templates/mission.md) |
+| E21 | An independent evaluator (NVIDIA SkillEvaluator) refused to scan the tree because `CLAUDE.md` and `.claude/skills` were symlinks, and flagged a credential-shaped URL written literally in a guard test and an example email in the sample profile. | Medium | `CLAUDE.md` imports `AGENTS.md`; [`package.py`](../scripts/package.py) generates `.claude/skills` pointers; [`test_guard.py`](../tests/test_guard.py) builds the URL at runtime; [results](skillevaluator/README.md) |
+| E22 | The same evaluator scored `istack-mode` and `ledger` lowest on correctness: neither showed a worked example or listed its scripts. | Medium | Examples and Scripts sections in [`istack-mode`](../skills/istack-mode/SKILL.md) and [`ledger`](../skills/ledger/SKILL.md) |
 
 ## Adding a row
 

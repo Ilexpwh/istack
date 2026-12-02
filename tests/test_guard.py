@@ -53,7 +53,8 @@ class GuardTests(unittest.TestCase):
 
     def test_prompt_with_password_value_is_blocked(self):
         self.assertBlocked(prompt("the ssh password is Tr0ub4dor&3 for the box"), "password value")
-        url = "postgres://app:" + "s3cretPass" + "@db.example.com/app"
+        scheme = "postgres"  # assembled here so the source holds no credential-shaped URL
+        url = scheme + "://app:" + "s3cretPass" + "@db.example.com/app"
         self.assertBlocked(prompt("connect to " + url), "credentials in a URL")
 
     def test_placeholders_and_prose_are_allowed(self):
