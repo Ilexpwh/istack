@@ -11,3 +11,4 @@ First release of ilex-stack.
 - Claude Code subagents: worker, reviewer, security-auditor, ci-watcher.
 - Packaging for Claude Code and Codex generated from one source, with a drift check; standalone project installer.
 - Validation (template, links, hooks, secret scan, private terms) and TF-IDF routing evals in CI.
+- Maintainer workflow: `docs/philosophy.md` (how the pack is built), `docs/evidence.md` (register E1–E20), `docs/evolving.md`, the `evolve-stack` maintainer skill with a redacting session miner for Claude Code and Codex transcripts, `evolve/` inbox and log.

@@ -37,10 +37,17 @@ def problem(message):
 
 
 def text_files():
-    for path in ROOT.rglob("*"):
+    """Files git would commit (tracked plus untracked, minus ignored). Ignored private inboxes are skipped."""
+    listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                            capture_output=True, check=False)
+    if listed.returncode == 0:
+        candidates = [ROOT / name for name in listed.stdout.decode().split("\0") if name]
+    else:
+        candidates = [path for path in ROOT.rglob("*") if ".git" not in path.relative_to(ROOT).parts]
+    for path in candidates:
         parts = path.relative_to(ROOT).parts
-        if path.is_file() and path.suffix in TEXT_SUFFIXES and ".git" not in parts and ledger.STORE not in parts \
-                and "__pycache__" not in parts:
+        if path.is_file() and not path.is_symlink() and path.suffix in TEXT_SUFFIXES \
+                and ledger.STORE not in parts and "__pycache__" not in parts:
             yield path
 
 
@@ -65,42 +72,54 @@ def check_manifests():
         problem("Generated files out of date, run scripts/package.py: " + ", ".join(stale))
 
 
+def maintainer_skills():
+    for path in sorted((ROOT / ".agents/skills").glob("*/SKILL.md")):
+        meta, body = package.frontmatter(path.read_text(encoding="utf-8"))
+        yield path, meta or {}, body
+
+
 def check_skills():
     names = []
     for path, meta, body in package.skills():
-        rel = path.relative_to(ROOT)
-        folder = path.parent.name
-        names.append(folder)
-        text = path.read_text()
-        if meta is None or not meta:
-            problem(f"{rel}: missing frontmatter")
-            continue
-        if meta.get("name") != folder:
-            problem(f"{rel}: name must equal folder name {folder}")
-        description = meta.get("description", "")
-        if not description or len(description) > 1024:
-            problem(f"{rel}: description missing or over 1,024 characters")
-        if "Use when" not in description:
-            problem(f"{rel}: description needs a 'Use when' clause")
-        phase = (meta.get("metadata") or {}).get("phase")
-        if phase not in package.PHASES:
-            problem(f"{rel}: metadata.phase must be one of {', '.join(package.PHASES)}")
-        if "disable-model-invocation" in meta and meta["disable-model-invocation"] not in ("true", "false"):
-            problem(f"{rel}: disable-model-invocation must be true or false")
-        lines = text.count("\n") + 1
-        if lines > MAX_SKILL_LINES:
-            problem(f"{rel}: {lines} lines; the limit is {MAX_SKILL_LINES}. Move detail to references/")
-        positions = [body.find("\n" + heading + "\n") for heading in REQUIRED_SECTIONS]
-        for heading, position in zip(REQUIRED_SECTIONS, positions):
-            if position < 0:
-                problem(f"{rel}: missing section '{heading}'")
-        found = [p for p in positions if p >= 0]
-        if found != sorted(found):
-            problem(f"{rel}: sections must appear in the order {', '.join(REQUIRED_SECTIONS)}")
-        codex = path.parent / "agents/openai.yaml"
-        if not codex.is_file() or "display_name:" not in codex.read_text() or "default_prompt:" not in codex.read_text():
-            problem(f"{rel}: needs agents/openai.yaml with display_name and default_prompt")
+        names.append(path.parent.name)
+        check_skill(path, meta, body, package.PHASES)
+    for path, meta, body in maintainer_skills():
+        check_skill(path, meta, body, ("maintain",))
     return names
+
+
+def check_skill(path, meta, body, phases):
+    rel = path.relative_to(ROOT)
+    folder = path.parent.name
+    text = path.read_text()
+    if meta is None or not meta:
+        problem(f"{rel}: missing frontmatter")
+        return
+    if meta.get("name") != folder:
+        problem(f"{rel}: name must equal folder name {folder}")
+    description = meta.get("description", "")
+    if not description or len(description) > 1024:
+        problem(f"{rel}: description missing or over 1,024 characters")
+    if "Use when" not in description:
+        problem(f"{rel}: description needs a 'Use when' clause")
+    phase = (meta.get("metadata") or {}).get("phase")
+    if phase not in phases:
+        problem(f"{rel}: metadata.phase must be one of {', '.join(phases)}")
+    if "disable-model-invocation" in meta and meta["disable-model-invocation"] not in ("true", "false"):
+        problem(f"{rel}: disable-model-invocation must be true or false")
+    lines = text.count("\n") + 1
+    if lines > MAX_SKILL_LINES:
+        problem(f"{rel}: {lines} lines; the limit is {MAX_SKILL_LINES}. Move detail to references/")
+    positions = [body.find("\n" + heading + "\n") for heading in REQUIRED_SECTIONS]
+    for heading, position in zip(REQUIRED_SECTIONS, positions):
+        if position < 0:
+            problem(f"{rel}: missing section '{heading}'")
+    found = [p for p in positions if p >= 0]
+    if found != sorted(found):
+        problem(f"{rel}: sections must appear in the order {', '.join(REQUIRED_SECTIONS)}")
+    codex = path.parent / "agents/openai.yaml"
+    if not codex.is_file() or "display_name:" not in codex.read_text() or "default_prompt:" not in codex.read_text():
+        problem(f"{rel}: needs agents/openai.yaml with display_name and default_prompt")
 
 
 def check_agents():
@@ -233,7 +252,7 @@ def main(argv):
         for item in problems:
             print("  - " + item, file=sys.stderr)
         return 1
-    print(f"Validated {len(names)} skills, {len(list((ROOT / 'agents').glob('*.md')))} agents, 3 manifests, "
+    print(f"Validated {len(names)} skills (+{len(list(maintainer_skills()))} maintainer), {len(list((ROOT / 'agents').glob('*.md')))} agents, 3 manifests, "
           f"{runs} hook executions, links, evals coverage, secret scan"
           + (f" and {terms} private terms." if terms else " (no private-terms file)."))
     return 0

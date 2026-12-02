@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 work/
 dist/
+
+# Maintainer inbox: private evidence, never committed
+evolve/inbox/*
+!evolve/inbox/.gitkeep

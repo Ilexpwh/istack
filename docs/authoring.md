@@ -23,6 +23,7 @@ disable-model-invocation: true           # only for skills a person types on pur
 metadata:
   phase: build                           # required: entry, intake, charter, design, plan, build,
                                          # verify, review, ship, report, ledger, learn, workspace
+                                         # (maintainer skills in .agents/skills/ use: maintain)
 ---
 ```
 

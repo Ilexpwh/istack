@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evolve ilex-stack"
+  short_description: "Turn sessions and ideas into pack changes"
+  default_prompt: "Use $evolve-stack to update ilex-stack from the evidence in evolve/inbox."

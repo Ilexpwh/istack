@@ -73,4 +73,4 @@ The [`/ilex-mode`](../skills/ilex-mode/SKILL.md) router picks one of twelve [pla
 - **No autonomy past the tier.** Production and irreversible actions are staged with exact commands, never executed without you.
 - **No replacement for craft skills you already like.** Use another pack's TDD or review skill if you prefer it; the outcome loop still holds.
 
-See [comparison.md](comparison.md) for how this relates to pstack, agent-skills, the Cursor team kit and Matt Pocock's skills.
+See [comparison.md](comparison.md) for how this relates to pstack, agent-skills, the Cursor team kit and Matt Pocock's skills. For how the pack itself is built and how to extend it, see [philosophy.md](philosophy.md) and [evolving.md](evolving.md).

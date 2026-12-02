@@ -182,6 +182,20 @@ They combine well. What ilex-stack borrowed from each, and what it adds: [docs/c
 
 All four run in CI except the behaviour eval. See [docs/evaluation.md](docs/evaluation.md).
 
+## How it's built, and how to grow it
+
+Every rule here traces to something observed in real runs. The [evidence register](docs/evidence.md) links each observation (E1–E20) to the principle, skill, hook or engine check that encodes it. [docs/philosophy.md](docs/philosophy.md) explains the build rules: evidence first, one entry point, progressive disclosure, structure over prose, descriptions as routing code, a public method with a private profile.
+
+To improve the pack from your own work, open this repository in Claude Code or Codex and hand it evidence:
+
+```
+/evolve-stack Mine my sessions in ~/work/api since 2026-12-01 and update the stack.
+/evolve-stack Process everything in evolve/inbox.
+/evolve-stack Here is an idea: <the problem, one example, what you'd like>.
+```
+
+The maintainer skill mines sessions with secrets and private terms redacted. It matches each lesson against the register, rates it, and puts it on the highest rung that can enforce it (hook, engine check, validator, principle, playbook, skill, reference). It then runs the full checks and stops before pushing. The workflow is in [docs/evolving.md](docs/evolving.md) and the maintainer contract in [AGENTS.md](AGENTS.md).
+
 ## Credits
 
 Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, the [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit), [Matt Pocock's skills](https://github.com/mattpocock/skills), Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill), AI Hero's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern), OpenAI's [Harness engineering](https://openai.com/index/harness-engineering/) and Anthropic's [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) writing. All prose and code here is original; each skill credits its sources. More in [docs/research.md](docs/research.md).
