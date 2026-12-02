@@ -7,7 +7,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-GUARD = ROOT / "skills/ilex-mode/scripts/guard.py"
+GUARD = ROOT / "skills/istack-mode/scripts/guard.py"
 sys.path.insert(0, str(GUARD.parent))
 import guard
 
@@ -28,8 +28,8 @@ def bash(command):
 class GuardTests(unittest.TestCase):
     def setUp(self):
         self.env = dict(os.environ)
-        os.environ.pop("ILEX_GUARD", None)
-        os.environ.pop("ILEX_GUARD_SECRETS", None)
+        os.environ.pop("ISTACK_GUARD", None)
+        os.environ.pop("ISTACK_GUARD_SECRETS", None)
 
     def tearDown(self):
         os.environ.clear()
@@ -64,13 +64,13 @@ class GuardTests(unittest.TestCase):
         self.assertAllowed(prompt("continue"))
 
     def test_warn_mode_lets_prompt_through_with_context(self):
-        os.environ["ILEX_GUARD_SECRETS"] = "warn"
+        os.environ["ISTACK_GUARD_SECRETS"] = "warn"
         result = guard.respond("", prompt(f"key {AWS}"))
         self.assertEqual(result["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
         self.assertNotIn(AWS, json.dumps(result))
 
     def test_guard_off(self):
-        os.environ["ILEX_GUARD"] = "off"
+        os.environ["ISTACK_GUARD"] = "off"
         self.assertAllowed(prompt(f"key {AWS}"))
         self.assertAllowed(bash("git reset --hard"))
 
@@ -79,7 +79,7 @@ class GuardTests(unittest.TestCase):
                         "git push origin +feat/x", "git clean -fdx", "git stash", "git stash push",
                         "git -C /tmp/repo reset --hard", "cd repo && git stash && git pull",
                         "git checkout -- .", "git restore ."):
-            self.assertBlocked(bash(command), "ilex-stack guard")
+            self.assertBlocked(bash(command), "istack guard")
 
     def test_safe_git_is_allowed(self):
         for command in ("git push --force-with-lease origin feat/x", "git push -u origin feat/x",
@@ -104,7 +104,7 @@ class GuardTests(unittest.TestCase):
         def run(payload):
             return subprocess.run([sys.executable, "-I", str(GUARD)], input=payload, capture_output=True,
                                   text=True, check=False, env={k: v for k, v in os.environ.items()
-                                                                if not k.startswith("ILEX_")})
+                                                                if not k.startswith("ISTACK_")})
         result = run(json.dumps(bash("git push --force")))
         self.assertEqual(result.returncode, 0)
         decision = json.loads(result.stdout)["hookSpecificOutput"]

@@ -14,7 +14,7 @@ Leave the host as you found it: remove the worktrees, branches, processes, tempo
 - Worktrees or branches have piled up and the user asks to clear them.
 - A run started processes, port-forwards or config changes that must not outlive it.
 
-**Not for:** cleaning up code or commit history (`../land/SKILL.md`), or parking unfinished work (`../ilex-mode/playbooks/pause-safely.md`).
+**Not for:** cleaning up code or commit history (`../land/SKILL.md`), or parking unfinished work (`../istack-mode/playbooks/pause-safely.md`).
 
 ## Steps
 `ledger <cmd>` below means `python3 -I "$LEDGER" --root <workspace> <cmd> --task <task>`, with `LEDGER` at `../ledger/scripts/ledger.py` (Claude Code: `${CLAUDE_SKILL_DIR}/../ledger/scripts/ledger.py`). `run/` is the task's run folder. Commands are in `references/proofs.md`.

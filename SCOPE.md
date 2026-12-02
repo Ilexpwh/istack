@@ -1,6 +1,6 @@
 # Scope
 
-ilex-stack is for **delegating whole outcomes to coding agents** and getting back verified, evidence-backed results.
+istack is for **delegating whole outcomes to coding agents** and getting back verified, evidence-backed results.
 
 **In scope:** turning requests, meetings and messages into charters; planning slices; running parallel workers safely; landing and verifying changes on real targets; keeping a ledger across sessions; reporting; learning from runs; the security and quality checks a delegated change needs before merge.
 

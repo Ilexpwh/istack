@@ -1,10 +1,10 @@
 # How it compares
 
-ilex-stack stands on four well-known packs. They are good; use them alongside this one if you like. This page says honestly where ilex-stack differs and what it borrowed.
+istack stands on four well-known packs. They are good; use them alongside this one if you like. This page says honestly where istack differs and what it borrowed.
 
 ## At a glance
 
-| | ilex-stack | [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan) | [agent-skills](https://github.com/addyosmani/agent-skills) (Addy Osmani) | [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| | istack | [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan) | [agent-skills](https://github.com/addyosmani/agent-skills) (Addy Osmani) | [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | [mattpocock/skills](https://github.com/mattpocock/skills) |
 |---|---|---|---|---|---|
 | Core stance | Delegate the outcome, walk away, come back to evidence | Go deep first; one reliable agent, then scale; "the best spec is code" | Senior-engineer discipline at every lifecycle step | Concrete git, PR and CI procedures | The human stays in control; small composable skills |
 | Shape | One router, 12 playbooks, ~30 skills, ledger engine, hooks | One router, 22 playbooks, ~60 skills incl. 24 principles | ~26 lifecycle skills, 10 phase commands, 5 agents | 18 flat procedures, 2 agents | ~25 skills, user- and model-invoked |
@@ -16,7 +16,7 @@ ilex-stack stands on four well-known packs. They are good; use them alongside th
 | Hooks | Ledger save and restore, secret and destructive-git guard | None | Session start router, caches | None | One git-guardrails hook (optional) |
 | Routing evals | TF-IDF routing in CI | Blind eval playbook | Three tiers incl. CI routing | None | Frontmatter check |
 
-## What ilex-stack adds
+## What istack adds
 
 - **A run ledger with a state machine.** Tracker items can't reach `verified` without evidence, and the goal can't be marked complete while items or blockers are open. Hooks restore it after compaction.
 - **Stake tiers.** The same agent behaves differently on a personal app and a team staging service, and the charter says which.
@@ -41,4 +41,4 @@ All prose in this repository is original. Where a skill uses an idea from these 
 
 ## Lineage
 
-The ledger engine was first published as [context-ledger](https://github.com/Ilexpwh/context-ledger) by the same author: task goals, bounded checkpoints and recovery hooks for Claude Code and Codex. ilex-stack merges it, adds run mode, and builds the method around it.
+The ledger engine was first published as [context-ledger](https://github.com/Ilexpwh/context-ledger) by the same author: task goals, bounded checkpoints and recovery hooks for Claude Code and Codex. istack merges it, adds run mode, and builds the method around it.

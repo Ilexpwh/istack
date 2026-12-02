@@ -1,19 +1,19 @@
 # Publishing
 
-The public repository is [Ilexpwh/ilex-stack](https://github.com/Ilexpwh/ilex-stack). Creating a GitHub repository needs a signed-in web or API session; SSH supports fetch and push but can't create a repository.
+The public repository is [Ilexpwh/istack](https://github.com/Ilexpwh/istack). Creating a GitHub repository needs a signed-in web or API session; SSH supports fetch and push but can't create a repository.
 
 ## Before every release
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 scripts/package.py
-python3 scripts/validate.py --private-terms ~/.ilex/private-terms.txt
+python3 scripts/validate.py --private-terms ~/.istack/private-terms.txt
 python3 evals/routing/run.py
 claude plugin validate .claude-plugin/plugin.json
 claude plugin validate .claude-plugin/marketplace.json
 ```
 
-`~/.ilex/private-terms.txt` is a local, never-committed list of words (employer, colleague, host and account names) that must not appear in the repository.
+`~/.istack/private-terms.txt` is a local, never-committed list of words (employer, colleague, host and account names) that must not appear in the repository.
 
 ## Version bump
 
@@ -27,9 +27,9 @@ Check that `gh` is using the right account, then create the empty repository and
 
 ```sh
 gh api user --jq .login
-gh repo create Ilexpwh/ilex-stack --public --description 'Delegate outcomes to coding agents. Trust the ledger. Done means seen working.'
+gh repo create Ilexpwh/istack --public --description 'Delegate outcomes to coding agents. Trust the ledger. Done means seen working.'
 ssh -T git@github.com            # the greeting should name the publishing account
-git remote add origin git@github.com:Ilexpwh/ilex-stack.git
+git remote add origin git@github.com:Ilexpwh/istack.git
 git push -u origin main
 ```
 

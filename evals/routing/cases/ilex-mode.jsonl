@@ -1,5 +1,0 @@
-{"prompt": "I'll be afk tonight, take over and get everything PRed, merged, deployed and verified", "expect": "ilex-mode"}
-{"prompt": "take over this outcome end to end while I'm away", "expect": "ilex-mode"}
-{"prompt": "you own this now: finish it and I'll check in the morning", "expect": "ilex-mode"}
-{"prompt": "save a checkpoint before we compact", "not": "ilex-mode"}
-{"prompt": "write a failing test for the date parser", "not": "ilex-mode"}

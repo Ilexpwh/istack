@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local, bounded task memory and run ledger for coding agents (ilex-stack). Python 3.10+, stdlib only."""
+"""Local, bounded task memory and run ledger for coding agents (istack). Python 3.10+, stdlib only."""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 STORE = ".context-ledger"
 GOAL_LIMIT = 4000
 STATE_LIMIT = 7000

@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "ilex-stack",
-  "version": "0.1.0",
+  "name": "istack",
+  "version": "0.2.0",
   "description": "Delegate whole outcomes to coding agents. Trust the ledger. Done means seen working.",
   "author": {
     "name": "Ilexpwh"
   },
   "license": "MIT",
-  "repository": "https://github.com/Ilexpwh/ilex-stack",
-  "homepage": "https://github.com/Ilexpwh/ilex-stack",
+  "repository": "https://github.com/Ilexpwh/istack",
+  "homepage": "https://github.com/Ilexpwh/istack",
   "keywords": [
     "skills",
     "agents",
@@ -21,7 +21,7 @@
     "com.openai": {
       "hooks": "./hooks/codex.json",
       "interface": {
-        "displayName": "ilex-stack",
+        "displayName": "istack",
         "shortDescription": "Delegate outcomes; done means seen working"
       }
     }

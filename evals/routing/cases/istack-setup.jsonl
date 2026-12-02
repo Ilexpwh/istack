@@ -1,0 +1,7 @@
+{"prompt": "why do I have 350 skills? remove the duplicates", "expect": "istack-setup"}
+{"prompt": "first run setup for istack", "expect": "istack-setup"}
+{"prompt": "is the guard hook actually working", "expect": "istack-setup"}
+{"prompt": "create my profile with my gh accounts and node version", "expect": "istack-setup"}
+{"prompt": "map the repos in this workspace", "not": "istack-setup"}
+{"prompt": "prune merged worktrees", "not": "istack-setup"}
+{"prompt": "learn from my corrections this week", "not": "istack-setup"}

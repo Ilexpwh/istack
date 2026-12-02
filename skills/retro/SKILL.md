@@ -14,13 +14,13 @@ Turn evidence from past runs into rated lessons, each placed where it will be en
 ## When to use
 - After a long, finished or painful run.
 - The human repeats a correction or re-teaches the same fact.
-- The `retro` playbook in `../ilex-mode/playbooks/retro.md` calls this.
+- The `retro` playbook in `../istack-mode/playbooks/retro.md` calls this.
 
 **Not for:** fixing the failure itself (`../diagnose/SKILL.md`), or resuming work (`../pickup/SKILL.md`).
 
 ## Steps
 1. **Set the scope.** Default to the current ledger task and this project's transcripts from the last 7 days, unless the user names a task, session or window. Stay inside this project; read other projects' transcripts only if the user asks. Analysis is T0; every edit waits for approval. *Done when:* the scope is one line: task, project, window.
-2. **Read the lesson log.** Open `.context-ledger/tasks/<task>/run/retro.md` and the "Retro log" section of the profile (`$ILEX_PROFILE` or `~/.ilex/profile.md`). *Done when:* you hold the lessons already accepted or rejected, or know there are none.
+2. **Read the lesson log.** Open `.context-ledger/tasks/<task>/run/retro.md` and the "Retro log" section of the profile (`$ISTACK_PROFILE` or `~/.istack/profile.md`). *Done when:* you hold the lessons already accepted or rejected, or know there are none.
 3. **Mine the evidence.** Ledger first: tracker items that moved backwards, `BLOCKED.md`, `DECISIONS.md`, dead ends in past checkpoints. Then the human's turns, extracted with `references/transcripts.md`; give long transcripts to subagents by time slice and keep only their reduced lists. Look for:
    - corrections ("no", "not what I asked", "again", "why did you");
    - facts re-taught each session (accounts, network routes, tool versions);

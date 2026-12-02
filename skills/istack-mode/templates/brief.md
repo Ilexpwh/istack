@@ -1,7 +1,7 @@
 # Worker brief
 
 ```
-You are worker <wave-slot>, e.g. W2-api. Read <path-to>/ilex-mode/worker.md first.
+You are worker <wave-slot>, e.g. W2-api. Read <path-to>/istack-mode/worker.md first.
 
 Outcome this serves: <one line from the ledger goal>
 Your slice: <issue link, or the path to run/issues/<ID>.md>

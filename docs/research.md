@@ -1,6 +1,6 @@
 # Research and design rationale
 
-This page lists the sources behind ilex-stack. All prose and code here is original; the projects below were studied for ideas, not copied or bundled. Findings from papers are not measurements of this pack.
+This page lists the sources behind istack. All prose and code here is original; the projects below were studied for ideas, not copied or bundled. Findings from papers are not measurements of this pack.
 
 ## Methodology sources (reviewed 2026-12-01)
 

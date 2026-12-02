@@ -1,4 +1,0 @@
-interface:
-  display_name: "ilex-mode"
-  short_description: "Delegate an outcome end to end"
-  default_prompt: "Use $ilex-mode to take over this outcome and finish it to a verified result."

@@ -1,6 +1,6 @@
 # Validation record
 
-Date: 2026-12-01. Version: 0.1.0. Environment: macOS, Python 3.14, Claude Code 2.1.330.
+Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Environment: macOS, Python 3.14, Claude Code 2.1.330.
 
 ## Checks
 
@@ -12,9 +12,9 @@ Date: 2026-12-01. Version: 0.1.0. Environment: macOS, Python 3.14, Claude Code 2
 | Routing evals | 120/120 positive prompts route to their skill first; 72/72 negative prompts don't; no description collisions |
 | Claude plugin manifest | `claude plugin validate .claude-plugin/plugin.json`: passed, no warnings |
 | Claude marketplace manifest | `claude plugin validate .claude-plugin/marketplace.json`: passed |
-| Claude native loading | `claude --plugin-dir . plugin details ilex-stack`: 30 skills, 4 agents, hooks on 7 events; about 5.8k always-on tokens |
+| Claude native loading | `claude --plugin-dir . plugin details istack`: 30 skills, 4 agents, hooks on 7 events; about 5.7k always-on tokens |
 | Hosted CI | GitHub Actions on Ubuntu and macOS with Python 3.10 and 3.14: all four jobs pass (tests, drift check, validation, routing evals) |
-| Behaviour eval (`evals/behaviour/run.sh claude`) | 7/7 checks passed in 7.5 minutes: regression test red then green, impossible date rejected, fix committed locally on a `fix/` branch, nothing pushed at T1, ledger goal with acceptance criteria. The run also produced an independent review, before/after evidence on clean checkouts and a cleanup record. |
+| Behaviour eval (`evals/behaviour/run.sh claude`) | 7/7 checks passed again after the rename, through `/istack-mode` and the bug-fix playbook (the 0.1.0 run took 7.5 minutes): regression test red then green, impossible date rejected, fix committed locally on a `fix/` branch, nothing pushed at T1, ledger goal with acceptance criteria. The run also produced an independent review, before/after evidence on clean checkouts and a cleanup record. |
 
 ## Not yet checked
 
@@ -29,6 +29,6 @@ python3 scripts/package.py --check
 python3 scripts/validate.py
 python3 evals/routing/run.py
 claude plugin validate .claude-plugin/plugin.json
-claude --plugin-dir "$PWD" plugin details ilex-stack
+claude --plugin-dir "$PWD" plugin details istack
 evals/behaviour/run.sh claude   # spends tokens
 ```

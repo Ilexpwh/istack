@@ -1,6 +1,6 @@
 # Worker contract
 
-Every subagent started by an ilex-stack playbook reads this file first. The brief you were given adds the specifics.
+Every subagent started by an istack playbook reads this file first. The brief you were given adds the specifics.
 
 ## Scope
 - Work only on the files and repositories your brief names, in the worktree your brief names.

@@ -1,5 +1,5 @@
 {
-  "description": "ilex-stack: ledger checkpoints and recovery, plus the guard for secrets and destructive git.",
+  "description": "istack: ledger checkpoints and recovery, plus the guard for secrets and destructive git.",
   "hooks": {
     "SessionStart": [
       {
@@ -27,7 +27,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ilex-mode/scripts/guard.py\""
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/istack-mode/scripts/guard.py\""
           }
         ]
       }
@@ -83,7 +83,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "python3 -I \"${PLUGIN_ROOT}/skills/ilex-mode/scripts/guard.py\""
+            "command": "python3 -I \"${PLUGIN_ROOT}/skills/istack-mode/scripts/guard.py\""
           }
         ]
       }

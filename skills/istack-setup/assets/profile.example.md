@@ -1,6 +1,6 @@
-# ilex profile (private)
+# istack profile (private)
 
-Facts every ilex-stack session reads first, so you don't re-teach them. Keep this file at `~/.ilex/profile.md` (or point `$ILEX_PROFILE` at it), mode 600, outside every repository. Names and routes only: never tokens, passwords, keys or recovery codes. Write `None` in a section that doesn't apply.
+Facts every istack session reads first, so you don't re-teach them. Keep this file at `~/.istack/profile.md` (or point `$ISTACK_PROFILE` at it), mode 600, outside every repository. Names and routes only: never tokens, passwords, keys or recovery codes. Write `None` in a section that doesn't apply.
 
 ## Identity & accounts
 | Where | gh account | SSH key file | Commit name and email |
@@ -17,7 +17,7 @@ Facts every ilex-stack session reads first, so you don't re-teach them. Keep thi
 
 ## Toolchain versions
 - Node 20 (`nvm use 20`); pnpm 9.
-- Python 3.12 for tools; ilex-stack needs 3.10+.
+- Python 3.12 for tools; istack needs 3.10+.
 
 ## Model policy
 - Preferred model: the strongest one available, for the main session and for workers.

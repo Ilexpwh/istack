@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Validate the ilex-stack package: skills, agents, manifests, links, hooks, evals and secret hygiene.
+"""Validate the istack package: skills, agents, manifests, links, hooks, evals and secret hygiene.
 
     python3 scripts/validate.py [--private-terms FILE]
 
---private-terms (or $ILEX_PRIVATE_TERMS, or ~/.ilex/private-terms.txt if it exists) names a local,
+--private-terms (or $ISTACK_PRIVATE_TERMS, or ~/.istack/private-terms.txt if it exists) names a local,
 never-committed file with one word per line (company, colleague, host names) that must not appear
 in the repository. CI runs without it; run it locally before publishing.
 """
@@ -18,7 +18,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/ledger/scripts"))
-sys.path.insert(0, str(ROOT / "skills/ilex-mode/scripts"))
+sys.path.insert(0, str(ROOT / "skills/istack-mode/scripts"))
 import ledger  # noqa: E402
 import guard  # noqa: E402
 
@@ -190,7 +190,7 @@ def check_evals(names):
 
 def check_hooks():
     """Execute every configured hook command for both hosts against a throwaway project."""
-    with tempfile.TemporaryDirectory(prefix="ilex stack validation ") as folder:
+    with tempfile.TemporaryDirectory(prefix="istack validation ") as folder:
         project = Path(folder)
         goal = (ROOT / "skills/ledger/assets/goal.example.md").read_text()
         state = (ROOT / "skills/ledger/assets/state.example.md").read_text()
@@ -210,7 +210,7 @@ def check_hooks():
                                    "prompt": "continue", "tool_name": "Bash",
                                    "tool_input": {"command": "git push --force"}}
                         env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
-                        env.pop("ILEX_GUARD", None)
+                        env.pop("ISTACK_GUARD", None)
                         result = subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=project,
                                                 input=json.dumps(payload), text=True, capture_output=True,
                                                 timeout=handler["timeout"], env=env)
@@ -237,9 +237,9 @@ def main(argv):
     private = None
     if "--private-terms" in argv:
         private = argv[argv.index("--private-terms") + 1]
-    private = private or os.environ.get("ILEX_PRIVATE_TERMS")
-    if not private and Path("~/.ilex/private-terms.txt").expanduser().is_file():
-        private = "~/.ilex/private-terms.txt"
+    private = private or os.environ.get("ISTACK_PRIVATE_TERMS")
+    if not private and Path("~/.istack/private-terms.txt").expanduser().is_file():
+        private = "~/.istack/private-terms.txt"
     check_manifests()
     names = check_skills()
     check_agents()

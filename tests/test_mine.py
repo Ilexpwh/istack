@@ -38,14 +38,14 @@ class MineTests(unittest.TestCase):
             claude_user("<system-reminder>injected</system-reminder>"),
             claude_user("Caveat: the messages below were generated", isMeta=True),
             claude_user("This session is being continued from a previous conversation that ran out of context."),
-            claude_user("<command-name>/ilex-mode</command-name><command-args>fix the parser</command-args>"),
+            claude_user("<command-name>/istack-mode</command-name><command-args>fix the parser</command-args>"),
             {"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "name": "Bash", "input": {}},
                 {"type": "tool_use", "name": "Agent", "input": {"subagent_type": "worker"}}]}},
         ])
         turns, tools = mine.read_turns(path)
         self.assertEqual([t for _, _, t in turns], [
-            "continue", "you should run the deploy yourself instead of giving me steps", "/ilex-mode fix the parser"])
+            "continue", "you should run the deploy yourself instead of giving me steps", "/istack-mode fix the parser"])
         self.assertEqual(tools, {"Bash": 1, "Agent:worker": 1})
 
     def test_codex_turns(self):
@@ -64,7 +64,7 @@ class MineTests(unittest.TestCase):
             claude_user(f"stop, use this token {TOKEN} for the push"),
             claude_user("don't email ops@example.com or touch 10.1.2.3 on acmecorp again"),
             claude_user("old turn, never mind", when="2026-11-01T00:00:00Z"),
-            claude_user("<command-name>/ilex-mode</command-name>"),
+            claude_user("<command-name>/istack-mode</command-name>"),
         ])
         text = mine.digest([path], since="2026-12-01", terms=["acmecorp"])
         self.assertNotIn(TOKEN, text)
@@ -74,7 +74,7 @@ class MineTests(unittest.TestCase):
         self.assertIn("[private]", text)
         self.assertNotIn("acmecorp", text)
         self.assertNotIn("old turn", text)
-        self.assertIn("`/ilex-mode` × 1", text)
+        self.assertIn("`/istack-mode` × 1", text)
         self.assertIn("Human turns: 3", text)
 
     def test_project_key_matches_claude_folder_naming(self):

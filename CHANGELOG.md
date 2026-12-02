@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 — 2026-12-02
+
+**Breaking:** the pack is renamed from ilex-stack to istack. Behaviour is unchanged.
+
+- Repository: `Ilexpwh/istack` (GitHub redirects the old URL). Plugin and marketplace: `istack@istack`.
+- Skills: `/ilex-mode` is now `/istack-mode`, `/ilex-setup` is now `/istack-setup`.
+- Profile and private terms: `~/.istack/` instead of `~/.ilex/`. `/istack-setup` moves an existing `~/.ilex/` folder.
+- Environment switches: `ISTACK_GUARD`, `ISTACK_GUARD_SECRETS`, `ISTACK_PROFILE`, `ISTACK_PRIVATE_TERMS`.
+- Standalone installs write `istack-install.json`.
+
+**Upgrading from 0.1.0.**
+1. Uninstall the old plugin: `claude plugin uninstall ilex-stack@ilex-stack` and `claude plugin marketplace remove ilex-stack`.
+2. Install the new one: `claude plugin marketplace add Ilexpwh/istack`, then `claude plugin install istack@istack`.
+3. Run `/istack-setup` once.
+4. If you used the standalone installer, rerun `scripts/install.py`.
+
 ## 0.1.0 — 2026-12-01
 
 First release of ilex-stack.

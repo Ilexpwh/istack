@@ -19,7 +19,7 @@ Answer "where are we?" with a reconciled, evidence-linked status: outcome and co
 ## Steps
 `ledger <cmd>` below means `python3 -I "$LEDGER" --root <workspace> <cmd> --task <task>`, with `LEDGER` at `../ledger/scripts/ledger.py` (Claude Code: `${CLAUDE_SKILL_DIR}/../ledger/scripts/ledger.py`). `run/` is the task's run folder.
 
-1. **Load the ledger.** Select the bound task (`list` if unsure) and run `ledger summary`; read `run/SUMMARY.md`, then `TRACKER.md` and `BLOCKED.md` for detail. If there is no ledger, say so, rebuild the picture from git, PRs and issues (`../ilex-mode/playbooks/pickup-or-takeover.md`), and label the answer "reconstructed". *Done when:* you hold every tracker item and open blocker.
+1. **Load the ledger.** Select the bound task (`list` if unsure) and run `ledger summary`; read `run/SUMMARY.md`, then `TRACKER.md` and `BLOCKED.md` for detail. If there is no ledger, say so, rebuild the picture from git, PRs and issues (`../istack-mode/playbooks/pickup-or-takeover.md`), and label the answer "reconstructed". *Done when:* you hold every tracker item and open blocker.
 2. **Check the live state.** For every item not yet `verified` or `dropped`, and every open blocker, look now. Use `references/live-checks.md`: PR state and checks, the release run, the version the target serves, whether a blocker's need is already met. Read only; don't fix anything yet. Note the time you checked. *Done when:* each open item has a live observation from this turn.
 3. **Reconcile, ledger first.** Live state wins (`ledger-is-truth`). For each mismatch, fix the ledger before you answer: `ledger track --id <id> --state <live state> --note 'live check <time>: <what you saw>'`, `ledger unblock`, or a new `ledger block`. Then run `ledger summary` again. *Done when:* the regenerated `SUMMARY.md` agrees with every live observation.
 4. **Build the worker board.** List every live worker from the fan-out board, the host's background tasks and `doing` items with an owner: name, item, minutes running, last progress (time and what), stuck or not. A worker is stuck when it has shown no progress past half its time limit, or failed the same way twice. *Done when:* every live worker has a row, or you can say none are running.
@@ -72,4 +72,4 @@ Ledger: <path>/run/SUMMARY.md
 Write "Nothing is waiting on you." or "No workers running." instead of an empty section.
 
 ## Credits
-The answer-first Question / Answer / Evidence table and the "Waiting on you" list come from hand-kept run ledgers in the author's delegated runs and this pack's `ilex-mode` reply contract. Stating the real time window checked echoes Cursor team kit's `what-did-i-get-done`.
+The answer-first Question / Answer / Evidence table and the "Waiting on you" list come from hand-kept run ledgers in the author's delegated runs and this pack's `istack-mode` reply contract. Stating the real time window checked echoes Cursor team kit's `what-did-i-get-done`.

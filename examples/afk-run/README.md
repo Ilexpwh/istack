@@ -5,7 +5,7 @@ A synthetic outcome, "rate limiting for the todo API", part-way through an overn
 ## The prompt that started it
 
 ```
-/ilex-mode I'll be away until 09:00. Take over and finish this outcome end to end:
+/istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
 
 Outcome: requests over the per-key limit get HTTP 429 on staging
 Inputs: https://example.com/acme/api/issues/12

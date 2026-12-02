@@ -1,6 +1,6 @@
-# Maintaining ilex-stack
+# Maintaining istack
 
-ilex-stack is a public methodology pack for coding agents: a router (`/ilex-mode`), playbooks, principles, about 30 skills, a ledger engine, two hooks and docs, for Claude Code and Codex. Python 3.10+, standard library only.
+istack is a public methodology pack for coding agents: a router (`/istack-mode`), playbooks, principles, about 30 skills, a ledger engine, two hooks and docs, for Claude Code and Codex. Python 3.10+, standard library only.
 
 ## Read first
 - `docs/philosophy.md`: how the pack is built, and the rules it holds itself to.
@@ -13,13 +13,13 @@ To feed in sessions, ledgers or ideas, use the maintainer skill `evolve-stack` (
 ## Commands
 - Tests: `python3 -m unittest discover -s tests -v`
 - Regenerate manifests, hook wiring and `docs/skills.md`: `python3 scripts/package.py` (never edit generated files by hand)
-- Validate: `python3 scripts/validate.py --private-terms ~/.ilex/private-terms.txt`
+- Validate: `python3 scripts/validate.py --private-terms ~/.istack/private-terms.txt`
 - Routing evals: `python3 evals/routing/run.py --verbose`
 - Behaviour eval (spends tokens): `evals/behaviour/run.sh claude`
 - Mine sessions: `python3 -I .agents/skills/evolve-stack/scripts/mine_sessions.py --project <path> --out evolve/inbox/<name>.md`
 
 ## Map
-- `skills/<name>/`: shipped skills. `skills/ilex-mode/` holds the router, `playbooks/`, `principles/`, `templates/`, `worker.md` and `scripts/guard.py`.
+- `skills/<name>/`: shipped skills. `skills/istack-mode/` holds the router, `playbooks/`, `principles/`, `templates/`, `worker.md` and `scripts/guard.py`.
 - `skills/ledger/scripts/ledger.py`: the one ledger engine, used by every skill and both hosts' hooks.
 - `agents/`: Claude Code subagents. `hooks/`: generated wiring.
 - `evals/`: routing cases and behaviour fixtures. `tests/`: engine, guard, installer and miner tests.

@@ -11,7 +11,7 @@ A behaviour change that lands with a test that failed before it and passes after
 
 ## When to use
 - Any behaviour change: new logic, a bug fix, an edge case, a changed contract.
-- A worker brief (`../ilex-mode/worker.md` asks for the failing test first).
+- A worker brief (`../istack-mode/worker.md` asks for the failing test first).
 - The user asks for a regression test, test first, or red-green-refactor.
 
 **Not for:** finding why something fails (`diagnose` finds the cause, then hands the fix here), checking a running target (`prove-it-live`), or docs, config and copy changes with no behaviour to assert.

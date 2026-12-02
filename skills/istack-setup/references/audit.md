@@ -50,12 +50,12 @@ A plugin installed for one project loads only there; count it against that proje
 
 ## Judge overlap
 - **Exact duplicate:** the same skill from two sources, or two versions of one plugin. Keep the newest, from one source.
-- **Overlap with ilex-stack:** another skill that does the job of `handoff`, `pickup`, `retro`, `home-repo`, `ilex-setup`, `ledger` or the `ilex-mode` router (names like `resume`, `checkpoint`, `session-*`, `reflect`, `setup-*`, `*-mode`). Two routers or two handoff skills split the routing signal; keep one.
+- **Overlap with istack:** another skill that does the job of `handoff`, `pickup`, `retro`, `home-repo`, `istack-setup`, `ledger` or the `istack-mode` router (names like `resume`, `checkpoint`, `session-*`, `reflect`, `setup-*`, `*-mode`). Two routers or two handoff skills split the routing signal; keep one.
 - **Unused:** no transcript in the last 30 days mentions it (count with `grep -l '<name>' <transcripts> | wc -l` over the paths in `../../retro/references/transcripts.md`).
 
 Read each flagged skill's description before proposing anything. Keep a skill the human relies on, even if it overlaps.
 
 ## Remove, after approval
-- A user skill folder: move it to `~/.ilex/removed-skills/<date>/` rather than deleting, so it can be restored.
+- A user skill folder: move it to `~/.istack/removed-skills/<date>/` rather than deleting, so it can be restored.
 - A plugin: use the host's plugin manager (`/plugin` in Claude Code; the plugin settings in Codex).
 - Re-run the count and report before and after.

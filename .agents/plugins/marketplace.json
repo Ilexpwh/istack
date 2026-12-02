@@ -1,11 +1,11 @@
 {
-  "name": "ilex-stack",
+  "name": "istack",
   "interface": {
-    "displayName": "ilex-stack"
+    "displayName": "istack"
   },
   "plugins": [
     {
-      "name": "ilex-stack",
+      "name": "istack",
       "source": {
         "source": "local",
         "path": "./"

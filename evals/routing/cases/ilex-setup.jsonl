@@ -1,7 +1,0 @@
-{"prompt": "why do I have 350 skills? remove the duplicates", "expect": "ilex-setup"}
-{"prompt": "first run setup for ilex-stack", "expect": "ilex-setup"}
-{"prompt": "is the guard hook actually working", "expect": "ilex-setup"}
-{"prompt": "create my profile with my gh accounts and node version", "expect": "ilex-setup"}
-{"prompt": "map the repos in this workspace", "not": "ilex-setup"}
-{"prompt": "prune merged worktrees", "not": "ilex-setup"}
-{"prompt": "learn from my corrections this week", "not": "ilex-setup"}

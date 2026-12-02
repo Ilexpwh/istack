@@ -10,9 +10,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "ilex-stack"
-VERSION = "0.1.0"
-REPO = "https://github.com/Ilexpwh/ilex-stack"
+NAME = "istack"
+VERSION = "0.2.0"
+REPO = "https://github.com/Ilexpwh/istack"
 DESCRIPTION = "Delegate whole outcomes to coding agents. Trust the ledger. Done means seen working."
 PHASES = ("entry", "intake", "charter", "design", "plan", "build", "verify", "review", "ship",
           "report", "ledger", "learn", "workspace")
@@ -76,11 +76,11 @@ def hooks(variable, host):
     ledger = {"type": "command", "timeout": 15,
               "command": f'python3 -I "${{{variable}}}/skills/ledger/scripts/ledger.py" --host {host} hook'}
     guard = {"type": "command", "timeout": 10,
-             "command": f'python3 -I "${{{variable}}}/skills/ilex-mode/scripts/guard.py"'}
+             "command": f'python3 -I "${{{variable}}}/skills/istack-mode/scripts/guard.py"'}
     wiring = {event: [{"hooks": [ledger]}] for event in LEDGER_EVENTS}
     wiring["UserPromptSubmit"].append({"hooks": [guard]})
     wiring["PreToolUse"] = [{"matcher": "Bash", "hooks": [guard]}]
-    return {"description": "ilex-stack: ledger checkpoints and recovery, plus the guard for secrets and destructive git.",
+    return {"description": "istack: ledger checkpoints and recovery, plus the guard for secrets and destructive git.",
             "hooks": wiring}
 
 
@@ -89,7 +89,7 @@ def outputs():
                 "author": {"name": "Ilexpwh"}, "license": "MIT", "repository": REPO, "homepage": REPO,
                 "keywords": ["skills", "agents", "methodology", "ledger", "claude-code", "codex"]}
     overlay = {"hooks": "./hooks/codex.json", "skills": "./skills/",
-               "interface": {"displayName": "ilex-stack", "shortDescription": "Delegate outcomes; done means seen working"}}
+               "interface": {"displayName": "istack", "shortDescription": "Delegate outcomes; done means seen working"}}
     files = {
         "plugin.json": {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", **identity,
                         "extensions": {"com.openai": {k: v for k, v in overlay.items() if k != "skills"}}},
@@ -100,7 +100,7 @@ def outputs():
             "name": NAME, "description": DESCRIPTION, "owner": {"name": "Ilexpwh"},
             "plugins": [{"name": NAME, "source": "./", "description": DESCRIPTION, "version": VERSION}]},
         ".agents/plugins/marketplace.json": {
-            "name": NAME, "interface": {"displayName": "ilex-stack"},
+            "name": NAME, "interface": {"displayName": "istack"},
             "plugins": [{"name": NAME, "source": {"source": "local", "path": "./"},
                          "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
                          "category": "Productivity"}]},

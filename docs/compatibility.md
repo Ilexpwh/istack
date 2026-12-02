@@ -4,9 +4,9 @@ Compatibility baseline checked on 2026-12-01. The implementation targets the doc
 
 | Surface | Integration |
 | --- | --- |
-| Claude Code | `.claude-plugin/plugin.json`; skills, `agents/` subagents and `hooks/hooks.json` discovered by default. User-invoked skills appear as `/ilex-stack:<name>` (or `/<name>` when no other command uses it). |
-| Codex CLI / desktop | Portable `plugin.json` plus `.codex-plugin/plugin.json`; skills with `agents/openai.yaml` metadata; `hooks/codex.json`. The `agents/` subagent files are Claude Code only; Codex workers follow `skills/ilex-mode/worker.md` directly. |
-| Any agent reading `SKILL.md` | `npx skills add Ilexpwh/ilex-stack`, or copy `skills/`. No hooks: restore the ledger with `pickup` and save with `handoff`. |
+| Claude Code | `.claude-plugin/plugin.json`; skills, `agents/` subagents and `hooks/hooks.json` discovered by default. User-invoked skills appear as `/istack:<name>` (or `/<name>` when no other command uses it). |
+| Codex CLI / desktop | Portable `plugin.json` plus `.codex-plugin/plugin.json`; skills with `agents/openai.yaml` metadata; `hooks/codex.json`. The `agents/` subagent files are Claude Code only; Codex workers follow `skills/istack-mode/worker.md` directly. |
+| Any agent reading `SKILL.md` | `npx skills add Ilexpwh/istack`, or copy `skills/`. No hooks: restore the ledger with `pickup` and save with `handoff`. |
 | Standalone project install | `scripts/install.py --project DIR --host claude|codex [--hooks]` into `.claude/skills` or `.agents/skills`. |
 | Runtime | Python 3.10+; macOS and Linux; standard library only. |
 
@@ -17,10 +17,10 @@ Compatibility baseline checked on 2026-12-01. The implementation targets the doc
 | SessionStart, UserPromptSubmit | ledger | Restores the bound task's goal, state and run section after start or compaction; injects changes once. |
 | PostToolUse | ledger | Reminds the agent to checkpoint every N tool calls (default 20). |
 | PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state. |
-| UserPromptSubmit | guard | Blocks a prompt that contains a secret (set `ILEX_GUARD_SECRETS=warn` to warn instead). |
+| UserPromptSubmit | guard | Blocks a prompt that contains a secret (set `ISTACK_GUARD_SECRETS=warn` to warn instead). |
 | PreToolUse (Bash) | guard | Denies `git reset --hard`, force-push (not `--force-with-lease`), `git clean -f`, bare `git stash`, `git checkout/restore .`, and literal secrets in commands. |
 
-`ILEX_GUARD=off` disables the guard. The guard fails open: if it crashes it prints an error and allows the action, so a bug never locks you out of a session.
+`ISTACK_GUARD=off` disables the guard. The guard fails open: if it crashes it prints an error and allows the action, so a bug never locks you out of a session.
 
 The host versions used during development are recorded in [VALIDATION.md](../VALIDATION.md). Full interactive model behavior is separate from manifest/protocol validation; no coding-accuracy claim follows from those checks.
 

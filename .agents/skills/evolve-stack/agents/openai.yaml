@@ -1,4 +1,4 @@
 interface:
-  display_name: "Evolve ilex-stack"
+  display_name: "Evolve istack"
   short_description: "Turn sessions and ideas into pack changes"
-  default_prompt: "Use $evolve-stack to update ilex-stack from the evidence in evolve/inbox."
+  default_prompt: "Use $evolve-stack to update istack from the evidence in evolve/inbox."

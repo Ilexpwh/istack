@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""ilex-stack guard hook for Claude Code and Codex. Python 3.10+, stdlib only.
+"""istack guard hook for Claude Code and Codex. Python 3.10+, stdlib only.
 
 UserPromptSubmit: stop prompts that contain a secret before they reach the model.
 PreToolUse (Bash): deny destructive git commands on shared hosts and literal secrets in commands.
 
 Settings (environment):
-  ILEX_GUARD=off              disable the whole guard
-  ILEX_GUARD_SECRETS=warn     let secret-looking prompts through with a warning (default: block)
-  ILEX_GUARD_SECRETS=off      skip secret checks
+  ISTACK_GUARD=off              disable the whole guard
+  ISTACK_GUARD_SECRETS=warn     let secret-looking prompts through with a warning (default: block)
+  ISTACK_GUARD_SECRETS=off      skip secret checks
 The guard fails open: an internal error prints to stderr and allows the action.
 """
 from __future__ import annotations
@@ -108,9 +108,9 @@ def destructive(command):
 
 def respond(event, data):
     name = data.get("hook_event_name") or event
-    if os.environ.get("ILEX_GUARD", "on").lower() == "off":
+    if os.environ.get("ISTACK_GUARD", "on").lower() == "off":
         return None
-    secrets_mode = os.environ.get("ILEX_GUARD_SECRETS", "block").lower()
+    secrets_mode = os.environ.get("ISTACK_GUARD_SECRETS", "block").lower()
     if name == "UserPromptSubmit" and secrets_mode != "off":
         kinds = find_secrets(str(data.get("prompt", "")), include_weak=True)
         if not kinds:
@@ -121,10 +121,10 @@ def respond(event, data):
                     f"The user's prompt appears to contain a secret ({what}). Do not repeat, store or log it. "
                     "Tell the user once and recommend rotating it (principle: secrets-stay-out)."}}
         return {"decision": "block", "reason":
-                f"ilex-stack guard: this prompt looks like it contains a secret ({what}), so it was not sent. "
+                f"istack guard: this prompt looks like it contains a secret ({what}), so it was not sent. "
                 "Remove the value and sign in with the tool's own login instead (for example `! gh auth login`), "
                 "or reference it by name, like $DB_PASSWORD. If it was already shared somewhere, rotate it. "
-                "False positive? Set ILEX_GUARD_SECRETS=warn."}
+                "False positive? Set ISTACK_GUARD_SECRETS=warn."}
     if name == "PreToolUse" and data.get("tool_name") in ("Bash", "shell", "local_shell"):
         command = str((data.get("tool_input") or {}).get("command", ""))
         reason = destructive(command)
@@ -135,7 +135,7 @@ def respond(event, data):
                           "Read it from an environment variable or a secret manager instead.")
         if reason:
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                    "permissionDecisionReason": f"ilex-stack guard: {reason} {SHARED_HOST_HINT}"}}
+                    "permissionDecisionReason": f"istack guard: {reason} {SHARED_HOST_HINT}"}}
     return None
 
 
@@ -151,7 +151,7 @@ def main():
         if result:
             print(json.dumps(result))
     except Exception as exc:  # fail open: a broken guard must not stop the session
-        print(f"ilex-stack guard error (allowed): {exc}", file=sys.stderr)
+        print(f"istack guard error (allowed): {exc}", file=sys.stderr)
     return 0
 
 

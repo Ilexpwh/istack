@@ -44,7 +44,7 @@ Then confirm the target serves the merge, with whichever the service exposes:
 Set a deadline before you start (about twice the usual release time). Past it, the item is not released: record that and diagnose.
 
 ## Release evidence
-Write `run/evidence/release-pr<n>.md` from `../../ilex-mode/templates/evidence.md`:
+Write `run/evidence/release-pr<n>.md` from `../../istack-mode/templates/evidence.md`:
 - **Claim:** `<target>` serves merge `<sha>` of PR `<n>`.
 - **Target:** environment and the version, commit or digest observed.
 - **Treatment:** the command above and its output.

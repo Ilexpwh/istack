@@ -1,6 +1,6 @@
 # Evolving the stack
 
-How to feed new sessions, runs and ideas into ilex-stack and get back a small, tested change. The reasoning is in [philosophy.md](philosophy.md). The maintainer skill [`evolve-stack`](../.agents/skills/evolve-stack/SKILL.md) runs this workflow when you start an agent inside this repository.
+How to feed new sessions, runs and ideas into istack and get back a small, tested change. The reasoning is in [philosophy.md](philosophy.md). The maintainer skill [`evolve-stack`](../.agents/skills/evolve-stack/SKILL.md) runs this workflow when you start an agent inside this repository.
 
 ## What you can feed it
 
@@ -16,7 +16,7 @@ How to feed new sessions, runs and ideas into ilex-stack and get back a small, t
 
 ## Copyable prompts
 
-Start Claude Code or Codex in your ilex-stack checkout. Claude Code finds the skill through `.claude/skills` as `/evolve-stack`; in Codex, call `$evolve-stack`. Then:
+Start Claude Code or Codex in your istack checkout. Claude Code finds the skill through `.claude/skills` as `/evolve-stack`; in Codex, call `$evolve-stack`. Then:
 
 ```
 /evolve-stack Mine my sessions in ~/work/api and ~/work/web since 2026-12-01 and update the stack.
@@ -28,7 +28,7 @@ Start Claude Code or Codex in your ilex-stack checkout. Claude Code finds the sk
 /evolve-stack Here is an idea: the agent should post a short status to chat every two hours on long AFK runs. Decide where it belongs.
 ```
 ```
-/evolve-stack Compare https://github.com/<owner>/<pack> with ilex-stack. Borrow only what fixes a problem in docs/evidence.md.
+/evolve-stack Compare https://github.com/<owner>/<pack> with istack. Borrow only what fixes a problem in docs/evidence.md.
 ```
 
 To run the miner yourself:
@@ -36,11 +36,11 @@ To run the miner yourself:
 ```sh
 python3 -I .agents/skills/evolve-stack/scripts/mine_sessions.py \
   --project ~/work/api --since 2026-12-01 \
-  --private-terms ~/.ilex/private-terms.txt \
+  --private-terms ~/.istack/private-terms.txt \
   --out evolve/inbox/mined-api.md
 ```
 
-`~/.ilex/private-terms.txt` holds one word per line: employer, colleagues, hosts, products, anything that must never reach the public repo. The miner masks those words, and `validate.py` refuses a commit that contains them.
+`~/.istack/private-terms.txt` holds one word per line: employer, colleagues, hosts, products, anything that must never reach the public repo. The miner masks those words, and `validate.py` refuses a commit that contains them.
 
 ## The loop
 
@@ -57,14 +57,14 @@ python3 -I .agents/skills/evolve-stack/scripts/mine_sessions.py \
 
 Take the highest rung that can hold it.
 
-1. **Hook or script:** it can be checked mechanically at the moment it happens (`skills/ilex-mode/scripts/guard.py`, the ledger hook).
+1. **Hook or script:** it can be checked mechanically at the moment it happens (`skills/istack-mode/scripts/guard.py`, the ledger hook).
 2. **Engine check:** it is about state the ledger already holds (`skills/ledger/scripts/ledger.py`, with a test in `tests/`).
 3. **Validator rule:** it is about the pack's own files (`scripts/validate.py`).
-4. **Principle:** it applies across most skills and the evidence is strong (`skills/ilex-mode/principles/`). Keep it to about ten lines, and add it to [principles.md](principles.md) and the README.
+4. **Principle:** it applies across most skills and the evidence is strong (`skills/istack-mode/principles/`). Keep it to about ten lines, and add it to [principles.md](principles.md) and the README.
 5. **Playbook step:** skills are run in the wrong order, or one is missing for a kind of request.
 6. **Skill step or red flag:** one procedure is missing a step, a check, or a known bad thought.
 7. **Reference or template:** a checklist or artefact shape changes.
-8. **Private profile:** the fact is about one person's environment. It goes in `~/.ilex/profile.md`, not the pack.
+8. **Private profile:** the fact is about one person's environment. It goes in `~/.istack/profile.md`, not the pack.
 9. **Nowhere:** record it in `.out-of-scope/` with the reason.
 
 ## Rules for each kind of change
@@ -95,6 +95,8 @@ Take the highest rung that can hold it.
 | New skill, playbook, principle, engine feature or hook behaviour | minor (0.x.0) |
 | Rename or removal, ledger format break, tier or thesis change | major |
 
+Before 1.0, a major change bumps the minor number instead (0.1 → 0.2) and is marked **Breaking** in the CHANGELOG with upgrade steps.
+
 1. Set the version in `scripts/package.py` and `skills/ledger/scripts/ledger.py`, then run `python3 scripts/package.py`.
 2. Move the CHANGELOG's Unreleased entries under the new version.
 3. Commit, tag `vX.Y.Z`, push the branch and tag, and create the GitHub release from the CHANGELOG section ([publishing.md](publishing.md)).
@@ -102,5 +104,5 @@ Take the highest rung that can hold it.
 ## Privacy checklist before every commit
 
 - [ ] Nothing staged from `evolve/inbox/` or `work/` (`git status`).
-- [ ] `python3 scripts/validate.py --private-terms ~/.ilex/private-terms.txt` passes.
+- [ ] `python3 scripts/validate.py --private-terms ~/.istack/private-terms.txt` passes.
 - [ ] Register rows and LOG entries are paraphrased: no quotes, names, hosts or secrets.

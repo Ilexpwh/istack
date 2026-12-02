@@ -60,7 +60,7 @@ Save a ledger checkpoint and a verified `HANDOFF.md`, plus a portable package wh
 - [ ] Every touched repo is clean, or its leftover change is named with a path.
 - [ ] Package only: each bundle passes `git bundle verify` and each restore command was run in a scratch clone.
 - [ ] Package only: for every text file, this prints nothing:
-  `python3 -I -c 'import json,sys; print(json.dumps({"hook_event_name":"UserPromptSubmit","prompt":open(sys.argv[1]).read()}))' FILE | ILEX_GUARD=on ILEX_GUARD_SECRETS=block python3 -I ../ilex-mode/scripts/guard.py`
+  `python3 -I -c 'import json,sys; print(json.dumps({"hook_event_name":"UserPromptSubmit","prompt":open(sys.argv[1]).read()}))' FILE | ISTACK_GUARD=on ISTACK_GUARD_SECRETS=block python3 -I ../istack-mode/scripts/guard.py`
 
 ## Reply
 ```

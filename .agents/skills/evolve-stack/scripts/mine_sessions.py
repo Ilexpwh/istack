@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Mine Claude Code and Codex session transcripts into a redacted Markdown digest for evolving ilex-stack.
+"""Mine Claude Code and Codex session transcripts into a redacted Markdown digest for evolving istack.
 
     python3 -I mine_sessions.py --project ~/work/api --since 2026-12-01 --out evolve/inbox/mined-api.md
-    python3 -I mine_sessions.py --file path/to/session.jsonl --private-terms ~/.ilex/private-terms.txt
+    python3 -I mine_sessions.py --file path/to/session.jsonl --private-terms ~/.istack/private-terms.txt
 
 It reads only the human's turns (plus tool-call counts), never sends anything anywhere, and redacts
 secret-shaped strings, e-mail addresses, IP addresses and any word in --private-terms before writing.
@@ -21,7 +21,7 @@ import statistics
 import sys
 
 HERE = Path(__file__).resolve()
-sys.path.insert(0, str(HERE.parents[4] / "skills/ilex-mode/scripts"))
+sys.path.insert(0, str(HERE.parents[4] / "skills/istack-mode/scripts"))
 try:
     import guard  # secret patterns shared with the guard hook
 except ImportError:  # running from an installed copy without the pack beside it

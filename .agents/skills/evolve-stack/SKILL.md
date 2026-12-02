@@ -1,6 +1,6 @@
 ---
 name: evolve-stack
-description: Improve the ilex-stack pack itself from new evidence. Mines Claude Code and Codex sessions, run ledgers, notes, ideas and other skill packs, rates each lesson, places it where it will be enforced, and ships a tested, versioned change. Use when the maintainer says evolve the stack, update ilex-stack from my sessions, feed these sessions or ideas into the skills, learn from this run for the pack, or compare another pack and borrow from it. Not for fixing the maintainer's own project (use retro there).
+description: Improve the istack pack itself from new evidence. Mines Claude Code and Codex sessions, run ledgers, notes, ideas and other skill packs, rates each lesson, places it where it will be enforced, and ships a tested, versioned change. Use when the maintainer says evolve the stack, update istack from my sessions, feed these sessions or ideas into the skills, learn from this run for the pack, or compare another pack and borrow from it. Not for fixing the maintainer's own project (use retro there).
 disable-model-invocation: true
 argument-hint: "[sessions, project path, inbox file, URL or idea]"
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # Evolve the stack
 
-Turn new evidence into a small, tested, credited change to ilex-stack, with every input logged as accepted or rejected.
+Turn new evidence into a small, tested, credited change to istack, with every input logged as accepted or rejected.
 
 ## When to use
 - After a run, or a batch of sessions in any project, that taught something about delegating to agents.
@@ -21,7 +21,7 @@ Turn new evidence into a small, tested, credited change to ilex-stack, with ever
 ## Steps
 1. **Read the contract.** Read `../../../docs/philosophy.md`, `../../../docs/evolving.md` and `../../../docs/evidence.md`. The register in `evidence.md` lists what is already encoded. *Done when:* you can say which kinds of change this pack accepts and where each kind lives.
 2. **Gather inputs into the inbox.** Everything goes to `evolve/inbox/` (git-ignored, never committed):
-   - Sessions: `python3 -I scripts/mine_sessions.py --project <path> --since <date> --private-terms ~/.ilex/private-terms.txt --out ../../../evolve/inbox/mined-<name>.md` (path relative to this folder; one project per run).
+   - Sessions: `python3 -I scripts/mine_sessions.py --project <path> --since <date> --private-terms ~/.istack/private-terms.txt --out ../../../evolve/inbox/mined-<name>.md` (path relative to this folder; one project per run).
    - A run ledger: copy its `run/SUMMARY.md`, `DECISIONS.md`, `BLOCKED.md` and any `retro.md`.
    - Ideas and links: one note file each, written by the maintainer.
 
@@ -32,8 +32,8 @@ Turn new evidence into a small, tested, credited change to ilex-stack, with ever
 6. **Place each lesson** on the enforcement ladder in `../../../docs/evolving.md`: a hook or script, then an engine check, then a validator rule, then a principle, a playbook step, a skill step or red flag, a reference, a template, and last the private profile or nowhere. Prefer editing an existing file to adding one. Add a skill only when no skill or playbook can compose the behaviour and it has three distinct trigger phrases. *Done when:* each lesson has one target file and a one-line reason.
 7. **Make the change on a branch.** Use `git switch -c <type>/<slug>`. Follow `../../../docs/authoring.md`. For every skill touched, update its routing cases: at least 3 positive and 2 negative. Add rows to `docs/evidence.md` and an entry to `evolve/LOG.md`. Rejected ideas go to `.out-of-scope/<idea>.md` with the reason. *Done when:* the diff and the log entries exist.
 8. **Run the checks.**
-   - Always: `python3 -m unittest discover -s tests`, `python3 scripts/package.py`, `python3 scripts/validate.py --private-terms ~/.ilex/private-terms.txt` and `python3 evals/routing/run.py --verbose`.
-   - If a playbook, `ilex-mode` or the ledger engine changed, also run `evals/behaviour/run.sh claude`.
+   - Always: `python3 -m unittest discover -s tests`, `python3 scripts/package.py`, `python3 scripts/validate.py --private-terms ~/.istack/private-terms.txt` and `python3 evals/routing/run.py --verbose`.
+   - If a playbook, `istack-mode` or the ledger engine changed, also run `evals/behaviour/run.sh claude`.
 
    *Done when:* everything passes, or the failure is reported with its output.
 9. **Version and hand over.** Pick the bump:

@@ -2,7 +2,7 @@
 
 **Delegate outcomes. Trust the ledger. Done means seen working.**
 
-ilex-stack is a way of working with coding agents when you hand over a whole outcome rather than sit at the keyboard. You state what should be true, agree a short charter once, and walk away. The agent runs the outcome from issue to verified release. You come back to a ledger that tells you what is done, what is blocked on you, and the evidence for each.
+istack is a way of working with coding agents when you hand over a whole outcome rather than sit at the keyboard. You state what should be true, agree a short charter once, and walk away. The agent runs the outcome from issue to verified release. You come back to a ledger that tells you what is done, what is blocked on you, and the evidence for each.
 
 It was written from one engineer's real runs: multi-day sessions, hundreds of pull requests, parallel agents in worktrees, specs that arrived as meetings and chat messages. Every rule below traces to something that went wrong or worked in those runs.
 
@@ -10,15 +10,15 @@ It was written from one engineer's real runs: multi-day sessions, hundreds of pu
 
 | Failure seen in real runs | What fixes it |
 |---|---|
-| The agent writes a numbered list of steps for the human to do, when it had a shell. | [`no-homework`](../skills/ilex-mode/principles/no-homework.md): do it, hand over only what needs a human, as one exact command. |
-| "Tests pass" or "PR merged" is reported as done; the running service still misbehaves. | [`seen-working`](../skills/ilex-mode/principles/seen-working.md) and [`prove-it-live`](../skills/prove-it-live/SKILL.md): one verdict per claim, on the real target, with evidence. |
+| The agent writes a numbered list of steps for the human to do, when it had a shell. | [`no-homework`](../skills/istack-mode/principles/no-homework.md): do it, hand over only what needs a human, as one exact command. |
+| "Tests pass" or "PR merged" is reported as done; the running service still misbehaves. | [`seen-working`](../skills/istack-mode/principles/seen-working.md) and [`prove-it-live`](../skills/prove-it-live/SKILL.md): one verdict per claim, on the real target, with evidence. |
 | Context is lost across compactions, days and machines; the agent "remembers" wrongly. | [`ledger`](../skills/ledger/SKILL.md): a fixed goal, a short state, a tracker, decisions and evidence, restored by hooks. |
-| Parallel subagents get stuck and nobody notices until the human asks. | [`parallel-and-visible`](../skills/ilex-mode/principles/parallel-and-visible.md) and [`fan-out`](../skills/fan-out/SKILL.md): named workers, time limits, an unprompted status board, takeover. |
+| Parallel subagents get stuck and nobody notices until the human asks. | [`parallel-and-visible`](../skills/istack-mode/principles/parallel-and-visible.md) and [`fan-out`](../skills/fan-out/SKILL.md): named workers, time limits, an unprompted status board, takeover. |
 | A rate limit silently switches the run to a weaker model. | The same principle: never downgrade silently; the profile sets the model policy. |
-| Environment facts (accounts, network quirks, tool versions) are re-taught every session. | A private profile at `~/.ilex/profile.md`, read at the start of every run ([`ilex-setup`](../skills/ilex-setup/SKILL.md)). |
+| Environment facts (accounts, network quirks, tool versions) are re-taught every session. | A private profile at `~/.istack/profile.md`, read at the start of every run ([`istack-setup`](../skills/istack-setup/SKILL.md)). |
 | New input mid-run is acknowledged in chat but never reaches the plan. | Goal revisions through the ledger, with the instruction recorded as the reason. |
 | Hundreds of installed skills, overlapping and unused. | One entry point, about 30 skills with distinct triggers, a routing eval, and a sprawl audit in setup. |
-| Secrets pasted into prompts end up in plain-text history. | [`secrets-stay-out`](../skills/ilex-mode/principles/secrets-stay-out.md) and a guard hook that stops the prompt before it is sent. |
+| Secrets pasted into prompts end up in plain-text history. | [`secrets-stay-out`](../skills/istack-mode/principles/secrets-stay-out.md) and a guard hook that stops the prompt before it is sent. |
 
 ## Four ideas
 
@@ -56,11 +56,11 @@ flowchart LR
   Ledger[(Ledger)] -.- C & P & B & S & L & Rep
 ```
 
-The [`/ilex-mode`](../skills/ilex-mode/SKILL.md) router picks one of twelve [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time.
+The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of twelve [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time.
 
 ## Your part
 
-1. Send the mission: an outcome and its inputs, or just forward the meeting. The [mission template](../skills/ilex-mode/templates/mission.md) is copyable.
+1. Send the mission: an outcome and its inputs, or just forward the meeting. The [mission template](../skills/istack-mode/templates/mission.md) is copyable.
 2. Answer one numbered round of questions, or let the recommended answers stand.
 3. Leave.
 4. Come back to `SUMMARY.md`: a Question / Answer / Evidence table, then "Waiting on you" with one exact command per item.

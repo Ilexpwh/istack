@@ -1,13 +1,13 @@
 ---
-name: ilex-mode
-description: Entry point for outcome delegation. Routes a request to one of the ilex-stack playbooks (AFK run, meeting to shipped, bug fix, feature, review a PR, research, steer, pick up or take over, pause, retro), sets the stake tier and keeps the ledger. Use when the user types /ilex-mode, says they will be away or AFK and will check back in the morning, asks the agent to take over or own the outcome, or hands over work to finish end to end without check-ins.
+name: istack-mode
+description: Entry point for outcome delegation. Routes a request to one of the istack playbooks (AFK run, meeting to shipped, bug fix, feature, review a PR, research, steer, pick up or take over, pause, retro), sets the stake tier and keeps the ledger. Use when the user types /istack-mode, says they will be away or AFK and will check back in the morning, asks the agent to take over or own the outcome, or hands over work to finish end to end without check-ins.
 disable-model-invocation: true
 argument-hint: "[outcome, minutes URL, PR, or steering like 'continue']"
 metadata:
   phase: entry
 ---
 
-# ilex-mode
+# istack-mode
 
 Turn a request into a playbook, run it to a verified outcome, and keep the ledger as the source of truth.
 
@@ -19,7 +19,7 @@ Turn a request into a playbook, run it to a verified outcome, and keep the ledge
 **Not for:** a one-line question or a single edit. Answer it directly.
 
 ## Steps
-1. **Load context.** Read the profile at `$ILEX_PROFILE` or `~/.ilex/profile.md` if it exists: accounts, network quirks, model policy, reply language, tier defaults. Read the active ledger if one exists (`../ledger/SKILL.md`). *Done when:* you can state the profile facts and the ledger task in one line each, or that none exist.
+1. **Load context.** Read the profile at `$ISTACK_PROFILE` or `~/.istack/profile.md` if it exists: accounts, network quirks, model policy, reply language, tier defaults. Read the active ledger if one exists (`../ledger/SKILL.md`). *Done when:* you can state the profile facts and the ledger task in one line each, or that none exist.
 2. **Pick one playbook.** Match the request to the table below. If two fit, pick the one whose first step is cheaper and say which you picked and why.
 
    | Signal in the request | Playbook |

@@ -1,9 +1,9 @@
-# ilex-stack
+# istack
 
 **Delegate outcomes. Trust the ledger. Done means seen working.**
 
-[![CI](https://github.com/Ilexpwh/ilex-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/Ilexpwh/ilex-stack/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+[![CI](https://github.com/Ilexpwh/istack/actions/workflows/ci.yml/badge.svg)](https://github.com/Ilexpwh/istack/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555)
 
@@ -12,7 +12,7 @@ A methodology pack for coding agents, for when you hand over a whole outcome ins
 It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 12 playbooks, 30 skills, a ledger engine and two hooks, for Claude Code and Codex.
 
 ```
-/ilex-mode I'll be away until 09:00. Take over and finish this outcome end to end:
+/istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
 Outcome: requests over the per-key limit get HTTP 429 on staging
 Done means: merged, released to staging, and seen working under a 200-request burst
 Tier: T2. Don't touch production.
@@ -29,28 +29,28 @@ Agents are good at tasks. Delegated outcomes fail in the gaps between tasks:
 - **Re-taught environment.** The same accounts, network quirks and tool versions, explained every session.
 - **Secrets in prompts.** Pasted once, stored in plain-text history forever.
 
-ilex-stack closes each gap with a principle, a skill, or a hook. The full argument is in [docs/methodology.md](docs/methodology.md).
+istack closes each gap with a principle, a skill, or a hook. The full argument is in [docs/methodology.md](docs/methodology.md).
 
 ## Quickstart
 
 **Claude Code**
 ```sh
-claude plugin marketplace add Ilexpwh/ilex-stack
-claude plugin install ilex-stack@ilex-stack
+claude plugin marketplace add Ilexpwh/istack
+claude plugin install istack@istack
 ```
 
 **Codex**
 ```sh
-codex plugin marketplace add Ilexpwh/ilex-stack
-codex plugin add ilex-stack@ilex-stack      # then trust the hooks in /hooks
+codex plugin marketplace add Ilexpwh/istack
+codex plugin add istack@istack      # then trust the hooks in /hooks
 ```
 
 **Skills only (any agent that reads SKILL.md)**
 ```sh
-npx skills add Ilexpwh/ilex-stack
+npx skills add Ilexpwh/istack
 ```
 
-Then run `/ilex-setup` once to write your private profile, and start with `/ilex-mode`. Walkthrough: [docs/getting-started.md](docs/getting-started.md).
+Then run `/istack-setup` once to write your private profile, and start with `/istack-mode`. Walkthrough: [docs/getting-started.md](docs/getting-started.md).
 
 ## The method in one picture
 
@@ -62,16 +62,16 @@ flowchart LR
   Ledger[(Ledger)] -.- C & P & B & S & L & Rep
 ```
 
-One router, [`/ilex-mode`](skills/ilex-mode/SKILL.md), reads your request, picks a playbook, copies its steps into the agent's todo list, sets the stake tier and keeps the ledger. You steer with one-liners ("continue", "status?", "merged 31, continue"); each is read against the ledger, not the agent's memory.
+One router, [`/istack-mode`](skills/istack-mode/SKILL.md), reads your request, picks a playbook, copies its steps into the agent's todo list, sets the stake tier and keeps the ledger. You steer with one-liners ("continue", "status?", "merged 31, continue"); each is read against the ledger, not the agent's memory.
 
 ## Principles
 
 | | |
 |---|---|
-| **Delegation** | [outcome-not-task](skills/ilex-mode/principles/outcome-not-task.md) · [no-homework](skills/ilex-mode/principles/no-homework.md) · [autonomy-by-stakes](skills/ilex-mode/principles/autonomy-by-stakes.md) |
-| **Truth** | [ledger-is-truth](skills/ilex-mode/principles/ledger-is-truth.md) · [evidence-not-diary](skills/ilex-mode/principles/evidence-not-diary.md) · [seen-working](skills/ilex-mode/principles/seen-working.md) |
-| **Execution** | [parallel-and-visible](skills/ilex-mode/principles/parallel-and-visible.md) · [smallest-change](skills/ilex-mode/principles/smallest-change.md) · [check-the-claim](skills/ilex-mode/principles/check-the-claim.md) |
-| **Safety** | [clean-shared-hosts](skills/ilex-mode/principles/clean-shared-hosts.md) · [secrets-stay-out](skills/ilex-mode/principles/secrets-stay-out.md) · [denied-means-stop](skills/ilex-mode/principles/denied-means-stop.md) |
+| **Delegation** | [outcome-not-task](skills/istack-mode/principles/outcome-not-task.md) · [no-homework](skills/istack-mode/principles/no-homework.md) · [autonomy-by-stakes](skills/istack-mode/principles/autonomy-by-stakes.md) |
+| **Truth** | [ledger-is-truth](skills/istack-mode/principles/ledger-is-truth.md) · [evidence-not-diary](skills/istack-mode/principles/evidence-not-diary.md) · [seen-working](skills/istack-mode/principles/seen-working.md) |
+| **Execution** | [parallel-and-visible](skills/istack-mode/principles/parallel-and-visible.md) · [smallest-change](skills/istack-mode/principles/smallest-change.md) · [check-the-claim](skills/istack-mode/principles/check-the-claim.md) |
+| **Safety** | [clean-shared-hosts](skills/istack-mode/principles/clean-shared-hosts.md) · [secrets-stay-out](skills/istack-mode/principles/secrets-stay-out.md) · [denied-means-stop](skills/istack-mode/principles/denied-means-stop.md) |
 
 Agents cite a principle by name when it changes a decision, and only after reading it that session. One line each: [docs/principles.md](docs/principles.md).
 
@@ -92,7 +92,7 @@ Thirty skills by lifecycle phase. Full catalog with descriptions: [docs/skills.m
 
 | Phase | Skills |
 |---|---|
-| Entry | [`ilex-mode`](skills/ilex-mode/SKILL.md) · [`ilex-setup`](skills/ilex-setup/SKILL.md) |
+| Entry | [`istack-mode`](skills/istack-mode/SKILL.md) · [`istack-setup`](skills/istack-setup/SKILL.md) |
 | Intake | [`intake`](skills/intake/SKILL.md) · [`research`](skills/research/SKILL.md) |
 | Charter | [`charter`](skills/charter/SKILL.md) · [`grill`](skills/grill/SKILL.md) |
 | Design | [`architect`](skills/architect/SKILL.md) · [`frontend-ui`](skills/frontend-ui/SKILL.md) |
@@ -114,16 +114,16 @@ Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a tri
 
 | Playbook | For |
 |---|---|
-| [afk-run](skills/ilex-mode/playbooks/afk-run.md) | Hand over outcomes and walk away |
-| [meeting-to-shipped](skills/ilex-mode/playbooks/meeting-to-shipped.md) | Minutes or a message thread become verified work |
-| [steer](skills/ilex-mode/playbooks/steer.md) | "continue", "status?", "merged X, continue" |
-| [pickup-or-takeover](skills/ilex-mode/playbooks/pickup-or-takeover.md) | New session on old work, or a stuck agent |
-| [bug-fix](skills/ilex-mode/playbooks/bug-fix.md) · [feature](skills/ilex-mode/playbooks/feature.md) | The core delivery paths |
-| [review-a-pr](skills/ilex-mode/playbooks/review-a-pr.md) | Explain, review, draft the review and the reply |
-| [research](skills/ilex-mode/playbooks/research.md) | A cited answer from authoritative sources |
-| [personal-project](skills/ilex-mode/playbooks/personal-project.md) | T1: local commits and a gate per wave |
-| [infra-change](skills/ilex-mode/playbooks/infra-change.md) | Deploy config and cloud resources, with a rollback |
-| [pause-safely](skills/ilex-mode/playbooks/pause-safely.md) · [retro](skills/ilex-mode/playbooks/retro.md) | Stop cleanly; learn from the run |
+| [afk-run](skills/istack-mode/playbooks/afk-run.md) | Hand over outcomes and walk away |
+| [meeting-to-shipped](skills/istack-mode/playbooks/meeting-to-shipped.md) | Minutes or a message thread become verified work |
+| [steer](skills/istack-mode/playbooks/steer.md) | "continue", "status?", "merged X, continue" |
+| [pickup-or-takeover](skills/istack-mode/playbooks/pickup-or-takeover.md) | New session on old work, or a stuck agent |
+| [bug-fix](skills/istack-mode/playbooks/bug-fix.md) · [feature](skills/istack-mode/playbooks/feature.md) | The core delivery paths |
+| [review-a-pr](skills/istack-mode/playbooks/review-a-pr.md) | Explain, review, draft the review and the reply |
+| [research](skills/istack-mode/playbooks/research.md) | A cited answer from authoritative sources |
+| [personal-project](skills/istack-mode/playbooks/personal-project.md) | T1: local commits and a gate per wave |
+| [infra-change](skills/istack-mode/playbooks/infra-change.md) | Deploy config and cloud resources, with a rollback |
+| [pause-safely](skills/istack-mode/playbooks/pause-safely.md) · [retro](skills/istack-mode/playbooks/retro.md) | Stop cleanly; learn from the run |
 
 ## The ledger
 
@@ -149,7 +149,7 @@ The engine enforces the method: an item can't reach `verified` without evidence,
 | Ledger | Restores the goal, state and run section at session start and after compaction; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. |
 | Guard | Stops a prompt that contains a secret before it reaches the model. Denies `git reset --hard`, force-push, `git clean -f`, bare `git stash` and literal secrets in shell commands. |
 
-`ILEX_GUARD=off` turns the guard off; `ILEX_GUARD_SECRETS=warn` downgrades prompt blocking to a warning. Details: [docs/compatibility.md](docs/compatibility.md).
+`ISTACK_GUARD=off` turns the guard off; `ISTACK_GUARD_SECRETS=warn` downgrades prompt blocking to a warning. Details: [docs/compatibility.md](docs/compatibility.md).
 
 ## Compatibility
 
@@ -159,7 +159,7 @@ The engine enforces the method: an item can't reach `verified` without evidence,
 | Codex | ✓ | ✓ | workers follow `worker.md` | ✓ (trust in `/hooks`) |
 | Other `SKILL.md` agents (`npx skills`) | ✓ | ✓ | — | — |
 
-Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude Code: about 5.8k tokens of skill descriptions in every session (`claude plugin details ilex-stack`); a skill's body loads only when it is used.
+Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude Code: about 5.7k tokens of skill descriptions in every session (`claude plugin details istack`); a skill's body loads only when it is used.
 
 ## How it compares
 
@@ -169,9 +169,9 @@ Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude 
 | [agent-skills](https://github.com/addyosmani/agent-skills) | Senior-engineer discipline at every lifecycle step. |
 | [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | Concrete PR, CI and verification procedures. |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | Small composable skills; the human stays in control. |
-| **ilex-stack** | Delegate the outcome; a ledger and stake tiers make walking away safe. |
+| **istack** | Delegate the outcome; a ledger and stake tiers make walking away safe. |
 
-They combine well. What ilex-stack borrowed from each, and what it adds: [docs/comparison.md](docs/comparison.md).
+They combine well. What istack borrowed from each, and what it adds: [docs/comparison.md](docs/comparison.md).
 
 ## Quality
 

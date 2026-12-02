@@ -1,9 +1,9 @@
 # Mission prompt
 
-Copy, fill the angle brackets, and send with `/ilex-mode`. Delete lines that don't apply.
+Copy, fill the angle brackets, and send with `/istack-mode`. Delete lines that don't apply.
 
 ```
-/ilex-mode I'll be away until <time>. Take over and finish this outcome end to end:
+/istack-mode I'll be away until <time>. Take over and finish this outcome end to end:
 
 Outcome: <what should be true when I'm back>
 Inputs: <minutes URL, issue links, pasted messages, docs>

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent reviewer that judges a gathered diff against the ilex-stack review rubric and keeps only findings it can demonstrate. Use from review-change after the parent has collected the diff, changed files and intent. Not for writing fixes, and not for reviewing a change it wrote.
+description: Independent reviewer that judges a gathered diff against the istack review rubric and keeps only findings it can demonstrate. Use from review-change after the parent has collected the diff, changed files and intent. Not for writing fixes, and not for reviewing a change it wrote.
 model: inherit
 tools: Read, Grep, Glob, Bash
 color: purple

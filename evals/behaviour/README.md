@@ -10,4 +10,4 @@ These run a real model on a fixture repository and grade what it did. They spend
 evals/behaviour/run.sh claude   # or: codex
 ```
 
-`run.sh` copies the fixture into a temporary git repository, sends one `/ilex-mode` prompt headless, and runs `check.py` on the result. Record the host and model versions with any result you publish. A pass on one fixture is an example, not a benchmark.
+`run.sh` copies the fixture into a temporary git repository, sends one `/istack-mode` prompt headless, and runs `check.py` on the result. Record the host and model versions with any result you publish. A pass on one fixture is an example, not a benchmark.

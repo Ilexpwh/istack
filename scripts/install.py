@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install ilex-stack skills (and optional ledger + guard hooks) into one project, preserving other config."""
+"""Install istack skills (and optional ledger + guard hooks) into one project, preserving other config."""
 import argparse
 import hashlib
 import json
@@ -21,7 +21,7 @@ def install(project, host, hooks=False, uninstall=False):
     if not project.is_dir():
         raise LedgerError("Project must be an existing directory")
     config_dir = ".codex" if host == "codex" else ".claude"
-    receipt_path = safe_path(project, config_dir, "ilex-stack-install.json")
+    receipt_path = safe_path(project, config_dir, "istack-install.json")
     receipt = json.loads(bounded_read(receipt_path)) if receipt_path.exists() else {"files": {}, "groups": {}}
     target_root = ".agents/skills" if host == "codex" else ".claude/skills"
     hook_path = safe_path(project, config_dir, "hooks.json" if host == "codex" else "settings.local.json")
@@ -46,7 +46,7 @@ def install(project, host, hooks=False, uninstall=False):
                 raise LedgerError(f"Unowned file collision: {relative}")
     hooks_map = config.get("hooks", {})
     installed_cli = str(safe_path(project, target_root, "ledger/scripts/ledger.py"))
-    installed_guard = str(safe_path(project, target_root, "ilex-mode/scripts/guard.py"))
+    installed_guard = str(safe_path(project, target_root, "istack-mode/scripts/guard.py"))
     for event, existing in hooks_map.items():
         if not isinstance(existing, list):
             raise LedgerError(f"Malformed hooks for {event}")
@@ -110,5 +110,5 @@ if __name__ == "__main__":
     try:
         print(json.dumps(install(args.project, args.host, args.hooks, args.uninstall), indent=2))
     except (OSError, ValueError, LedgerError) as exc:
-        print(f"ilex-stack install: {exc}", file=sys.stderr)
+        print(f"istack install: {exc}", file=sys.stderr)
         raise SystemExit(1)
