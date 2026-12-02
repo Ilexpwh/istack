@@ -6,6 +6,10 @@
 ![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555)
+[![SkillEvaluator Tier 1](https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201-25%2F30%20skills%20pass-2B4FC6)](docs/skillevaluator/README.md)
+[![routing evals](https://img.shields.io/badge/routing%20evals-120%2F120-2B4FC6)](docs/evaluation.md)
+
+**30** skills · **12** playbooks · **12** principles · **4** subagents · **2** hooks
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
@@ -63,6 +67,26 @@ flowchart LR
 ```
 
 One router, [`/istack-mode`](skills/istack-mode/SKILL.md), reads your request, picks a playbook, copies its steps into the agent's todo list, sets the stake tier and keeps the ledger. You steer with one-liners ("continue", "status?", "merged 31, continue"); each is read against the ledger, not the agent's memory.
+
+## Your part
+
+Say what should be true. Then leave.
+
+1. **Send the mission.** An outcome and its inputs, or just forward the meeting minutes or a colleague's message.
+2. **Answer one round of questions.** Numbered, each with a recommended answer. If you're already gone, the agent proceeds on the recommendations and records that it did.
+3. **Walk away.** Issues, worktrees, parallel workers, PRs, CI, merge, staging release and live checks happen without check-ins inside your tier.
+4. **Come back to the summary.** A Question / Answer / Evidence table, then "Waiting on you" with one exact command per item.
+5. **Steer with one-liners.** `continue` · `status?` · `merged 31, continue` · `everything deployed?`
+
+What you come back to, from an overnight run (`run/SUMMARY.md`):
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Is it done? | 1 of 3 verified; 1 merged, 1 doing | `TRACKER.md` |
+| What needs me? | 1 item: B1 | `BLOCKED.md` |
+| What was decided? | Token bucket per API key | `DECISIONS.md` |
+
+> **Waiting on you.** B1: sign in to the staging deploy CLI. Run `deployctl login --env staging` (unblocks W2).
 
 ## Principles
 
@@ -140,7 +164,13 @@ One local, git-ignored ledger per outcome, written by the agent through a small 
     DECISIONS.md BLOCKED.md GLOSSARY.md evidence/
 ```
 
-The engine enforces the method: an item can't reach `verified` without evidence, and the outcome can't be marked complete while any item or blocker is open. See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
+Merged, released, verified and accepted are four different facts, and the engine keeps them apart:
+
+- **`pr-open` needs a PR.** The tracker won't record the state without the link.
+- **`verified` needs evidence.** An evidence file or URL must exist: claim, target, baseline, treatment, verdict.
+- **Complete means complete.** The outcome can't close while any item is unfinished or any blocker is open.
+
+See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 
 ## Hooks
 
@@ -163,24 +193,39 @@ Python 3.10+ on macOS or Linux for the ledger and hooks. Context cost in Claude 
 
 ## How it compares
 
-| | Stance |
-|---|---|
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Go deep first, then fan out; no planning. |
-| [agent-skills](https://github.com/addyosmani/agent-skills) | Senior-engineer discipline at every lifecycle step. |
-| [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | Concrete PR, CI and verification procedures. |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | Small composable skills; the human stays in control. |
-| **istack** | Delegate the outcome; a ledger and stake tiers make walking away safe. |
+| | Stance | What istack took from it |
+|---|---|---|
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Go deep first, then fan out; no planning. | Router to playbooks, citable principles, worker contract, run-proven review |
+| [agent-skills](https://github.com/addyosmani/agent-skills) | Senior-engineer discipline at every lifecycle step. | Lifecycle phases, Red flags and Verify sections, routing evals in CI |
+| [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) | Concrete PR, CI and verification procedures. | CI babysitting rules, three-verdict verification, CLI and UI harnesses |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Small composable skills; the human stays in control. | Grilling with recommended answers, glossary and gated decisions |
+| **istack** | **Delegate the outcome and walk away.** | **Adds the run ledger with evidence gates, stake tiers, meeting intake and a guard hook** |
 
-They combine well. What istack borrowed from each, and what it adds: [docs/comparison.md](docs/comparison.md).
+They combine well. What istack borrowed from each, and what it adds: [docs/comparison.md](docs/comparison.md). Measured side by side with [NVIDIA SkillEvaluator](docs/skillevaluator/README.md#compared-with-six-engineering-packs), 12 of istack's 30 skills have no close counterpart in any of six well-known packs, and those 12 are the delegation layer.
 
-## Quality
+## Checked, not claimed
 
-- `python3 -m unittest discover -s tests`: ledger engine, run mode, guard, installer.
-- `python3 scripts/validate.py`: every skill against the template, links, manifests, every hook command for both hosts, and a secret scan.
-- `python3 evals/routing/run.py`: from descriptions alone, ≥95% of prompts route to the right skill, and close-sounding prompts don't.
-- `evals/behaviour/run.sh`: a real model fixing a planted bug end to end (manual; spends tokens).
+| | Result | Command |
+|---|---|---|
+| Unit and integration tests | **69 pass** (ledger engine, run mode, guard, installer, session miner) | `python3 -m unittest discover -s tests` |
+| Routing evals | **120/120** prompts reach the right skill; **72/72** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
+| CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
+| Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
 
-All four run in CI except the behaviour eval. See [docs/evaluation.md](docs/evaluation.md).
+### Evaluated with NVIDIA SkillEvaluator
+
+We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
+
+- **25 of 30 skills pass every blocking Tier 1 check**, the second-highest rate of the seven packs.
+- **Zero schema failures**, one of three packs with none.
+- **Quality 87.7 / 100 (grade B)**, with every skill above the pass mark.
+- **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.
+- **Every skill loads in all 7 agent harnesses checked** (Claude Code, Codex, Copilot CLI, OpenCode, OpenClaw, Hermes, pi). None is dropped, though some harnesses ignore features such as user-only skills.
+
+Full results, the comparison table, the security triage and what we're fixing next: [docs/skillevaluator](docs/skillevaluator/README.md). This is a self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation (Tier 3) has not run yet.
+
+See [docs/evaluation.md](docs/evaluation.md) for how each layer works.
 
 ## How it's built, and how to grow it
 

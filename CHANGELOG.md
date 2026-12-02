@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Docs: NVIDIA SkillEvaluator results for istack and six other engineering packs, with the comparison, security triage and planned fixes ([docs/skillevaluator](docs/skillevaluator/README.md)).
+- README: "Your part" walkthrough, an example run summary, the ledger's evidence gates, a fuller comparison table and a "Checked, not claimed" section.
+- Project page: `docs/index.html`, ready for GitHub Pages.
+
 ## 0.2.0 — 2026-12-02
 
 **Breaking:** the pack is renamed from ilex-stack to istack. Behaviour is unchanged.
