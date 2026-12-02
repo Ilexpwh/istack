@@ -1,0 +1,40 @@
+severity,check,file,line,verdict,note
+critical,database_credentials,tests/test_guard.py,56,fix,Literal credential-shaped URL in a guard test; build it at runtime as AGENTS.md requires.
+critical,skillspector_hook_payload_unverified,hooks/hooks.json,,scanner limit,SkillSpector cannot model what hook scripts do with their input; the same finding appears for superpowers.
+high,B602:subprocess_popen_with_shell_equals_true,scripts/validate.py,214,by design,Runs the plugin's own hook commands in validation and tests.
+high,Tool Parameter Abuse (TM1),scripts/validate.py,214,by design,Runs the plugin's own hook commands in validation and tests.
+high,Agent Config Directory Access (AS1),skills/istack-setup/SKILL.md,23,by design,istack-setup reads the plugin list to find where istack is installed.
+high,Agent Config Directory Access (AS1),skills/istack-setup/SKILL.md,23,by design,istack-setup reads the plugin list to find where istack is installed.
+high,Tool Parameter Abuse (TM1),tests/test_install.py,68,by design,Runs the plugin's own hook commands in validation and tests.
+high,Tool Parameter Abuse (TM1),tests/test_install.py,75,by design,Runs the plugin's own hook commands in validation and tests.
+high,Tool Parameter Abuse (TM1),README.md,150,false positive,Text or code that forbids or blocks the command.
+high,Anti-Refusal Statement (AR2),VALIDATION.md,13,false positive,"Report wording (""no warnings"") in VALIDATION.md."
+high,Tool Parameter Abuse (TM1),agents/worker.md,14,false positive,Text or code that forbids or blocks the command.
+high,Tool Parameter Abuse (TM1),docs/compatibility.md,21,false positive,Text or code that forbids or blocks the command.
+high,emails,docs/publishing.md,31,false positive,"git@github.com is an SSH remote, not an email address."
+high,emails,docs/publishing.md,32,false positive,"git@github.com is an SSH remote, not an email address."
+high,Tool Parameter Abuse (TM1),scripts/validate.py,211,false positive,Text or code that forbids or blocks the command.
+high,Exfiltration Commands (P3),skills/draft-message/SKILL.md,27,false positive,Hands a send command to the human instead of sending.
+high,emails,skills/istack-setup/SKILL.md,22,false positive,"git@github.com is an SSH remote, not an email address."
+high,Tool Parameter Abuse (TM1),skills/istack-setup/SKILL.md,25,false positive,Text or code that forbids or blocks the command.
+high,emails,skills/istack-setup/assets/profile.example.md,15,false positive,"git@github.com is an SSH remote, not an email address."
+high,Credential Access (PE3),skills/istack-setup/assets/profile.example.md,8,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/istack-setup/assets/profile.example.md,9,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Tool Parameter Abuse (TM1),skills/land/references/reviewable-pr.md,48,false positive,Text or code that forbids or blocks the command.
+high,Tool Parameter Abuse (TM1),skills/land/references/reviewable-pr.md,52,false positive,Text or code that forbids or blocks the command.
+high,Credential Access (PE3),skills/security-check/references/secrets.md,12,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/security-check/references/secrets.md,12,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/security-check/references/secrets.md,12,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/security-check/references/secrets.md,14,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/security-check/references/secrets.md,14,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,Credential Access (PE3),skills/security-check/references/supply-chain.md,15,false positive,"Names credential files in order to warn about them or to point at a key path, never their contents."
+high,External Script Fetching (SC2),skills/security-check/references/supply-chain.md,47,false positive,A supply-chain checklist item telling the reviewer to flag curl | sh.
+high,Env Variable Harvesting (E2),tests/test_guard.py,106,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Env Variable Harvesting (E2),tests/test_guard.py,30,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_guard.py,75,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_guard.py,78,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_guard.py,78,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_guard.py,79,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_guard.py,89,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,Tool Parameter Abuse (TM1),tests/test_install.py,77,false positive,Guard test that feeds blocked commands or a copied environment to the guard.
+high,emails,skills/istack-setup/assets/profile.example.md,9,fix,Example address in the sample profile; switch to example.com.

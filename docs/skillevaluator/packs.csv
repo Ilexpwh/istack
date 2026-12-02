@@ -1,0 +1,8 @@
+pack,name,repo,github_stars,skills,model_invocable,user_only,listing_chars,listing_budget_x,quality_mean,quality_median,quality_min,tier1_pass_pct,tier1_passed,tier1_failed,tier1_incomplete,schema_failures,security_failures,pii_failures,skillspector_mean_risk,skills_with_high_scanner_hits,skill_md_tokens_median,within_similar_pairs,within_similar_pct,cc_always_on_tokens,cc_on_demand_tokens,bundle_status,bundle_critical,bundle_high,symlink_blocks_scan
+istack,istack,Ilexpwh/istack,2,30,19,11,10127,1.27,87.7,87.8,81.5,83.3,25,4,1,0,4,1,10.0,5,1597,8,1.84,2791,47569,failed,2,35,yes
+pstack,pstack,cursor/plugins (pstack),20925,59,1,58,287,0.04,83.4,83.2,74.5,81.4,48,11,0,4,6,1,4.6,6,332,16,0.94,72,44211,failed,0,21,no
+cursor-team-kit,Cursor Team Kit,cursor/plugins (cursor-team-kit),20925,18,16,2,2196,0.27,86.9,87.5,79.5,100.0,18,0,0,0,0,0,0.2,0,302,6,3.92,767,12023,incomplete,0,0,no
+addyosmani-agent-skills,addyosmani/agent-skills,addyosmani/agent-skills,121928,26,26,0,10870,1.36,88.3,90.2,78.8,50.0,13,11,2,0,11,1,22.1,11,3446,1,0.31,2979,99183,failed,3,86,yes
+mattpocock-skills,mattpocock/skills,mattpocock/skills,337380,27,11,16,2260,0.28,84.8,86.0,79.0,25.9,7,20,0,15,4,1,4.1,4,1027,6,1.71,1483,75249,failed,0,33,yes
+superpowers,superpowers,obra/superpowers,330827,15,15,0,2630,0.33,89.1,90.2,81.5,53.3,8,7,0,1,7,0,25.9,7,1932,5,4.76,664,34907,failed,1,80,no
+gstack,gstack,garrytan/gstack,143216,61,59,2,8699,1.09,89.3,89.2,81.8,0.0,0,61,0,61,58,4,52.6,58,4658,27,1.48,,,no manifest,,,n/a

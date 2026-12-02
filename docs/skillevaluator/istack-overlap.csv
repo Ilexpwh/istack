@@ -1,0 +1,31 @@
+skill,nearest_pack,nearest_skill,similarity,distinctive
+diagnose,mattpocock/skills,diagnosing-bugs,0.8814,no
+grill,mattpocock/skills,grill-me,0.8661,no
+tdd,mattpocock/skills,tdd,0.8649,no
+architect,pstack,architect,0.8588,no
+review-change,mattpocock/skills,code-review,0.8466,no
+performance,addyosmani/agent-skills,performance-optimization,0.8397,no
+subtract,Cursor Team Kit,deslop,0.8325,no
+research,mattpocock/skills,research,0.8217,no
+build-harness,Cursor Team Kit,control-cli,0.8201,no
+land,Cursor Team Kit,review-and-ship,0.8201,no
+frontend-ui,addyosmani/agent-skills,frontend-ui-engineering,0.819,no
+prove-it-live,pstack,principle-prove-it-works,0.8166,no
+handoff,mattpocock/skills,handoff,0.8114,no
+fan-out,pstack,swarm,0.7943,no
+retro,mattpocock/skills,retro,0.7849,no
+pickup,pstack,recall,0.7762,no
+security-check,addyosmani/agent-skills,security-and-hardening,0.7751,no
+show-the-work,pstack,teach,0.765,no
+charter,,,,yes
+cleanup,,,,yes
+deploy-safely,,,,yes
+draft-message,,,,yes
+home-repo,,,,yes
+intake,,,,yes
+istack-mode,,,,yes
+istack-setup,,,,yes
+ledger,,,,yes
+plan-slices,,,,yes
+report,,,,yes
+threat-model,,,,yes
