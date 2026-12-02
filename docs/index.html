@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>istack</title>
+<meta name="description" content="istack: a methodology pack for coding agents. Delegate outcomes, trust the ledger, done means seen working. For Claude Code and Codex.">
+<meta property="og:title" content="istack">
+<meta property="og:description" content="istack: a methodology pack for coding agents. Delegate outcomes, trust the ledger, done means seen working. For Claude Code and Codex.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/Ilexpwh/istack">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one editorial column (max 72rem). The hero splits thesis | a live ledger card; every later section stacks, and grids fold to one column on phones. */
+:root {
+  --paper: #F3F5FA;
+  --card: #FFFFFF;
+  --ink: #161E35;
+  --muted: #586177;
+  --rule: #DCE2EC;
+  --accent: #2B4FC6;
+  --accent-soft: #E5EBFB;
+
+  --s-todo: #7F889C;
+  --s-doing: #2869DA;
+  --s-pr: #7646D0;
+  --s-merged: #4656D2;
+  --s-released: #0C8586;
+  --s-verified: #18925A;
+  --s-blocked: #B87308;
+
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0D1221; --card: #151C30; --ink: #E7EBF4; --muted: #9AA4BA; --rule: #27304F;
+    --accent: #8FA9FF; --accent-soft: #1D2850;
+    --s-todo: #929BB0; --s-doing: #6EA1FF; --s-pr: #B08CFF; --s-merged: #8E9AFF;
+    --s-released: #43C4C4; --s-verified: #4FCB8D; --s-blocked: #E5A63E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0D1221; --card: #151C30; --ink: #E7EBF4; --muted: #9AA4BA; --rule: #27304F;
+  --accent: #8FA9FF; --accent-soft: #1D2850;
+  --s-todo: #929BB0; --s-doing: #6EA1FF; --s-pr: #B08CFF; --s-merged: #8E9AFF;
+  --s-released: #43C4C4; --s-verified: #4FCB8D; --s-blocked: #E5A63E;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+p code, li code, td code { background: var(--accent-soft); padding: 0.08em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; }
+h3 { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.005em; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.eyebrow { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 1.08rem; max-width: 62ch; }
+
+section { padding-block: 4.5rem 0; }
+.section-head { display: grid; gap: 0.75rem; margin-bottom: 2rem; max-width: 46rem; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: 3.5rem 1rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.hero-copy { display: grid; gap: 1.4rem; min-width: 0; }
+.hero h1 { font-size: clamp(2.8rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -0.035em; }
+.thesis { font-family: var(--display); font-weight: 600; font-size: clamp(1.3rem, 2.6vw, 1.75rem); line-height: 1.25; letter-spacing: -0.01em; }
+.thesis span { display: block; }
+.thesis .done { color: var(--s-verified); }
+.facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.7rem 1.1rem; border-radius: 8px; font-weight: 600; text-decoration: none;
+  background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
+}
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+
+/* Copyable command */
+.cmd {
+  display: flex; align-items: center; gap: 0.75rem; min-width: 0;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 0.55rem 0.55rem 0.55rem 0.9rem;
+}
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; color: var(--ink); }
+.copy {
+  flex: none; font: 500 0.75rem var(--mono); letter-spacing: 0.04em; cursor: pointer;
+  padding: 0.4rem 0.65rem; border-radius: 6px; border: 1px solid var(--rule);
+  background: var(--paper); color: var(--muted);
+}
+.copy:hover { color: var(--ink); }
+
+/* Ledger card (hero visual) */
+.ledger-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  box-shadow: 0 18px 40px -24px rgba(22, 30, 53, 0.35);
+  overflow: hidden; min-width: 0;
+}
+.lc-bar { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.lc-body { padding: 1rem; display: grid; gap: 1rem; }
+.lc-title { font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+.mini { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.mini th { text-align: left; font: 500 0.68rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 0.5rem 0.4rem 0; }
+.mini td { padding: 0.45rem 0.5rem 0.45rem 0; border-top: 1px solid var(--rule); vertical-align: top; }
+.mini td.ev { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.waiting { border: 1px dashed var(--s-blocked); border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.82rem; display: grid; gap: 0.25rem; }
+.waiting .k { font: 500 0.68rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-blocked); }
+.waiting code { font-family: var(--mono); font-size: 0.78rem; }
+
+/* State pills */
+.pill {
+  --s: var(--s-todo);
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font: 500 0.72rem var(--mono); letter-spacing: 0.02em; white-space: nowrap;
+  padding: 0.18rem 0.55rem; border-radius: 999px;
+  color: var(--s); background: color-mix(in srgb, var(--s) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--s) 35%, transparent);
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.pill::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--s); }
+.pill[data-s="todo"] { --s: var(--s-todo); }
+.pill[data-s="doing"] { --s: var(--s-doing); }
+.pill[data-s="pr-open"] { --s: var(--s-pr); }
+.pill[data-s="merged"] { --s: var(--s-merged); }
+.pill[data-s="released"] { --s: var(--s-released); }
+.pill[data-s="verified"] { --s: var(--s-verified); }
+.pill[data-s="blocked"] { --s: var(--s-blocked); }
+.pill[data-s="dropped"] { --s: var(--s-todo); }
+.stamp {
+  font: 700 0.7rem var(--mono); letter-spacing: 0.12em; color: var(--s-verified);
+  border: 2px solid var(--s-verified); border-radius: 4px; padding: 0.05rem 0.35rem;
+  transform: rotate(-6deg); display: inline-block; opacity: 1; transition: opacity 0.3s, transform 0.3s;
+}
+.stamp.off { opacity: 0; transform: rotate(-6deg) scale(1.4); }
+
+/* ---------- Why ---------- */
+.fails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.fail { background: var(--card); padding: 1.25rem 1.25rem 1.35rem; display: grid; gap: 0.6rem; align-content: start; }
+.fail .seen { color: var(--muted); font-size: 0.93rem; }
+.fail .fix { font-size: 0.93rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.fail .fix b { font-family: var(--mono); font-weight: 500; font-size: 0.82rem; color: var(--s-verified); }
+
+/* ---------- Lifecycle ---------- */
+.flow { display: flex; flex-wrap: wrap; gap: 0.5rem; counter-reset: step; }
+.flow li {
+  counter-increment: step; flex: 1 1 8.5rem; min-width: 0;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 0.75rem 0.85rem;
+  display: grid; gap: 0.2rem; align-content: start;
+}
+.flow li::before { content: counter(step, decimal-leading-zero); font: 500 0.7rem var(--mono); color: var(--muted); }
+.flow b { font-family: var(--display); font-weight: 600; font-size: 1rem; }
+.flow span { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.ledger-band {
+  margin-top: 0.75rem; border-radius: 10px; padding: 0.85rem 1rem;
+  background: var(--accent-soft); color: var(--ink); font-size: 0.93rem;
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline;
+}
+.ledger-band b { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+.router-note { margin-top: 1.5rem; max-width: 62ch; color: var(--muted); }
+
+/* ---------- Your part ---------- */
+.part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.steps { counter-reset: s; display: grid; gap: 1.1rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.85rem; }
+.steps li::before {
+  content: counter(s); width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  font: 500 0.85rem var(--mono); border: 1.5px solid var(--ink);
+}
+.steps h3 { margin-bottom: 0.2rem; }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.chips span { font-family: var(--mono); font-size: 0.78rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--card); border: 1px solid var(--rule); color: var(--ink); }
+.prompt { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-width: 0; }
+.prompt .lc-bar { align-items: center; }
+.prompt pre { margin: 0; padding: 1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; line-height: 1.7; white-space: pre; }
+.prompt pre .c { color: var(--accent); }
+
+/* ---------- Ledger ---------- */
+.machine { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.machine .arrow { color: var(--muted); font-family: var(--mono); }
+.machine-side { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted); align-items: center; }
+.gates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.gate { border-left: 3px solid var(--s-verified); padding: 0.2rem 0 0.2rem 0.9rem; display: grid; gap: 0.25rem; }
+.gate p { color: var(--muted); font-size: 0.93rem; }
+.ledger-files { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; }
+.file { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-width: 0; }
+.file pre { margin: 0; padding: 1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.75; }
+.evtable { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.evtable td { padding: 0.5rem 1rem; border-top: 1px solid var(--rule); vertical-align: top; }
+.evtable td:first-child { font: 500 0.72rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); width: 7.5rem; }
+.evtable tr:first-child td { border-top: 0; }
+
+/* ---------- Tiers ---------- */
+.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.tier { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 1.1rem; display: grid; gap: 0.6rem; align-content: start; }
+.tier .t { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.tier .scope { font-weight: 600; }
+.tier dl { margin: 0; display: grid; gap: 0.5rem; font-size: 0.88rem; }
+.tier dt { font: 500 0.68rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tier dd { margin: 0; }
+.tier:nth-child(1) .t { color: var(--s-todo); }
+.tier:nth-child(2) .t { color: var(--s-doing); }
+.tier:nth-child(3) .t { color: var(--s-verified); }
+.tier:nth-child(4) .t { color: var(--s-blocked); }
+
+/* ---------- Principles ---------- */
+.principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.pgroup h3 { font-family: var(--mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+.pgroup li { padding: 0.6rem 0; border-top: 1px solid var(--rule); display: grid; gap: 0.15rem; }
+.pgroup li b { font-family: var(--mono); font-weight: 500; font-size: 0.84rem; }
+.pgroup li span { color: var(--muted); font-size: 0.88rem; }
+
+/* ---------- Box ---------- */
+.box { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.5rem; }
+.phases { display: grid; gap: 0; }
+.phase { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--rule); align-items: baseline; }
+.phase .pn { font: 500 0.72rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.phase .sk { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; }
+.phase .sk code { font-family: var(--mono); font-size: 0.8rem; background: var(--card); border: 1px solid var(--rule); border-radius: 5px; padding: 0.08rem 0.4rem; }
+.side { display: grid; gap: 1.5rem; align-content: start; }
+.side h3 { margin-bottom: 0.5rem; }
+.side li { font-size: 0.92rem; padding: 0.3rem 0; border-top: 1px solid var(--rule); }
+.side li code { font-size: 0.8rem; }
+
+/* ---------- Compare ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.compare { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.92rem; }
+.compare th, .compare td { text-align: left; padding: 0.8rem 1rem; border-top: 1px solid var(--rule); vertical-align: top; }
+.compare thead th { border-top: 0; font: 500 0.7rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.compare td:first-child { font-weight: 600; white-space: nowrap; }
+.compare tr.me td { background: var(--accent-soft); }
+
+/* ---------- Built ---------- */
+.built { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.built p + p { margin-top: 0.9rem; }
+.built .prose p { color: var(--muted); }
+.built .prose p b { color: var(--ink); }
+.ladder { display: grid; gap: 0.4rem; counter-reset: r; }
+.ladder li {
+  counter-increment: r; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 0.55rem 0.8rem;
+  margin-right: calc((var(--i) - 1) * 0.9rem);
+}
+.ladder li::before { content: counter(r); font: 500 0.75rem var(--mono); color: var(--muted); }
+.ladder b { font-weight: 600; font-size: 0.92rem; }
+.ladder span { color: var(--muted); font-size: 0.85rem; display: block; }
+.ladder-cap { display: flex; justify-content: space-between; font: 500 0.7rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+.evolve { margin-top: 1.5rem; display: grid; gap: 0.5rem; }
+
+/* ---------- Quality + install ---------- */
+.checks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.check { border-top: 3px solid var(--s-verified); padding-top: 0.75rem; display: grid; gap: 0.3rem; align-content: start; }
+.check .v { font-family: var(--display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.check p { color: var(--muted); font-size: 0.88rem; }
+.install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.inst { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.inst h3 { font-size: 1rem; }
+.inst p { color: var(--muted); font-size: 0.88rem; }
+.first { margin-top: 1.5rem; display: grid; gap: 0.6rem; max-width: 46rem; }
+
+footer { margin-top: 5rem; padding-block: 2rem 3rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.88rem; display: grid; gap: 0.6rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .hero-grid, .part, .box, .built, .ledger-files { grid-template-columns: minmax(0, 1fr); }
+  .tiers, .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .install, .gates { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  section { padding-block: 3.25rem 0; }
+  .fails, .tiers, .principles, .checks { grid-template-columns: minmax(0, 1fr); }
+  .phase { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .ladder li { margin-right: 0; }
+  .mini td.ev { white-space: normal; }
+}
+/* ---------- External evaluation ---------- */
+.evaluated { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); display: grid; gap: 1.25rem; }
+.evaluated-head { display: grid; gap: 0.4rem; max-width: 46rem; }
+.evaluated-head p, .evaluated .fine { color: var(--muted); font-size: 0.92rem; }
+.evaluated .check { border-top-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Open-source skill pack · Claude Code &amp; Codex · MIT · v0.2.0</p>
+        <h1>istack</h1>
+        <p class="thesis"><span>Delegate outcomes.</span><span>Trust the ledger.</span><span class="done">Done means seen working.</span></p>
+        <p class="lede">A methodology pack for coding agents, built for when you hand over a whole outcome and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that says what is done, the one command that needs you, and the evidence for everything else.</p>
+        <div class="cmd" aria-label="Install command">
+          <pre id="cmd-hero">claude plugin marketplace add Ilexpwh/istack</pre>
+          <button class="copy" type="button" data-copy="cmd-hero">Copy</button>
+        </div>
+        <div class="cta">
+          <a class="btn" href="https://github.com/Ilexpwh/istack">View on GitHub</a>
+          <a class="btn ghost" href="https://github.com/Ilexpwh/istack/releases/tag/v0.2.0">Release notes</a>
+        </div>
+        <p class="facts"><span><b>30</b> skills</span><span><b>12</b> playbooks</span><span><b>12</b> principles</span><span><b>4</b> subagents</span><span><b>2</b> hooks</span></p>
+      </div>
+
+      <div class="ledger-card" aria-label="Example ledger summary from an overnight run">
+        <div class="lc-bar"><span>.context-ledger/tasks/rate-limit/run/SUMMARY.md</span><span>09:02</span></div>
+        <div class="lc-body">
+          <p class="lc-title">Summary: rate limiting for the todo API</p>
+          <table class="mini">
+            <thead><tr><th>Question</th><th>Answer</th><th>Evidence</th></tr></thead>
+            <tbody>
+              <tr><td>Is it done?</td><td>1 of 3 verified; 1 merged, 1 doing</td><td class="ev">TRACKER.md</td></tr>
+              <tr><td>What needs me?</td><td>1 item: B1</td><td class="ev">BLOCKED.md</td></tr>
+              <tr><td>What was decided?</td><td>Token bucket per API key</td><td class="ev">DECISIONS.md</td></tr>
+            </tbody>
+          </table>
+          <table class="mini">
+            <thead><tr><th>ID</th><th>Change</th><th>State</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">W1</td><td>Limiter middleware <span class="stamp" id="stamp">VERIFIED</span></td><td><span class="pill" data-s="verified" id="w1">verified</span></td></tr>
+              <tr><td class="mono">W2</td><td>Per-key limits in gateway config</td><td><span class="pill" data-s="merged">merged</span></td></tr>
+              <tr><td class="mono">W3</td><td>Docs: limits and Retry-After</td><td><span class="pill" data-s="doing">doing</span></td></tr>
+            </tbody>
+          </table>
+          <div class="waiting">
+            <span class="k">Waiting on you</span>
+            <span>B1: sign in to the staging deploy CLI. Run <code>deployctl login --env staging</code> (unblocks W2)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="why">
+    <div class="section-head">
+      <p class="eyebrow">Why it exists</p>
+      <h2>Agents are good at tasks. Delegated outcomes fail in the gaps between them.</h2>
+      <p class="lede">Every rule in the pack traces to something that went wrong in real multi-day runs across dozens of repositories. These six came up most.</p>
+    </div>
+    <div class="fails">
+      <div class="fail"><h3>Homework handed back</h3><p class="seen">"Here are the steps to deploy," when the agent had a shell and the access.</p><p class="fix"><b>no-homework</b> Do it. Hand over only what needs a human, as one exact command.</p></div>
+      <div class="fail"><h3>Done without evidence</h3><p class="seen">"Tests pass" or "merged", while the running service still misbehaves.</p><p class="fix"><b>prove-it-live</b> One verdict per claim, checked on the real target, with an evidence file.</p></div>
+      <div class="fail"><h3>Lost context</h3><p class="seen">Days, compactions and machine switches erase what was decided and why.</p><p class="fix"><b>ledger</b> Goal, tracker, decisions and evidence on disk, restored by hooks.</p></div>
+      <div class="fail"><h3>Silent parallel failure</h3><p class="seen">Workers stall, or a rate limit quietly swaps in a weaker model.</p><p class="fix"><b>fan-out</b> Named workers, time limits, status without being asked, takeover.</p></div>
+      <div class="fail"><h3>Re-taught environment</h3><p class="seen">The same accounts, network quirks and tool versions, explained every session.</p><p class="fix"><b>istack-setup</b> A private profile the agent reads at the start of every run.</p></div>
+      <div class="fail"><h3>Secrets in prompts</h3><p class="seen">A password pasted once, stored in plain-text history for good.</p><p class="fix"><b>guard hook</b> Stops a secret-shaped prompt before it reaches the model.</p></div>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="section-head">
+      <p class="eyebrow">How a run goes</p>
+      <h2>One entry command. The same path every time.</h2>
+    </div>
+    <ol class="flow">
+      <li><b>Intake</b><span>intake, research</span></li>
+      <li><b>Charter</b><span>charter, grill</span></li>
+      <li><b>Design</b><span>architect, frontend-ui</span></li>
+      <li><b>Plan</b><span>plan-slices</span></li>
+      <li><b>Build</b><span>fan-out, tdd, diagnose</span></li>
+      <li><b>Verify</b><span>build-harness</span></li>
+      <li><b>Review</b><span>review-change, security-check</span></li>
+      <li><b>Land</b><span>land, deploy-safely</span></li>
+      <li><b>Prove live</b><span>prove-it-live</span></li>
+      <li><b>Report</b><span>report, draft-message</span></li>
+      <li><b>Learn</b><span>retro</span></li>
+    </ol>
+    <div class="ledger-band"><b>ledger</b><span>Goal, tracker, decisions, blocked items and evidence, written by the agent at every step and restored after every compaction.</span></div>
+    <p class="router-note"><code>/istack-mode</code> reads your request, picks one of twelve playbooks (AFK run, meeting to shipped, bug fix, feature, review a PR, pick up or take over, and more), copies its steps into the agent's todo list, sets the stake tier and keeps the ledger.</p>
+  </section>
+
+  <section id="you">
+    <div class="section-head">
+      <p class="eyebrow">Your part</p>
+      <h2>Say what should be true. Then leave.</h2>
+    </div>
+    <div class="part">
+      <ol class="steps">
+        <li><div><h3>Send the mission</h3><p>An outcome and its inputs, or just forward the meeting minutes or the colleague's message.</p></div></li>
+        <li><div><h3>Answer one round of questions</h3><p>Numbered, each with a recommended answer. If you're already gone, the agent proceeds on the recommendations and records that.</p></div></li>
+        <li><div><h3>Walk away</h3><p>Issues, worktrees, parallel workers, PRs, CI, merge, staging release and live checks happen without check-ins inside your tier.</p></div></li>
+        <li><div><h3>Come back to the summary</h3><p>A Question / Answer / Evidence table, then "Waiting on you" with one exact command per item.</p></div></li>
+        <li><div><h3>Steer with one-liners</h3><p>Each nudge is read against the ledger, not the agent's memory.</p>
+          <div class="chips"><span>continue</span><span>status?</span><span>merged 31, continue</span><span>everything deployed?</span></div></div></li>
+      </ol>
+      <div class="prompt">
+        <div class="lc-bar"><span>Mission prompt</span><button class="copy" type="button" data-copy="mission">Copy</button></div>
+<pre id="mission"><span class="c">/istack-mode</span> I'll be away until 09:00. Take over and
+finish this outcome end to end:
+
+Outcome: requests over the per-key limit get
+  HTTP 429 on staging
+Inputs: https://example.com/acme/api/issues/12
+Repos: api, gateway-config
+Done means: merged, released to staging, and seen
+  working: a 200-request burst gets 429s after 100
+Tier: T2. Don't touch production.
+Fan out independent work to parallel workers;
+report stuck workers and take over their jobs.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="ledger">
+    <div class="section-head">
+      <p class="eyebrow">The ledger</p>
+      <h2>Merged, released, verified and accepted are four different facts.</h2>
+      <p class="lede">The ledger is a small local engine (Python standard library, no service) that tracks every change through the same states and refuses to let "done" mean less than it should.</p>
+    </div>
+    <div class="machine" aria-label="Tracker states">
+      <span class="pill" data-s="todo">todo</span><span class="arrow">→</span>
+      <span class="pill" data-s="doing">doing</span><span class="arrow">→</span>
+      <span class="pill" data-s="pr-open">pr-open</span><span class="arrow">→</span>
+      <span class="pill" data-s="merged">merged</span><span class="arrow">→</span>
+      <span class="pill" data-s="released">released</span><span class="arrow">→</span>
+      <span class="pill" data-s="verified">verified</span>
+    </div>
+    <div class="machine-side"><span>From any state:</span><span class="pill" data-s="blocked">blocked</span><span class="pill" data-s="dropped">dropped</span><span>each needs a reason. Moving backwards needs a reason too.</span></div>
+    <div class="gates">
+      <div class="gate"><h3>pr-open needs a PR</h3><p>The tracker won't record a pull request state without the link.</p></div>
+      <div class="gate"><h3>verified needs evidence</h3><p>An evidence file or URL must exist. No file, no verified.</p></div>
+      <div class="gate"><h3>Complete means complete</h3><p>The goal can't close while any item is unfinished or any blocker is open.</p></div>
+    </div>
+    <div class="ledger-files">
+      <div class="file">
+        <div class="lc-bar"><span>Layout, one folder per outcome</span></div>
+<pre>.context-ledger/tasks/&lt;outcome&gt;/
+  GOAL.md      objective, constraints, acceptance criteria
+  STATE.md     state, decisions, checks, dead ends, next
+  HANDOFF.md   recovery packet for the next session
+  run/
+    SUMMARY.md     the page you come back to
+    TRACKER.md     every change and its state
+    DECISIONS.md   what was decided, and why
+    BLOCKED.md     what needs you, as exact commands
+    GLOSSARY.md    terms settled while grilling
+    evidence/      before and after, with a verdict</pre>
+      </div>
+      <div class="file">
+        <div class="lc-bar"><span>run/evidence/w1-staging.md</span></div>
+        <table class="evtable">
+          <tr><td>Claim</td><td>200 requests with one key in 10 s: 1–100 get 200, 101–200 get 429</td></tr>
+          <tr><td>Target</td><td>staging api; the served image matches the merge commit</td></tr>
+          <tr><td>Baseline</td><td>Before release: 200 of 200 returned 200</td></tr>
+          <tr><td>Treatment</td><td>After release: 100 returned 200, 100 returned 429, all with Retry-After</td></tr>
+          <tr><td>Verdict</td><td><span class="pill" data-s="verified">VERIFIED</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tiers">
+    <div class="section-head">
+      <p class="eyebrow">Stake tiers</p>
+      <h2>Autonomy follows what is at stake, set once per outcome.</h2>
+      <p class="lede">The same person wants no check-ins on a team staging service and a review after every wave on a personal app. So the charter names a tier instead of one global setting.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier"><span class="t">T0</span><span class="scope">Read and explore</span><dl><dt>Agent may</dt><dd>Read, search, run tests, write scratch files and throwaway worktrees</dd><dt>Asks before</dt><dd>Changing the product or anything shared</dd></dl></div>
+      <div class="tier"><span class="t">T1</span><span class="scope">Personal project</span><dl><dt>Agent may</dt><dd>Edit, test, commit locally, with a review gate after each wave</dd><dt>Asks before</dt><dd>Pushing or anything shared</dd></dl></div>
+      <div class="tier"><span class="t">T2</span><span class="scope">Team, non-production</span><dl><dt>Agent may</dt><dd>Issue → PR → merge → staging deploy → verify, no check-ins</dd><dt>Asks before</dt><dd>Production, shared infrastructure, spending</dd></dl></div>
+      <div class="tier"><span class="t">T3</span><span class="scope">Production, irreversible</span><dl><dt>Agent may</dt><dd>Prepare, dry-run, stage the change with a rollback</dd><dt>Asks before</dt><dd>Executing it</dd></dl></div>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="section-head">
+      <p class="eyebrow">Principles</p>
+      <h2>Twelve rules the agent cites by name when one changes a decision.</h2>
+    </div>
+    <div class="principles">
+      <div class="pgroup"><h3>Delegation</h3><ul>
+        <li><b>outcome-not-task</b><span>Own issue, change, review, merge, release and proof.</span></li>
+        <li><b>no-homework</b><span>Do every step you can; hand over one exact command.</span></li>
+        <li><b>autonomy-by-stakes</b><span>The tier sets autonomy, not confidence.</span></li></ul></div>
+      <div class="pgroup"><h3>Truth</h3><ul>
+        <li><b>ledger-is-truth</b><span>Not chat, not memory. Declare which source wins.</span></li>
+        <li><b>evidence-not-diary</b><span>State, decisions, checks, dead ends, next action.</span></li>
+        <li><b>seen-working</b><span>Done means seen working on the real target.</span></li></ul></div>
+      <div class="pgroup"><h3>Execution</h3><ul>
+        <li><b>parallel-and-visible</b><span>Named, timeboxed workers; never downgrade silently.</span></li>
+        <li><b>smallest-change</b><span>Subtract before you add.</span></li>
+        <li><b>check-the-claim</b><span>A fresh reviewer runs it instead of trusting it.</span></li></ul></div>
+      <div class="pgroup"><h3>Safety</h3><ul>
+        <li><b>clean-shared-hosts</b><span>No reset, force-push or bare stash; clean up after.</span></li>
+        <li><b>secrets-stay-out</b><span>Never in prompts, commits, logs or ledgers.</span></li>
+        <li><b>denied-means-stop</b><span>A denial is policy. Record it; don't route around it.</span></li></ul></div>
+    </div>
+  </section>
+
+  <section id="box">
+    <div class="section-head">
+      <p class="eyebrow">What's in the box</p>
+      <h2>Thirty skills on one template.</h2>
+      <p class="lede">Each skill has a trigger-first description, steps that end in "Done when", a Red flags table built from real rationalizations, a Verify checklist and an exact reply shape. Bodies stay under 150 lines and load only when used.</p>
+    </div>
+    <div class="box">
+      <div class="phases">
+        <div class="phase"><span class="pn">Entry</span><span class="sk"><code>istack-mode</code><code>istack-setup</code></span></div>
+        <div class="phase"><span class="pn">Intake</span><span class="sk"><code>intake</code><code>research</code></span></div>
+        <div class="phase"><span class="pn">Charter</span><span class="sk"><code>charter</code><code>grill</code></span></div>
+        <div class="phase"><span class="pn">Design</span><span class="sk"><code>architect</code><code>frontend-ui</code></span></div>
+        <div class="phase"><span class="pn">Plan</span><span class="sk"><code>plan-slices</code></span></div>
+        <div class="phase"><span class="pn">Build</span><span class="sk"><code>fan-out</code><code>tdd</code><code>diagnose</code></span></div>
+        <div class="phase"><span class="pn">Verify</span><span class="sk"><code>prove-it-live</code><code>build-harness</code></span></div>
+        <div class="phase"><span class="pn">Review</span><span class="sk"><code>review-change</code><code>show-the-work</code><code>security-check</code><code>threat-model</code><code>subtract</code><code>performance</code></span></div>
+        <div class="phase"><span class="pn">Ship</span><span class="sk"><code>land</code><code>deploy-safely</code><code>cleanup</code></span></div>
+        <div class="phase"><span class="pn">Report</span><span class="sk"><code>report</code><code>draft-message</code></span></div>
+        <div class="phase"><span class="pn">Ledger</span><span class="sk"><code>ledger</code><code>handoff</code><code>pickup</code></span></div>
+        <div class="phase"><span class="pn">Learn</span><span class="sk"><code>retro</code></span></div>
+        <div class="phase"><span class="pn">Workspace</span><span class="sk"><code>home-repo</code></span></div>
+      </div>
+      <div class="side">
+        <div><h3>Subagents (Claude Code)</h3><ul>
+          <li><code>worker</code> builds one slice in its own worktree</li>
+          <li><code>reviewer</code> judges a diff it didn't write</li>
+          <li><code>security-auditor</code> tries to disprove findings</li>
+          <li><code>ci-watcher</code> waits on CI in the background</li></ul></div>
+        <div><h3>Hooks</h3><ul>
+          <li><b>Ledger:</b> restores goal and state at start and after compaction; writes a handoff before it.</li>
+          <li><b>Guard:</b> blocks secret-shaped prompts; denies hard reset, force-push, bare stash and literal secrets in commands.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="section-head">
+      <p class="eyebrow">How it compares</p>
+      <h2>Built on four well-known packs, aimed at a different moment.</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th>Pack</th><th>Stance</th><th>What istack took from it</th></tr></thead>
+        <tbody>
+          <tr><td>pstack</td><td>Go deep first, then fan out; no planning</td><td>Router to playbooks, citable principles, worker contract, run-proven review</td></tr>
+          <tr><td>agent-skills</td><td>Senior-engineer discipline at every lifecycle step</td><td>Lifecycle phases, Red flags and Verify sections, routing evals in CI</td></tr>
+          <tr><td>Cursor team kit</td><td>Concrete PR, CI and verification procedures</td><td>CI babysitting rules, three-verdict verification, CLI and UI harnesses</td></tr>
+          <tr><td>mattpocock/skills</td><td>Small composable skills; the human stays in control</td><td>Grilling with recommended answers, glossary and gated decisions</td></tr>
+          <tr class="me"><td>istack</td><td>Delegate the outcome and walk away</td><td>Adds the run ledger with evidence gates, stake tiers, meeting intake and a guard hook</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="built">
+    <div class="section-head">
+      <p class="eyebrow">How it's built</p>
+      <h2>Evidence first. Structure over prose.</h2>
+    </div>
+    <div class="built">
+      <div class="prose">
+        <p><b>The sessions supplied the problems; the public packs supplied the shapes.</b> Version 0.1.0 came from weeks of real Claude Code and Codex sessions: about 200 typed prompts, a multi-day run with six compactions, around 130 subagent calls and over 100 pull requests. Nothing was added only because another pack had it.</p>
+        <p><b>Every rule is traceable.</b> An evidence register (E1 to E20) links each observed problem to the principle, skill, hook or engine check that encodes it, so a future change can tell a new lesson from one already covered.</p>
+        <p><b>Each lesson sits on the highest rung that can hold it.</b> Code that stops a mistake beats a sentence asking the agent not to make it.</p>
+        <div class="evolve">
+          <p><b>Grow it from your own work.</b> Open the repository in Claude Code or Codex and hand it evidence. The maintainer skill mines sessions with secrets and private words masked, rates each lesson, places it on the ladder and runs every check before you push.</p>
+          <div class="cmd"><pre id="evolve">/evolve-stack Mine my sessions in ~/work/api since 2026-12-01 and update the stack.</pre><button class="copy" type="button" data-copy="evolve">Copy</button></div>
+        </div>
+      </div>
+      <div>
+        <div class="ladder-cap"><span>Strongest</span><span>Weakest</span></div>
+        <ol class="ladder">
+          <li style="--i:1"><div><b>Hook or script</b><span>The guard stops secrets and destructive git</span></div></li>
+          <li style="--i:2"><div><b>Engine check</b><span>No verified without evidence</span></div></li>
+          <li style="--i:3"><div><b>Validator rule</b><span>No skill ships without Red flags, Verify, Reply</span></div></li>
+          <li style="--i:4"><div><b>Test or eval</b><span>Routing cases pin which prompt reaches which skill</span></div></li>
+          <li style="--i:5"><div><b>Principle</b><span>Cited when it changes a decision</span></div></li>
+          <li style="--i:6"><div><b>Playbook step</b><span>Every AFK run ends with report and cleanup</span></div></li>
+          <li style="--i:7"><div><b>Skill step or red flag</b><span>Never <code>--no-verify</code></span></div></li>
+          <li style="--i:8"><div><b>Reference or template</b><span>The evidence file's verdict field</span></div></li>
+          <li style="--i:9"><div><b>Private profile</b><span>Your accounts and network quirks, never in the pack</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="quality">
+    <div class="section-head">
+      <p class="eyebrow">Checked, not claimed</p>
+      <h2>What has actually been run.</h2>
+    </div>
+    <div class="checks">
+      <div class="check"><span class="v">69</span><p>tests for the ledger engine, run mode, guard, installer and session miner</p></div>
+      <div class="check"><span class="v">120/120</span><p>prompts route to the right skill; 72/72 near-misses don't</p></div>
+      <div class="check"><span class="v">7/7</span><p>checks passed when a real Claude Code session fixed a planted bug end to end</p></div>
+      <div class="check"><span class="v">4/4</span><p>CI jobs green on Ubuntu and macOS, Python 3.10 and 3.14</p></div>
+      <div class="check"><span class="v">~5.7k</span><p>tokens of skill descriptions per session; bodies load only when used</p></div>
+    </div>
+    <div class="evaluated">
+      <div class="evaluated-head">
+        <h3>Evaluated with NVIDIA SkillEvaluator</h3>
+        <p>NVIDIA's open-source skill evaluator, run on istack and six well-known engineering packs: 236 skills in all.</p>
+      </div>
+      <div class="checks">
+        <div class="check"><span class="v">25/30</span><p>skills pass every blocking Tier 1 check, the second-highest rate of the seven packs</p></div>
+        <div class="check"><span class="v">0</span><p>schema failures, one of three packs with none</p></div>
+        <div class="check"><span class="v">87.7</span><p>mean quality score out of 100 (grade B); every skill above the pass mark</p></div>
+        <div class="check"><span class="v">0</span><p>exploitable security findings; all 39 critical and high scanner hits reviewed</p></div>
+        <div class="check"><span class="v">12/30</span><p>skills with no close counterpart in the other six packs: the delegation layer</p></div>
+      </div>
+      <p class="fine">A self-run evaluation with a public tool, not an NVIDIA certification. Live agent evaluation has not run yet. <a href="https://github.com/Ilexpwh/istack/tree/main/docs/skillevaluator">Full results, comparison and method</a>.</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="section-head">
+      <p class="eyebrow">Install</p>
+      <h2>Two commands, then one setup run.</h2>
+    </div>
+    <div class="install">
+      <div class="inst"><h3>Claude Code</h3>
+        <div class="cmd"><pre id="i1">claude plugin marketplace add Ilexpwh/istack
+claude plugin install istack@istack</pre><button class="copy" type="button" data-copy="i1">Copy</button></div></div>
+      <div class="inst"><h3>Codex</h3>
+        <div class="cmd"><pre id="i2">codex plugin marketplace add Ilexpwh/istack
+codex plugin add istack@istack</pre><button class="copy" type="button" data-copy="i2">Copy</button></div>
+        <p>Then trust the hooks in <code>/hooks</code>.</p></div>
+      <div class="inst"><h3>Skills only</h3>
+        <div class="cmd"><pre id="i3">npx skills add Ilexpwh/istack</pre><button class="copy" type="button" data-copy="i3">Copy</button></div>
+        <p>Any agent that reads SKILL.md. No hooks.</p></div>
+    </div>
+    <div class="first">
+      <p class="lede">Run <code>/istack-setup</code> once to write your private profile, then start with something small:</p>
+      <div class="cmd"><pre id="i4">/istack-mode fix: the date parser accepts 2026-02-30. Done means a regression test passes and the CLI rejects it. Tier T1.</pre><button class="copy" type="button" data-copy="i4">Copy</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/Ilexpwh/istack">github.com/Ilexpwh/istack</a> · MIT licence · v0.2.0 · <a href="https://github.com/Ilexpwh/istack/tree/main/docs/skillevaluator">SkillEvaluator results</a></p>
+    <p>Ideas credited to pstack (Lauren Tan), agent-skills (Addy Osmani), the Cursor team kit, Matt Pocock's skills, Cloudflare's security-audit skill, AI Hero's Home Repo pattern, and writing from OpenAI and Anthropic. All prose and code in the pack is original.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // Copy buttons: write the command text; if the clipboard is refused, select the text instead.
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var source = document.getElementById(button.getAttribute("data-copy"));
+      var text = source.textContent.trim();
+      var done = function () { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1600); };
+      var fallback = function () {
+        var range = document.createRange(); range.selectNodeContents(source);
+        var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+        button.textContent = "Selected";
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } catch (e) { fallback(); }
+    });
+  });
+
+  // The one animated moment: W1 walks through the tracker states and gets its VERIFIED stamp.
+  // The page rests on the final state, so it reads correctly without this.
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var pill = document.getElementById("w1");
+  var stamp = document.getElementById("stamp");
+  if (!pill || !stamp || reduce) return;
+  var states = ["todo", "doing", "pr-open", "merged", "released", "verified"];
+  stamp.classList.add("off");
+  states.forEach(function (state, i) {
+    setTimeout(function () {
+      pill.setAttribute("data-s", state);
+      pill.textContent = state;
+      if (state === "verified") setTimeout(function () { stamp.classList.remove("off"); }, 250);
+    }, 500 + i * 520);
+  });
+})();
+</script>
+</body>
+</html>
