@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="384" viewBox="0 0 960 384" role="img" aria-label="istack. Delegate outcomes. Trust the ledger. Done means seen working.">
+<title>istack. Delegate outcomes. Trust the ledger. Done means seen working.</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/></filter></defs>
+<rect width="960" height="384" rx="16" fill="#0D1221"/>
+<text x="44.0" y="70.0" class="m" font-size="11.5" fill="#9AA4BA" letter-spacing="1.2">OPEN-SOURCE SKILL PACK · CLAUDE CODE &amp; CODEX · MIT</text>
+<text x="40.0" y="158.0" class="d" font-size="92" fill="#E7EBF4" font-weight="800" letter-spacing="-3">istack</text>
+<text x="44.0" y="210.0" class="d" font-size="27" fill="#E7EBF4" font-weight="600">Delegate outcomes.</text>
+<text x="44.0" y="245.0" class="d" font-size="27" fill="#E7EBF4" font-weight="600">Trust the ledger.</text>
+<text x="44.0" y="280.0" class="d" font-size="27" fill="#4FCB8D" font-weight="600">Done means seen working.</text>
+<text x="44.0" y="334.0" xml:space="preserve"><tspan class="m" font-size="13.5" fill="#E7EBF4" font-weight="700">30</tspan><tspan class="m" font-size="13.5" fill="#9AA4BA"> skills   </tspan><tspan class="m" font-size="13.5" fill="#E7EBF4" font-weight="700">12</tspan><tspan class="m" font-size="13.5" fill="#9AA4BA"> playbooks   </tspan><tspan class="m" font-size="13.5" fill="#E7EBF4" font-weight="700">12</tspan><tspan class="m" font-size="13.5" fill="#9AA4BA"> principles   </tspan><tspan class="m" font-size="13.5" fill="#E7EBF4" font-weight="700">2</tspan><tspan class="m" font-size="13.5" fill="#9AA4BA"> hooks   </tspan></text>
+<rect x="520.0" y="40.0" width="396.0" height="304.0" rx="12" fill="#151C30" stroke="#27304F" filter="url(#shadow)"/>
+<text x="536.0" y="63.0" class="m" font-size="11.5" fill="#9AA4BA">rate-limit / run/TRACKER.md</text>
+<text x="900.0" y="63.0" class="m" font-size="11.5" fill="#9AA4BA" text-anchor="end">W1</text>
+<line x1="520.0" y1="76.0" x2="916.0" y2="76.0" stroke="#27304F" stroke-width="1"/>
+<text x="536.0" y="108.0" class="d" font-size="18" fill="#E7EBF4" font-weight="600">Limiter middleware</text>
+<text x="536.0" y="130.0" class="b" font-size="13" fill="#9AA4BA">Each state recorded as it happened</text>
+<g transform="rotate(-6 854.0 106.0)"><rect x="810.7" y="94.0" width="86.6" height="24" rx="4" fill="none" stroke="#4FCB8D" stroke-width="2"/><text x="854.0" y="110.3" class="m" font-size="12" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#4FCB8D">VERIFIED</text></g>
+<line x1="546.0" y1="162.0" x2="546.0" y2="317.0" stroke="#27304F" stroke-width="2"/>
+<circle cx="546" cy="162" r="5" fill="#929BB0" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="166.0" class="m" font-size="12" fill="#9AA4BA">21:04</text>
+<rect x="612.0" y="151.0" width="64.3" height="22" rx="11.0" fill="#929BB0" fill-opacity="0.13" stroke="#929BB0" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="162.0" r="3.6" fill="#929BB0"/>
+<text x="634.0" y="166.3" class="m" font-size="12" font-weight="500" fill="#929BB0">todo</text>
+<text x="720.0" y="166.0" class="b" font-size="13" fill="#9AA4BA">from the charter</text>
+<circle cx="546" cy="193" r="5" fill="#6EA1FF" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="197.0" class="m" font-size="12" fill="#9AA4BA">21:10</text>
+<rect x="612.0" y="182.0" width="71.6" height="22" rx="11.0" fill="#6EA1FF" fill-opacity="0.13" stroke="#6EA1FF" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="193.0" r="3.6" fill="#6EA1FF"/>
+<text x="634.0" y="197.3" class="m" font-size="12" font-weight="500" fill="#6EA1FF">doing</text>
+<text x="720.0" y="197.0" class="b" font-size="13" fill="#9AA4BA">worker W1-api</text>
+<circle cx="546" cy="224" r="5" fill="#B08CFF" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="228.0" class="m" font-size="12" fill="#9AA4BA">22:31</text>
+<rect x="612.0" y="213.0" width="86.2" height="22" rx="11.0" fill="#B08CFF" fill-opacity="0.13" stroke="#B08CFF" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="224.0" r="3.6" fill="#B08CFF"/>
+<text x="634.0" y="228.3" class="m" font-size="12" font-weight="500" fill="#B08CFF">pr-open</text>
+<text x="720.0" y="228.0" class="b" font-size="13" fill="#9AA4BA">PR #31</text>
+<circle cx="546" cy="255" r="5" fill="#8E9AFF" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="259.0" class="m" font-size="12" fill="#9AA4BA">23:02</text>
+<rect x="612.0" y="244.0" width="78.9" height="22" rx="11.0" fill="#8E9AFF" fill-opacity="0.13" stroke="#8E9AFF" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="255.0" r="3.6" fill="#8E9AFF"/>
+<text x="634.0" y="259.3" class="m" font-size="12" font-weight="500" fill="#8E9AFF">merged</text>
+<text x="720.0" y="259.0" class="b" font-size="13" fill="#9AA4BA">CI green, reviewed</text>
+<circle cx="546" cy="286" r="5" fill="#43C4C4" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="290.0" class="m" font-size="12" fill="#9AA4BA">23:40</text>
+<rect x="612.0" y="275.0" width="93.6" height="22" rx="11.0" fill="#43C4C4" fill-opacity="0.13" stroke="#43C4C4" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="286.0" r="3.6" fill="#43C4C4"/>
+<text x="634.0" y="290.3" class="m" font-size="12" font-weight="500" fill="#43C4C4">released</text>
+<text x="720.0" y="290.0" class="b" font-size="13" fill="#9AA4BA">on staging</text>
+<circle cx="546" cy="317" r="5" fill="#4FCB8D" stroke="#151C30" stroke-width="2"/>
+<text x="562.0" y="321.0" class="m" font-size="12" fill="#9AA4BA">23:52</text>
+<rect x="612.0" y="306.0" width="93.6" height="22" rx="11.0" fill="#4FCB8D" fill-opacity="0.13" stroke="#4FCB8D" stroke-opacity="0.4"/>
+<circle cx="624.5" cy="317.0" r="3.6" fill="#4FCB8D"/>
+<text x="634.0" y="321.3" class="m" font-size="12" font-weight="500" fill="#4FCB8D">verified</text>
+<text x="720.0" y="321.0" class="b" font-size="13" fill="#9AA4BA">evidence attached</text>
+</svg>

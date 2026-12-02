@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="352" viewBox="0 0 960 352" role="img" aria-label="How a run goes: Intake, Charter, Design, Plan, Build, Verify, Review, Land, Prove live, Report, Learn. The ledger records goal, tracker, decisions, blockers and evidence at every step.">
+<title>How a run goes: Intake, Charter, Design, Plan, Build, Verify, Review, Land, Prove live, Report, Learn. The ledger records goal, tracker, decisions, blockers and evidence at every step.</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/></filter></defs>
+<rect width="960" height="352" rx="16" fill="#0D1221"/>
+<rect x="24.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="38.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">01</text>
+<text x="38.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Intake</text>
+<text x="38.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">intake,</text>
+<text x="38.0" y="113.0" class="m" font-size="11.5" fill="#9AA4BA">research</text>
+<line x1="162.0" y1="74.0" x2="172.0" y2="74.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M172.0,70.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="180.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="194.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">02</text>
+<text x="194.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Charter</text>
+<text x="194.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">charter,</text>
+<text x="194.0" y="113.0" class="m" font-size="11.5" fill="#9AA4BA">grill</text>
+<line x1="318.0" y1="74.0" x2="328.0" y2="74.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M328.0,70.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="336.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="350.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">03</text>
+<text x="350.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Design</text>
+<text x="350.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">architect,</text>
+<text x="350.0" y="113.0" class="m" font-size="11.5" fill="#9AA4BA">frontend-ui</text>
+<line x1="474.0" y1="74.0" x2="484.0" y2="74.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M484.0,70.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="492.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="506.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">04</text>
+<text x="506.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Plan</text>
+<text x="506.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">plan-slices</text>
+<line x1="630.0" y1="74.0" x2="640.0" y2="74.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M640.0,70.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="648.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="662.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">05</text>
+<text x="662.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Build</text>
+<text x="662.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">fan-out, tdd,</text>
+<text x="662.0" y="113.0" class="m" font-size="11.5" fill="#9AA4BA">diagnose</text>
+<line x1="786.0" y1="74.0" x2="796.0" y2="74.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M796.0,70.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="804.0" y="24.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="818.0" y="48.0" class="m" font-size="11" fill="#9AA4BA">06</text>
+<text x="818.0" y="74.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Verify</text>
+<text x="818.0" y="96.0" class="m" font-size="11.5" fill="#9AA4BA">build-harness</text>
+<rect x="102.0" y="148.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="116.0" y="172.0" class="m" font-size="11" fill="#9AA4BA">07</text>
+<text x="116.0" y="198.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Review</text>
+<text x="116.0" y="220.0" class="m" font-size="11.5" fill="#9AA4BA">review-change,</text>
+<text x="116.0" y="237.0" class="m" font-size="11.5" fill="#9AA4BA">security-check</text>
+<line x1="240.0" y1="198.0" x2="250.0" y2="198.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M250.0,194.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="258.0" y="148.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="272.0" y="172.0" class="m" font-size="11" fill="#9AA4BA">08</text>
+<text x="272.0" y="198.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Land</text>
+<text x="272.0" y="220.0" class="m" font-size="11.5" fill="#9AA4BA">land,</text>
+<text x="272.0" y="237.0" class="m" font-size="11.5" fill="#9AA4BA">deploy-safely</text>
+<line x1="396.0" y1="198.0" x2="406.0" y2="198.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M406.0,194.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="414.0" y="148.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="428.0" y="172.0" class="m" font-size="11" fill="#9AA4BA">09</text>
+<text x="428.0" y="198.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Prove live</text>
+<text x="428.0" y="220.0" class="m" font-size="11.5" fill="#9AA4BA">prove-it-live</text>
+<line x1="552.0" y1="198.0" x2="562.0" y2="198.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M562.0,194.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="570.0" y="148.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="584.0" y="172.0" class="m" font-size="11" fill="#9AA4BA">10</text>
+<text x="584.0" y="198.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Report</text>
+<text x="584.0" y="220.0" class="m" font-size="11.5" fill="#9AA4BA">report,</text>
+<text x="584.0" y="237.0" class="m" font-size="11.5" fill="#9AA4BA">draft-message</text>
+<line x1="708.0" y1="198.0" x2="718.0" y2="198.0" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M718.0,194.0 l6,4 l-6,4 z" fill="#9AA4BA"/>
+<rect x="726.0" y="148.0" width="132.0" height="100.0" rx="10" fill="#151C30" stroke="#27304F"/>
+<text x="740.0" y="172.0" class="m" font-size="11" fill="#9AA4BA">11</text>
+<text x="740.0" y="198.0" class="d" font-size="17" fill="#E7EBF4" font-weight="600">Learn</text>
+<text x="740.0" y="220.0" class="m" font-size="11.5" fill="#9AA4BA">retro</text>
+<path d="M870.0,126 V130.0 q0,6 -6,6 H174.0 q-6,0 -6,6 V140" fill="none" stroke="#9AA4BA" stroke-width="1.5"/>
+<path d="M164.0,140 l4,6 l4,-6 z" fill="#9AA4BA"/>
+<rect x="24.0" y="272.0" width="912.0" height="52.0" rx="10" fill="#1D2850"/>
+<text x="44.0" y="304.0" xml:space="preserve"><tspan class="m" font-size="13.5" fill="#8FA9FF" font-weight="700">ledger</tspan><tspan class="b" font-size="14.5" fill="#E7EBF4">   Goal, tracker, decisions, blockers and evidence: written at every step, restored after compaction.</tspan></text>
+</svg>

@@ -13,7 +13,7 @@ This is a self-run evaluation with a public tool. It is not a certification or a
 | Quality score, mean (A–F) | **87.7 (B)**, range 81.5–90.2; 13 skills at A, 17 at B; every skill above the 70 pass mark |
 | Critical and high security findings, whole repository | 39 occurrences, all reviewed: **none exploitable** ([triage](istack-security-triage.csv)) |
 | Secrets (Gitleaks), licence, Unicode smuggling, dependency audit | Pass |
-| Always-on context in Claude Code | At least 2,791 tokens by SkillEvaluator's static estimate; Claude Code itself reports about 5.7k (`claude plugin details istack`). Skill bodies load only when used |
+| Always-on context in Claude Code | At least 2,791 tokens by SkillEvaluator's static estimate; Claude Code itself reports about 5.7k (`claude plugin details istack`), about 3.6k after the fixes below. Skill bodies load only when used |
 | Agent harnesses that load the skills | All 30 load in all 7 checked: Claude Code, Codex, Copilot CLI, OpenCode, OpenClaw, Hermes, pi. None is dropped; most are marked degraded, because of the skill-list size below and because some harnesses ignore `disable-model-invocation` |
 
 The five skills that miss the Tier 1 gate are `draft-message`, `istack-setup`, `land` and `security-check` (scanner pattern hits, triaged below) and `istack-mode` (SkillEvaluator marks its security scan incomplete because SkillSpector's own risk score is lower than the issues it lists).
@@ -74,12 +74,12 @@ The first run found seven things worth fixing. All seven are fixed, each with an
 | Routing evals | 120/120, 72/72 | 120/120, 72/72 |
 | Plugin-level scan as shipped | stopped at a symlink | **runs on the whole tree** |
 | Critical findings, whole repository | 2 | 1: SkillSpector can't model hook scripts, as for superpowers |
-| Always-on context in Claude Code (static estimate) | 2,791 tokens | **2,032 tokens** |
+| Always-on context in Claude Code: SkillEvaluator estimate / `claude plugin details` | 2,791 / about 5.7k tokens | **2,032 / about 3.6k tokens** |
 
 | # | Finding | Fix | Result |
 | --- | --- | --- | --- |
 | 1 | The skill list overflowed Claude Code's budget on 200k-token models | Each model-invoked description trimmed to a trigger-first sentence; `validate.py` fails above 7,500 characters in total or 450 per skill | 0.89× of the budget, routing unchanged |
-| 2 | `CLAUDE.md` and `.claude/skills` were symlinks, so plugin validation stopped | `CLAUDE.md` imports `AGENTS.md`; `scripts/package.py` generates a pointer for the maintainer skill | The whole tree is scanned |
+| 2 | `CLAUDE.md` and `.claude/skills` were symlinks, so plugin validation stopped | `.claude/CLAUDE.md` imports `AGENTS.md`, which also clears Claude's own plugin-root warning; `scripts/package.py` generates a pointer for the maintainer skill | The whole tree is scanned |
 | 3 | Credential-shaped URL written literally in a guard test | Built at runtime | Critical cleared |
 | 4 | Example address in the sample profile; SSH remotes read as emails | example.org address; `ssh -T -l git github.com` | `istack-setup` passes PII |
 | 5 | Reviewed false positives failed the gate | CI job with one reviewed baseline per affected skill ([evals/skillevaluator](../../evals/skillevaluator/README.md)) | 30 of 30, new findings still fail |

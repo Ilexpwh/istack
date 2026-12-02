@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="525" viewBox="0 0 960 525" role="img" aria-label="Six ways delegated work fails, and the istack piece that closes each gap: Homework handed back: no-homework; Done without evidence: prove-it-live; Lost context: ledger; Silent parallel failure: fan-out; Re-taught environment: istack-setup; Secrets in prompts: guard hook">
+<title>Six ways delegated work fails, and the istack piece that closes each gap: Homework handed back: no-homework; Done without evidence: prove-it-live; Lost context: ledger; Silent parallel failure: fan-out; Re-taught environment: istack-setup; Secrets in prompts: guard hook</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#161E35" flood-opacity="0.16"/></filter></defs>
+<rect width="960" height="525" rx="16" fill="#F3F5FA"/>
+<rect x="24.0" y="24.0" width="912.0" height="477.0" rx="12" fill="#DCE2EC"/>
+<rect x="24.0" y="24.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="46.0" y="62.0" class="d" font-size="18" fill="#161E35" font-weight="600">Homework handed back</text>
+<text x="46.0" y="88.0" class="b" font-size="14.5" fill="#586177">“Here are the steps to deploy,”</text>
+<text x="46.0" y="109.0" class="b" font-size="14.5" fill="#586177">when the agent had a shell and</text>
+<text x="46.0" y="130.0" class="b" font-size="14.5" fill="#586177">the access.</text>
+<line x1="46.0" y1="141.0" x2="305.3" y2="141.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="46.0" y="167.0" class="m" font-size="13" fill="#18925A" font-weight="700">no-homework</text>
+<text x="46.0" y="191.0" class="b" font-size="14.5" fill="#161E35">Do it. Hand over only what needs</text>
+<text x="46.0" y="212.0" class="b" font-size="14.5" fill="#161E35">a human, as one exact command.</text>
+<rect x="328.3" y="24.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="350.3" y="62.0" class="d" font-size="18" fill="#161E35" font-weight="600">Done without evidence</text>
+<text x="350.3" y="88.0" class="b" font-size="14.5" fill="#586177">“Tests pass” or “merged”, while</text>
+<text x="350.3" y="109.0" class="b" font-size="14.5" fill="#586177">the running service still</text>
+<text x="350.3" y="130.0" class="b" font-size="14.5" fill="#586177">misbehaves.</text>
+<line x1="350.3" y1="141.0" x2="609.7" y2="141.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="350.3" y="167.0" class="m" font-size="13" fill="#18925A" font-weight="700">prove-it-live</text>
+<text x="350.3" y="191.0" class="b" font-size="14.5" fill="#161E35">One verdict per claim, checked</text>
+<text x="350.3" y="212.0" class="b" font-size="14.5" fill="#161E35">on the real target, with an</text>
+<text x="350.3" y="233.0" class="b" font-size="14.5" fill="#161E35">evidence file.</text>
+<rect x="632.7" y="24.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="654.7" y="62.0" class="d" font-size="18" fill="#161E35" font-weight="600">Lost context</text>
+<text x="654.7" y="88.0" class="b" font-size="14.5" fill="#586177">Days, compactions and machine</text>
+<text x="654.7" y="109.0" class="b" font-size="14.5" fill="#586177">switches erase what was decided</text>
+<text x="654.7" y="130.0" class="b" font-size="14.5" fill="#586177">and why.</text>
+<line x1="654.7" y1="141.0" x2="914.0" y2="141.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="654.7" y="167.0" class="m" font-size="13" fill="#18925A" font-weight="700">ledger</text>
+<text x="654.7" y="191.0" class="b" font-size="14.5" fill="#161E35">Goal, tracker, decisions and</text>
+<text x="654.7" y="212.0" class="b" font-size="14.5" fill="#161E35">evidence on disk, restored by</text>
+<text x="654.7" y="233.0" class="b" font-size="14.5" fill="#161E35">hooks.</text>
+<rect x="24.0" y="263.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="46.0" y="301.0" class="d" font-size="18" fill="#161E35" font-weight="600">Silent parallel failure</text>
+<text x="46.0" y="327.0" class="b" font-size="14.5" fill="#586177">Workers stall, or a rate limit</text>
+<text x="46.0" y="348.0" class="b" font-size="14.5" fill="#586177">quietly swaps in a weaker model.</text>
+<line x1="46.0" y1="380.0" x2="305.3" y2="380.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="46.0" y="406.0" class="m" font-size="13" fill="#18925A" font-weight="700">fan-out</text>
+<text x="46.0" y="430.0" class="b" font-size="14.5" fill="#161E35">Named, timeboxed workers that</text>
+<text x="46.0" y="451.0" class="b" font-size="14.5" fill="#161E35">report status; stuck ones get</text>
+<text x="46.0" y="472.0" class="b" font-size="14.5" fill="#161E35">taken over.</text>
+<rect x="328.3" y="263.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="350.3" y="301.0" class="d" font-size="18" fill="#161E35" font-weight="600">Re-taught environment</text>
+<text x="350.3" y="327.0" class="b" font-size="14.5" fill="#586177">The same accounts, network</text>
+<text x="350.3" y="348.0" class="b" font-size="14.5" fill="#586177">quirks and tool versions,</text>
+<text x="350.3" y="369.0" class="b" font-size="14.5" fill="#586177">explained every session.</text>
+<line x1="350.3" y1="380.0" x2="609.7" y2="380.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="350.3" y="406.0" class="m" font-size="13" fill="#18925A" font-weight="700">istack-setup</text>
+<text x="350.3" y="430.0" class="b" font-size="14.5" fill="#161E35">A private profile the agent</text>
+<text x="350.3" y="451.0" class="b" font-size="14.5" fill="#161E35">reads at the start of every run.</text>
+<rect x="632.7" y="263.0" width="303.3" height="238.0" rx="0" fill="#FFFFFF"/>
+<text x="654.7" y="301.0" class="d" font-size="18" fill="#161E35" font-weight="600">Secrets in prompts</text>
+<text x="654.7" y="327.0" class="b" font-size="14.5" fill="#586177">A password pasted once, kept in</text>
+<text x="654.7" y="348.0" class="b" font-size="14.5" fill="#586177">plain-text history for good.</text>
+<line x1="654.7" y1="380.0" x2="914.0" y2="380.0" stroke="#DCE2EC" stroke-width="1"/>
+<text x="654.7" y="406.0" class="m" font-size="13" fill="#18925A" font-weight="700">guard hook</text>
+<text x="654.7" y="430.0" class="b" font-size="14.5" fill="#161E35">Stops a secret-shaped prompt</text>
+<text x="654.7" y="451.0" class="b" font-size="14.5" fill="#161E35">before it reaches the model.</text>
+<rect x="18" y="18" width="924" height="489" rx="18" fill="none" stroke="#F3F5FA" stroke-width="12"/>
+<rect x="24" y="24" width="912" height="477" rx="12" fill="none" stroke="#DCE2EC"/>
+</svg>

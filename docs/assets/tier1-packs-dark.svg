@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="448" viewBox="0 0 960 448" role="img" aria-label="Share of skills passing every blocking SkillEvaluator Tier 1 check, as each pack ships: Cursor Team Kit 100% (18 of 18); istack 83% (25 of 30); pstack 81% (48 of 59); superpowers 53% (8 of 15); addyosmani/agent-skills 50% (13 of 26); mattpocock/skills 26% (7 of 27); gstack 0% (0 of 61)">
+<title>Share of skills passing every blocking SkillEvaluator Tier 1 check, as each pack ships: Cursor Team Kit 100% (18 of 18); istack 83% (25 of 30); pstack 81% (48 of 59); superpowers 53% (8 of 15); addyosmani/agent-skills 50% (13 of 26); mattpocock/skills 26% (7 of 27); gstack 0% (0 of 61)</title>
+<style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
+<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/></filter></defs>
+<rect width="960" height="448" rx="16" fill="#0D1221"/>
+<text x="24.0" y="44.0" class="d" font-size="19" fill="#E7EBF4" font-weight="600">Skills passing every blocking Tier 1 check, as each pack ships</text>
+<text x="24.0" y="70.0" class="b" font-size="13.5" fill="#9AA4BA">NVIDIA SkillEvaluator 1.4.0, static checks, no LLM and no baselines; 236 skills in 7 packs</text>
+<line x1="230.0" y1="98.0" x2="230.0" y2="366.0" stroke="#27304F" stroke-width="1"/>
+<text x="230.0" y="384.0" class="m" font-size="11" fill="#9AA4BA" text-anchor="middle">0%</text>
+<line x1="370.0" y1="98.0" x2="370.0" y2="366.0" stroke="#27304F" stroke-width="1"/>
+<text x="370.0" y="384.0" class="m" font-size="11" fill="#9AA4BA" text-anchor="middle">25%</text>
+<line x1="510.0" y1="98.0" x2="510.0" y2="366.0" stroke="#27304F" stroke-width="1"/>
+<text x="510.0" y="384.0" class="m" font-size="11" fill="#9AA4BA" text-anchor="middle">50%</text>
+<line x1="650.0" y1="98.0" x2="650.0" y2="366.0" stroke="#27304F" stroke-width="1"/>
+<text x="650.0" y="384.0" class="m" font-size="11" fill="#9AA4BA" text-anchor="middle">75%</text>
+<line x1="790.0" y1="98.0" x2="790.0" y2="366.0" stroke="#27304F" stroke-width="1"/>
+<text x="790.0" y="384.0" class="m" font-size="11" fill="#9AA4BA" text-anchor="middle">100%</text>
+<text x="216.0" y="123.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">Cursor Team Kit</text>
+<path d="M230,108 h556.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-556.0 z" fill="#566188"/>
+<text x="800.0" y="123.0" class="b" font-size="13.5" fill="#9AA4BA">100% · 18 of 18</text>
+<text x="216.0" y="161.0" class="b" font-size="14.5" fill="#E7EBF4" font-weight="700" text-anchor="end">istack</text>
+<path d="M230,146 h462.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-462.7 z" fill="#6A88EC"/>
+<text x="706.7" y="161.0" class="b" font-size="13.5" fill="#E7EBF4" font-weight="700">83% · 25 of 30</text>
+<text x="216.0" y="199.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">pstack</text>
+<path d="M230,184 h451.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-451.6 z" fill="#566188"/>
+<text x="695.6" y="199.0" class="b" font-size="13.5" fill="#9AA4BA">81% · 48 of 59</text>
+<text x="216.0" y="237.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">superpowers</text>
+<path d="M230,222 h294.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-294.7 z" fill="#566188"/>
+<text x="538.7" y="237.0" class="b" font-size="13.5" fill="#9AA4BA">53% · 8 of 15</text>
+<text x="216.0" y="275.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">addyosmani/agent-skills</text>
+<path d="M230,260 h276.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-276.0 z" fill="#566188"/>
+<text x="520.0" y="275.0" class="b" font-size="13.5" fill="#9AA4BA">50% · 13 of 26</text>
+<text x="216.0" y="313.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">mattpocock/skills</text>
+<path d="M230,298 h141.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-141.2 z" fill="#566188"/>
+<text x="385.2" y="313.0" class="b" font-size="13.5" fill="#9AA4BA">26% · 7 of 27</text>
+<text x="216.0" y="351.0" class="b" font-size="14.5" fill="#E7EBF4" text-anchor="end">gstack</text>
+<text x="240.0" y="351.0" class="b" font-size="13.5" fill="#9AA4BA">0% · 0 of 61</text>
+<text x="24.0" y="424.0" class="b" font-size="13" fill="#9AA4BA">istack's CI now gates all 30 skills, with reviewed baselines for known false positives. Details: docs/skillevaluator.</text>
+</svg>
