@@ -5,8 +5,8 @@ environment variable names, deploy and CI files, module-to-module imports and re
     python3 -I inventory.py [ROOT] [--json FILE] [--since "6 months ago"]
 
 Prints a short Markdown summary and, with --json, writes the full inventory. Patterns, not parsers:
-every item carries the file it came from, so a reader can check it. Environment variable values and
-.env files are never read. Python 3.10+, standard library only.
+every item carries the file it came from, so a reader can check it. Environment variable values, and
+the dotenv files that hold them, are never read. Python 3.10+, standard library only.
 """
 from __future__ import annotations
 

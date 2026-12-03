@@ -28,7 +28,7 @@ REQUIRED = {
 MAX_NODES = 15
 OPENING_WORDS = 250
 ALLOWED = ("https://cdn.jsdelivr.net/npm/mermaid@", "https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
-LOCAL_PATH = re.compile(r"(?:/Users/|/home/)[A-Za-z0-9._-]+/|\b[A-Z]:\\Users\\")
+LOCAL_PATH = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/|\b[A-Z]:\\(?:Users)\\")
 REF = re.compile(r"^([^\s:]+?)/?(?::(\d+)(?:-(\d+))?)?$")
 KEYWORDS = {"flowchart", "graph", "subgraph", "end", "classDef", "class", "style", "linkStyle", "click",
             "direction", "LR", "RL", "TB", "TD", "BT"}
