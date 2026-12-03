@@ -8,8 +8,8 @@
   <img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
-  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-30%2F30%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 30 of 30 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-120%2F120-2B4FC6" alt="routing evals 120 of 120"></a>
+  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-32%2F32%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 32 of 32 skills"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-130%2F130-2B4FC6" alt="routing evals 130 of 130"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
@@ -205,13 +205,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="69 tests pass; 120 of 120 routing prompts reach their skill and 72 of 72 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 30 of 30 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="77 tests pass; 130 of 130 routing prompts reach their skill and 78 of 78 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 32 of 32 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **69 pass** (ledger engine, run mode, guard, installer, session miner) | `python3 -m unittest discover -s tests` |
-| Routing evals | **120/120** prompts reach the right skill; **72/72** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Unit and integration tests | **77 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts) | `python3 -m unittest discover -s tests` |
+| Routing evals | **130/130** prompts reach the right skill; **78/78** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
@@ -220,7 +220,7 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
 
-- **30 of 30 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
+- **32 of 32 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
 - **Zero schema failures**, one of three packs with none.
 - **Quality 88.2 / 100 (grade B)**, with every skill above the pass mark.
 - **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.

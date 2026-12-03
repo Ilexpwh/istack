@@ -1,22 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="153" viewBox="0 0 960 153" role="img" aria-label="Checked, not claimed: 69 tests pass: ledger engine, guard, installer, miner; 120/120 prompts reach their skill; 72/72 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 30/30 skills pass SkillEvaluator's Tier 1 gate in CI">
-<title>Checked, not claimed: 69 tests pass: ledger engine, guard, installer, miner; 120/120 prompts reach their skill; 72/72 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 30/30 skills pass SkillEvaluator's Tier 1 gate in CI</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="172" viewBox="0 0 960 172" role="img" aria-label="Checked, not claimed: 77 tests pass: ledger engine, guard, installer, miner, systemview; 130/130 prompts reach their skill; 78/78 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 32/32 skills pass SkillEvaluator's Tier 1 gate in CI">
+<title>Checked, not claimed: 77 tests pass: ledger engine, guard, installer, miner, systemview; 130/130 prompts reach their skill; 78/78 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 32/32 skills pass SkillEvaluator's Tier 1 gate in CI</title>
 <style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
 <defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#161E35" flood-opacity="0.16"/></filter></defs>
-<rect width="960" height="153" rx="16" fill="#F3F5FA"/>
+<rect width="960" height="172" rx="16" fill="#F3F5FA"/>
 <rect x="24.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#18925A"/>
-<text x="24.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">69</text>
+<text x="24.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">77</text>
 <text x="24.0" y="100.0" class="b" font-size="13.5" fill="#586177">tests pass: ledger engine,</text>
-<text x="24.0" y="119.0" class="b" font-size="13.5" fill="#586177">guard, installer, miner</text>
+<text x="24.0" y="119.0" class="b" font-size="13.5" fill="#586177">guard, installer, miner,</text>
+<text x="24.0" y="138.0" class="b" font-size="13.5" fill="#586177">systemview</text>
 <rect x="257.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#18925A"/>
-<text x="257.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">120/120</text>
+<text x="257.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">130/130</text>
 <text x="257.0" y="100.0" class="b" font-size="13.5" fill="#586177">prompts reach their skill;</text>
-<text x="257.0" y="119.0" class="b" font-size="13.5" fill="#586177">72/72 near-misses don't</text>
+<text x="257.0" y="119.0" class="b" font-size="13.5" fill="#586177">78/78 near-misses don't</text>
 <rect x="490.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#18925A"/>
 <text x="490.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">7/7</text>
 <text x="490.0" y="100.0" class="b" font-size="13.5" fill="#586177">checks in a live Claude Code</text>
 <text x="490.0" y="119.0" class="b" font-size="13.5" fill="#586177">run that fixed a planted bug</text>
 <rect x="723.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#18925A"/>
-<text x="723.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">30/30</text>
+<text x="723.0" y="74.0" class="d" font-size="32" fill="#161E35" font-weight="800">32/32</text>
 <text x="723.0" y="100.0" class="b" font-size="13.5" fill="#586177">skills pass SkillEvaluator's</text>
 <text x="723.0" y="119.0" class="b" font-size="13.5" fill="#586177">Tier 1 gate in CI</text>
 </svg>

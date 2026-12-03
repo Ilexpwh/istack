@@ -358,10 +358,10 @@ def ledger(t):
     return s
 
 
-TILES = [("69", "tests pass: ledger engine, guard, installer, miner"),
-         ("120/120", "prompts reach their skill; 72/72 near-misses don't"),
+TILES = [("77", "tests pass: ledger engine, guard, installer, miner, systemview"),
+         ("130/130", "prompts reach their skill; 78/78 near-misses don't"),
          ("7/7", "checks in a live Claude Code run that fixed a planted bug"),
-         ("30/30", "skills pass SkillEvaluator's Tier 1 gate in CI")]
+         ("32/32", "skills pass SkillEvaluator's Tier 1 gate in CI")]
 
 
 def scorecard(t):
@@ -409,7 +409,7 @@ def chart(t):
         label = f"{round(100 * passed / total)}% · {passed} of {total}"
         s.text(x0 + w + 10, y + 15, label, 13.5, "body", "ink" if me else "muted", weight=700 if me else None,
                maxw=936 - (x0 + w + 10))
-    s.text(24, bottom + 50, "istack's CI now gates all 30 skills, with reviewed baselines for known false positives. "
+    s.text(24, bottom + 50, "istack's CI now gates all 32 skills, with reviewed baselines for known false positives. "
            "Details: docs/skillevaluator.", 13, "body", "muted", maxw=912)
     return s
 
