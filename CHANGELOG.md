@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-03
+
+Two new skills for technical documentation, and an independent evaluator gating every skill in CI.
 
 - Skills: `systemview` maps a codebase as one cited HTML page (overview, system map, features, modules, flows, data, operations, risks, where to change what). `techreport` writes an analysis, research or plan report that opens with the verdict and the decisions needed. Both are user-invoked. Shared scripts: `inventory.py` (stdlib codebase inventory), `new_report.py` (scaffold) and `check_report.py` (required sections, code references resolved at the commit, diagram size, secrets, local paths, outside resources). `show-the-work`, `research` and the research playbook hand over to them. 32 skills; routing 130/130 and 78/78.
 - Skills: model-invoked descriptions trimmed to fit Claude Code's skill-list budget (10,127 to 7,092 characters; routing unchanged at 120/120); `validate.py` enforces the budget. User-invoked skills opt out of implicit invocation in Codex. `istack-mode` and `ledger` gain Examples and Scripts sections.
