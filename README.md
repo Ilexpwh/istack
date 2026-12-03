@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 30 skills, 12 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
+  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 32 skills, 12 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
 </picture>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
-It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 12 playbooks, 30 skills, a ledger engine and two hooks, for Claude Code and Codex.
+It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 12 playbooks, 32 skills, a ledger engine and two hooks, for Claude Code and Codex.
 
 ```
 /istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
@@ -105,7 +105,7 @@ Autonomy is set per outcome, in the charter, not globally.
 
 ## Skills
 
-Thirty skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
+Thirty-two skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
 
 | Phase | Skills |
 |---|---|
@@ -118,7 +118,7 @@ Thirty skills by lifecycle phase. Full catalog with descriptions: [docs/skills.m
 | Verify | [`prove-it-live`](skills/prove-it-live/SKILL.md) · [`build-harness`](skills/build-harness/SKILL.md) |
 | Review | [`review-change`](skills/review-change/SKILL.md) · [`show-the-work`](skills/show-the-work/SKILL.md) · [`security-check`](skills/security-check/SKILL.md) · [`threat-model`](skills/threat-model/SKILL.md) · [`subtract`](skills/subtract/SKILL.md) · [`performance`](skills/performance/SKILL.md) |
 | Ship | [`land`](skills/land/SKILL.md) · [`deploy-safely`](skills/deploy-safely/SKILL.md) · [`cleanup`](skills/cleanup/SKILL.md) |
-| Report | [`report`](skills/report/SKILL.md) · [`draft-message`](skills/draft-message/SKILL.md) |
+| Report | [`report`](skills/report/SKILL.md) · [`draft-message`](skills/draft-message/SKILL.md) · [`systemview`](skills/systemview/SKILL.md) · [`techreport`](skills/techreport/SKILL.md) |
 | Ledger | [`ledger`](skills/ledger/SKILL.md) · [`handoff`](skills/handoff/SKILL.md) · [`pickup`](skills/pickup/SKILL.md) |
 | Learn | [`retro`](skills/retro/SKILL.md) |
 | Workspace | [`home-repo`](skills/home-repo/SKILL.md) |

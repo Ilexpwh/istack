@@ -2,6 +2,11 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-03: systemview and techreport
+- **Input:** the maintainer asked for two skills, with twelve of their own past reports (six system maps; six analysis, research and plan reports) as examples, plus pstack's `technical-writing` and a survey of outside references. The reports are private; only their structure was used, paraphrased.
+- **Accepted:** `systemview` (E25) and `techreport` (E26), both user-invoked because they start long runs and only 371 characters of the model-invoked listing budget are left. One shared shell, scaffold and checker in `skills/systemview/`; techreport calls them, as skills call the ledger. `show-the-work`, `research` and the research playbook hand over to them. `.out-of-scope/planning-documents.md` is narrowed: a plan for people to decide on is in scope, but it never becomes the run's tracker.
+- **Rejected:** hand-placed SVG as the default diagram (slow, fixed coordinates, scrolls sideways on phones; mermaid plus an HTML layer stack instead); web fonts (self-contained pages, no third-party requests); numeric RICE scores (labels for impact, effort and confidence carry the decision); live status inside a system map (stale within days; that is `report`).
+
 ## 2026-12-02: fixes from the SkillEvaluator run
 - **Input:** the seven findings deferred from the SkillEvaluator run below.
 - **Accepted:** all seven, as evidence rows E21–E24: no symlinks in the tree, runtime-built test credentials, example addresses, Codex manifest fields and implicit-invocation policy, Examples and Scripts sections, trimmed descriptions under a validator budget, and a SkillEvaluator Tier 1 job in CI with reviewed per-skill baselines. Re-measured results are in [docs/skillevaluator](../docs/skillevaluator/README.md#after-the-fixes).

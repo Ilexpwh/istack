@@ -36,6 +36,12 @@ istack stands on four well-known packs. They are good; use them alongside this o
 | One home repository that routes to many repositories | [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern), AI Hero |
 | AGENTS.md as a table of contents; the repository as the system of record | [Harness engineering](https://openai.com/index/harness-engineering/), OpenAI |
 | Context as a curated, finite resource; notes outside the context window | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic |
+| One document, one mode; headings that carry the point; counts true at the commit (`techreport`) | pstack's [`technical-writing`](https://github.com/cursor/plugins/blob/main/pstack/skills/technical-writing/SKILL.md) |
+| Bird's-eye view, codemap, invariants stated as absences (`systemview`) | [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html), matklad |
+| Zoom levels and labelled one-way arrows; risks, debt and glossary sections (`systemview`) | [C4 model](https://c4model.com/), [arc42](https://arc42.org/overview) (section names only) |
+| Modules ranked by how many others import them; `path:line` on every claim; references checked against code (`systemview`) | Hermes Agent [`code-wiki`](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/SKILL.md), [PocketFlow Tutorial-Codebase-Knowledge](https://github.com/The-Pocket/PocketFlow-Tutorial-Codebase-Knowledge), [deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open), [Swimm](https://docs.swimm.io/new-to-swimm/benefits-of-code-coupled-documentation) |
+| Goals and non-goals, alternatives, mini docs; prior art, rollout and rollback (`techreport` plan mode) | [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md), [Kubernetes KEP template](https://github.com/kubernetes/enhancements/tree/master/keps/NNNN-kep-template) |
+| Adopt, trial, assess and caution rings; "where we got lucky"; a reader test before handback (`techreport`) | [Technology Radar](https://www.thoughtworks.com/radar/faq), [Google SRE postmortem](https://sre.google/sre-book/example-postmortem/), Anthropic's [`doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) |
 
 All prose in this repository is original. Where a skill uses an idea from these sources, its `## Credits` section says so.
 

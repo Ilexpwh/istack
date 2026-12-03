@@ -1,0 +1,82 @@
+<!-- techreport, plan mode. Replace every placeholder in double braces. Required ids, in order:
+     verdict, context, options, design, rollout, risks, decisions, sources. -->
+<section id="verdict" data-title="Proposal">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{The proposal in one sentence}}</h2></div>
+  <div class="verdict">
+    <p class="answer">{{Bottom line: what we will build or change, what it costs, and what it buys}}</p>
+    <ul><li>{{The constraint it keeps}}</li><li>{{The first milestone and its date or size}}</li></ul>
+    <div class="asks"><b>Decisions needed</b><ol><li>{{D1: the ask, and by when}} (<a href="#decisions">details</a>)</li></ol></div>
+  </div>
+</section>
+
+<section id="context" data-title="Context">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{The problem, stated with its evidence}}</h2></div>
+  <p>{{Situation and complication: what happens today, measured, with refs.}}</p>
+  <div class="two">
+    <div class="sub"><h3>Goals</h3><ul><li>{{measurable goal}}</li></ul></div>
+    <div class="sub"><h3>Non-goals</h3><ul><li>{{what this will not do}}</li></ul></div>
+  </div>
+  <p class="callout warn"><strong>Corrections:</strong> {{starting assumptions the evidence changed}}</p>
+</section>
+
+<section id="options" data-title="Options">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim, e.g. "Option B, because it keeps the current API"}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>How</th><th>Cost</th><th>Risk</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>{{A. Do nothing}}</td><td>{{what happens}}</td><td>{{cost of waiting}}</td><td>{{risk}}</td><td><span class="pill muted">no</span></td></tr>
+      <tr class="us"><td>{{B. Proposed}}</td><td>{{approach}}</td><td>{{S, M or L}}</td><td>{{risk}}</td><td><span class="pill adopt">recommended</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>{{Prior art: who solved this before and what we take from them.}}</p>
+</section>
+
+<section id="design" data-title="Design">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the target shape}}</h2></div>
+  <figure>
+    <div class="frame"><pre class="mermaid">
+flowchart LR
+  a["{{existing component}}"] -- "{{call}}" --> n["{{new component}}"]
+  classDef new stroke-width:3px,stroke-dasharray:6 3
+  class n new
+</pre></div>
+    <figcaption><b>Figure 1. Target design.</b> {{Heavy dashed outline is new; what each arrow carries.}}</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Today</th><th>Proposed</th><th>Why</th></tr></thead>
+    <tbody><tr><td>{{component}}</td><td>{{today}} <code class="ref">{{path:line}}</code></td><td>{{change}}</td><td>{{reason}}</td></tr></tbody>
+  </table></div>
+  <p>{{Interfaces, data and migration: what changes shape, and how old data and callers keep working.}}</p>
+</section>
+
+<section id="rollout" data-title="Rollout">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the order, e.g. "Three phases, each reversible"}}</h2></div>
+  <div class="phases">
+    <div class="phase"><header><b>{{Phase 1: name}}</b><span class="pill info">{{size or date}}</span><span>{{owner}}</span></header>
+      <ul><li>{{change}}</li></ul><p class="done">{{measurable check on the real target}}</p></div>
+  </div>
+  <p><strong>Rollback:</strong> {{how each phase is undone, and what data survives}}</p>
+</section>
+
+<section id="risks" data-title="Risks">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the main risk}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th><th>Owner</th></tr></thead>
+    <tbody><tr><td>{{risk}}</td><td><span class="pill medium">medium</span></td><td><span class="pill high">high</span></td><td>{{mitigation}}</td><td>{{owner}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="decisions" data-title="Decisions">
+  <div class="sec-head"><span class="sec-num"></span><h2>Decisions and open questions</h2></div>
+  <ol class="decisions">
+    <li><b>D1</b><span>{{The ask, as a question with options}}</span><span class="rec">Recommend: {{option}}, because {{reason}}. Owner {{who}}, by {{when}}.</span></li>
+  </ol>
+  <ul><li>{{Unresolved question, and what would settle it}}</li></ul>
+</section>
+
+<section id="sources" data-title="Method and sources">
+  <div class="sec-head"><span class="sec-num"></span><h2>Method, limits and sources</h2></div>
+  <p>{{What was read, measured and prototyped, at which commit.}}</p>
+  <ul><li>{{Still to verify}}</li></ul>
+  <ul><li>{{Source, with a link and date}}</li></ul>
+</section>

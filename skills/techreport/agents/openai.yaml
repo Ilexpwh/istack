@@ -1,0 +1,6 @@
+interface:
+  display_name: "Techreport"
+  short_description: "Analysis, research or design report, verdict first"
+  default_prompt: "Use $techreport to write a report in one mode (analyse, research or plan) that leads with the verdict and the decisions needed."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,144 @@
+<!-- systemview sections. Replace every placeholder in double braces; delete an optional section rather than leave it thin.
+     Section ids are checked by check_report.py: overview, map, features, modules, flows, data, operations,
+     risks, sources are required; interfaces and change-guide are optional. -->
+<section id="overview" data-title="Overview">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{One sentence: what the system does, for whom}}</h2></div>
+  <div class="facts">
+    <div><b>{{n}}</b><span>{{deployable units}}</span></div>
+    <div><b>{{n}}</b><span>{{modules}}</span></div>
+    <div><b>{{n}}</b><span>{{routes or commands}}</span></div>
+    <div><b>{{n}}</b><span>{{data stores}}</span></div>
+    <div><b>{{n}}</b><span>{{external systems}}</span></div>
+    <div><b>{{n}}</b><span>{{code lines}}</span></div>
+  </div>
+  <p>{{Two to four sentences: the job of the system, its users, and how the pieces divide the work.}}</p>
+  <h3>Rules the code enforces</h3>
+  <ul class="rules">
+    <li><strong>{{Invariant, stated as a rule}}</strong>{{Where it is enforced}} <code class="ref">{{path:line}}</code></li>
+  </ul>
+  <h3>Glossary</h3>
+  <dl class="gloss"><dt>{{Term}}</dt><dd>{{Meaning in this codebase, and the type or table that holds it}}</dd></dl>
+</section>
+
+<section id="map" data-title="System map">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the shape, e.g. "One API and two workers share a database and a queue"}}</h2></div>
+  <figure>
+    <div class="frame"><pre class="mermaid">
+flowchart LR
+  user(["{{Caller}}"]) -- "{{HTTPS JSON}}" --> api["{{api (path/)}}"]
+  api -- "{{enqueue job}}" --> q[["{{queue}}"]]
+  q --> worker["{{worker (path/)}}"]
+  api -- "{{SQL}}" --> db[("{{database}}")]
+  worker -- "{{call}}" --> ext["{{External service}}"]
+</pre></div>
+    <figcaption><b>Figure 1. Context and containers.</b> {{What each arrow carries; anything non-obvious about an edge.}}</figcaption>
+  </figure>
+  <div class="layers">
+    <div class="layer"><div class="layer-name"><b>{{Interface}}</b><span>{{web, CLI, API}}</span></div>
+      <div class="layer-body"><div class="comp hue-1"><b>{{component}}</b><span>{{one line}}</span><code class="ref">{{path/}}</code></div></div></div>
+    <div class="layer"><div class="layer-name"><b>{{Core}}</b><span>{{domain, services}}</span></div>
+      <div class="layer-body"><div class="comp hue-2"><b>{{component}}</b><span>{{one line}}</span><code class="ref">{{path/}}</code></div></div></div>
+    <div class="layer store"><div class="layer-name"><b>{{Data}}</b><span>{{stores, caches}}</span></div>
+      <div class="layer-body"><div class="comp hue-3"><b>{{store}}</b><span>{{what it holds}}</span></div></div></div>
+    <div class="layer external"><div class="layer-name"><b>{{External}}</b><span>{{providers}}</span></div>
+      <div class="layer-body"><div class="comp hue-4"><b>{{system}}</b><span>{{what we use it for}}</span></div></div></div>
+  </div>
+</section>
+
+<section id="features" data-title="What it does">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim, e.g. "Five capabilities, three of them behind the public API"}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Capability</th><th>Who uses it</th><th>Entry point</th><th>Modules</th><th>Status</th></tr></thead>
+    <tbody><tr><td>{{capability}}</td><td>{{user or system}}</td><td>{{route, command or screen}} <code class="ref">{{path:line}}</code></td><td>{{modules}}</td><td><span class="pill ok">{{live}}</span></td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="modules" data-title="Modules">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the module structure}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Module</th><th>Responsibility</th><th>Key files</th><th>Depends on</th><th>Used by</th><th>Lines</th><th>Tests</th></tr></thead>
+    <tbody><tr><td><code>{{path/}}</code></td><td>{{one line}}</td><td><code class="ref">{{path:line}}</code></td><td>{{modules}}</td><td>{{modules}}</td><td class="num">{{n}}</td><td class="num">{{n}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="flows" data-title="Key flows">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about how work moves through the system}}</h2></div>
+  <div class="sub">
+    <h3>{{Flow 1: name the trigger and the outcome}}</h3>
+    <figure>
+      <div class="frame"><pre class="mermaid">
+sequenceDiagram
+  participant C as {{Caller}}
+  participant A as {{api}}
+  participant D as {{database}}
+  C->>A: {{POST /orders}}
+  A->>D: {{insert order}}
+  A-->>C: {{201 with id}}
+</pre></div>
+      <figcaption><b>Figure 2. {{Flow name}}.</b> {{The step that matters most and why.}}</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><div><strong>{{actor}}</strong> {{does what}} in <code class="ref">{{path:line}}</code> <span class="tag verified">verified</span></div></li>
+    </ol>
+    <p class="callout warn"><strong>When it fails:</strong> {{retries, timeouts, compensation, where errors surface}}</p>
+  </div>
+</section>
+
+<section id="interfaces" data-title="Interfaces">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the boundaries}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Boundary</th><th>Transport</th><th>Format and limits</th><th>Who may call</th><th>Code</th></tr></thead>
+    <tbody><tr><td>{{public API}}</td><td>{{HTTPS}}</td><td>{{JSON, 1 MB, 100 req/min}}</td><td>{{signed-in users}}</td><td><code class="ref">{{path:line}}</code></td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="data" data-title="Data">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about where state lives}}</h2></div>
+  <figure>
+    <div class="frame"><pre class="mermaid">
+erDiagram
+  {{CUSTOMER}} ||--o{ {{ORDER}} : places
+  {{ORDER}} ||--|{ {{LINE_ITEM}} : contains
+</pre></div>
+    <figcaption><b>Figure 3. Core entities.</b> {{Ownership and the state fields that drive behaviour.}}</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Store</th><th>Holds</th><th>Written by</th><th>Read by</th><th>Schema</th></tr></thead>
+    <tbody><tr><td>{{store}}</td><td>{{entities}}</td><td>{{modules}}</td><td>{{modules}}</td><td><code class="ref">{{path}}</code></td></tr></tbody>
+  </table></div>
+  <p>{{Configuration and secrets: names and where they are read, never values.}}</p>
+</section>
+
+<section id="operations" data-title="Build and run">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about how it ships and runs}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Unit</th><th>Runs as</th><th>Built by</th><th>Deployed by</th><th>Config</th></tr></thead>
+    <tbody><tr><td>{{api}}</td><td>{{container, function, cron}}</td><td><code class="ref">{{Dockerfile}}</code></td><td><code class="ref">{{workflow}}</code></td><td>{{env names}}</td></tr></tbody>
+  </table></div>
+  <p>{{CI gates, schedules, observability: what is logged, measured and alerted.}}</p>
+</section>
+
+<section id="risks" data-title="Risks and unknowns">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim, e.g. "Two single points of failure and no test on the billing path"}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Finding</th><th>Evidence</th><th>Severity</th><th>Known as</th></tr></thead>
+    <tbody><tr><td>{{finding}}</td><td><code class="ref">{{path:line}}</code></td><td><span class="pill high">{{high}}</span></td><td><span class="tag inferred">inferred</span></td></tr></tbody>
+  </table></div>
+  <h3>Unknowns</h3>
+  <ul><li>{{What the code does not answer, and who or what would}}</li></ul>
+</section>
+
+<section id="change-guide" data-title="Where to change what">
+  <div class="sec-head"><span class="sec-num"></span><h2>Where to change what</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>To change</th><th>Start here</th><th>Also touch</th><th>Tests</th></tr></thead>
+    <tbody><tr><td>{{a common change}}</td><td><code class="ref">{{path:line}}</code></td><td><code class="ref">{{path}}</code></td><td><code class="ref">{{test path}}</code></td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="sources" data-title="Method and sources">
+  <div class="sec-head"><span class="sec-num"></span><h2>Method, limits and sources</h2></div>
+  <p>{{How this was made: the inventory command, what was read, what ran. Counts are true at the commit above.}}</p>
+  <ul><li>{{Limit: what was not read or not run}}</li></ul>
+  <ul><li><code class="ref">{{docs or file read}}</code></li></ul>
+</section>

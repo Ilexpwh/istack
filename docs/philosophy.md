@@ -33,7 +33,7 @@ The same pipeline runs for every future change. The `evolve-stack` maintainer sk
 ## 3. Rules the pack holds itself to
 
 1. **Encode procedures with a finish line.** A skill says what to do and how to know it's done (`*Done when:*`), and what the reply looks like. It's not advice about good engineering.
-2. **One entry point, many playbooks.** People remember one command, `/istack-mode`. Twelve playbooks make runs repeatable. Thirty focused skills do the work. Adding a skill needs three distinct triggers and must not be composable from what exists.
+2. **One entry point, many playbooks.** People remember one command, `/istack-mode`. Twelve playbooks make runs repeatable. Thirty-two focused skills do the work. Adding a skill needs three distinct triggers and must not be composable from what exists.
 3. **Progressive disclosure.** The description is always loaded, so it is short and is the routing signal. The `SKILL.md` body loads on use and stays under 150 lines. `references/` load when a step points at them. `scripts/` are executed, never read into context. Principles are small files read and cited on demand, not twelve more skills.
 4. **Structure beats prose.** When a lesson can be enforced by code, it is. The ladder, strongest first:
 

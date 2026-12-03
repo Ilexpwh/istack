@@ -1,0 +1,8 @@
+{"prompt": "write a technical report on why our builds are slow and what to fix", "expect": "techreport"}
+{"prompt": "look at these github repos and tech blogs and report what we should cherry-pick", "expect": "techreport"}
+{"prompt": "write a design doc RFC for splitting the billing service", "expect": "techreport"}
+{"prompt": "audit the upload service and write up an improvement report", "expect": "techreport"}
+{"prompt": "techreport", "expect": "techreport"}
+{"prompt": "status? what's done and what's blocked", "not": "techreport"}
+{"prompt": "research the official way to stream responses in this SDK, with sources", "not": "techreport"}
+{"prompt": "map this codebase and write me an architecture report", "not": "techreport"}

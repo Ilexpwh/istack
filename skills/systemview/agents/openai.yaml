@@ -1,0 +1,6 @@
+interface:
+  display_name: "Systemview"
+  short_description: "Map a codebase as one cited HTML page"
+  default_prompt: "Use $systemview to map this repository: overview, system map, features, modules, flows, data, operations and risks, every claim cited to path:line."
+policy:
+  allow_implicit_invocation: false

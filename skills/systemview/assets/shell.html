@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+/* One shell for systemview and techreport. Colours are tokens; dark mode follows the system unless
+   <html data-theme="light|dark"> forces one. Tokens passed to mermaid stay hex (mermaid ignores rgba). */
+:root {
+  --bg: #f8f8f5; --surface: #ffffff; --sunk: #f0f1ed; --ink: #1d262b; --ink-2: #3f4d54; --muted: #5f6d73;
+  --line: #dde2df; --line-strong: #c3ccc8; --accent: #1b6b78; --accent-soft: #e6f0f1;
+  --ok: #2d7a57; --ok-soft: #e7f3ec; --warn: #8f6516; --warn-soft: #f7efdc; --bad: #b0412b; --bad-soft: #f8e9e5;
+  --h1: #1b6b78; --h2: #6a4fb3; --h3: #b0412b; --h4: #2d7a57; --h5: #8f6516; --h6: #3d5fa8;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans SC", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181b; --surface: #182024; --sunk: #1d272b; --ink: #e5ebea; --ink-2: #b6c2c4; --muted: #8d9ea2;
+    --line: #2a363b; --line-strong: #3a484e; --accent: #3cc3cf; --accent-soft: #17303a;
+    --ok: #5cc596; --ok-soft: #163024; --warn: #d9b462; --warn-soft: #33291a; --bad: #e57d65; --bad-soft: #3a211b;
+    --h1: #3cc3cf; --h2: #a98ff0; --h3: #e57d65; --h4: #5cc596; --h5: #d9b462; --h6: #7d9cf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181b; --surface: #182024; --sunk: #1d272b; --ink: #e5ebea; --ink-2: #b6c2c4; --muted: #8d9ea2;
+  --line: #2a363b; --line-strong: #3a484e; --accent: #3cc3cf; --accent-soft: #17303a;
+  --ok: #5cc596; --ok-soft: #163024; --warn: #d9b462; --warn-soft: #33291a; --bad: #e57d65; --bad-soft: #3a211b;
+  --h1: #3cc3cf; --h2: #a98ff0; --h3: #e57d65; --h4: #5cc596; --h5: #d9b462; --h6: #7d9cf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+.page { max-width: 1240px; margin: 0 auto; padding: 36px max(16px, env(safe-area-inset-left)) 64px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p, li { max-width: 76ch; }
+code { font-family: var(--mono); font-size: .86em; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3em; overflow-wrap: anywhere; }
+code.ref { background: none; border-style: dashed; color: var(--ink-2); }
+a > code.ref { color: inherit; }
+pre { font-family: var(--mono); font-size: 13px; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 0; }
+
+/* Masthead */
+.masthead { display: grid; gap: 12px; padding-bottom: 26px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 12px/1.4 var(--mono); letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.eyebrow span + span::before { content: "/"; margin-right: 12px; color: var(--line-strong); }
+h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
+.lede { margin: 0; font-size: 1.1rem; color: var(--ink-2); max-width: 70ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 12px/1.5 var(--mono); padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+/* Layout: contents rail beside one reading column */
+.layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; }
+.toc { position: sticky; top: 20px; font-size: 13.5px; }
+.toc p { margin: 0 0 8px; font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.toc a { display: grid; grid-template-columns: 24px 1fr; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+.toc a span { font: 12px var(--mono); color: var(--accent); padding-top: 1px; }
+.toc a:hover, .toc a.here { background: var(--accent-soft); color: var(--ink); }
+main { min-width: 0; display: grid; gap: 60px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+
+/* Sections: a numbered label, then a heading that states the claim */
+section { min-width: 0; display: grid; gap: 16px; scroll-margin-top: 16px; }
+.sec-head { display: grid; gap: 4px; padding-top: 12px; border-top: 2px solid var(--ink); }
+.sec-num { font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h2 { margin: 0; font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.15; text-wrap: balance; }
+h3 { margin: 10px 0 0; font-size: 1.06rem; }
+section > p, section > ul, section > ol, .sub > p { margin: 0; }
+.sub { display: grid; gap: 12px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Verdict: the answer and the asks, first */
+.verdict { border: 1px solid var(--accent); border-left-width: 5px; border-radius: 10px; background: var(--surface); padding: 16px 20px; display: grid; gap: 10px; }
+.verdict .answer { font-size: 1.12rem; font-weight: 600; margin: 0; max-width: none; }
+.verdict ol, .verdict ul { margin: 0; padding-left: 1.2em; }
+.asks { border-top: 1px dashed var(--line-strong); padding-top: 10px; }
+.asks b { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Facts grid */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.facts div { background: var(--surface); padding: 12px 16px; display: grid; gap: 2px; align-content: start; }
+.facts b { font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.facts span { font-size: 13px; color: var(--muted); }
+
+/* Rules the code enforces, glossary */
+.rules { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.rules li { max-width: none; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14.5px; }
+.rules li strong { display: block; color: var(--ink); }
+@media (max-width: 760px) { .rules { grid-template-columns: minmax(0, 1fr); } }
+.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 14.5px; }
+.gloss dt { font-weight: 600; }
+.gloss dd { margin: 0; color: var(--ink-2); }
+
+/* Figures: mermaid source stays readable if the renderer cannot load */
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.frame { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px; overflow-x: auto; }
+.frame svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+pre.mermaid { background: none; border: 0; padding: 0; white-space: pre; color: var(--muted); }
+pre.mermaid[data-processed] { color: inherit; }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 82ch; }
+figcaption b { color: var(--ink); }
+
+/* Layer stack: the whole system at any size; one hue per subsystem (.hue-1 to .hue-6) */
+.layers { display: grid; gap: 6px; }
+.layer { display: grid; grid-template-columns: 160px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.layer-name { padding: 10px 14px; border-right: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
+.layer-name span { font: 11.5px var(--mono); color: var(--muted); }
+.layer-body { padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.layer.external .layer-name, .layer.store .layer-name { background: var(--sunk); }
+.comp { --hue: var(--line-strong); border: 1px solid var(--line); border-top: 3px solid var(--hue); border-radius: 6px; padding: 6px 10px; min-width: 150px; flex: 1 1 170px; max-width: 280px; display: grid; gap: 2px; font-size: 13.5px; }
+.comp b { font-size: 14px; }
+.comp span { color: var(--muted); font-size: 12.5px; }
+.hue-1 { --hue: var(--h1); } .hue-2 { --hue: var(--h2); } .hue-3 { --hue: var(--h3); }
+.hue-4 { --hue: var(--h4); } .hue-5 { --hue: var(--h5); } .hue-6 { --hue: var(--h6); }
+.chip.hue-1, .chip.hue-2, .chip.hue-3, .chip.hue-4, .chip.hue-5, .chip.hue-6 { border-color: var(--hue); }
+@media (max-width: 700px) { .layer { grid-template-columns: minmax(0, 1fr); } .layer-name { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+thead th { font: 500 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); background: var(--sunk); white-space: nowrap; }
+td:first-child { font-weight: 500; }
+tr.us td, th.us, td.us { background: var(--accent-soft); }
+.num { font: 13px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Pills: status and verdicts. Tags: how a claim is known. */
+.pill, .tag { display: inline-block; font: 11px/1.6 var(--mono); padding: 0 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; vertical-align: 1px; }
+.pill.ok, .pill.adopt { color: var(--ok); }
+.pill.warn, .pill.trial, .pill.medium { color: var(--warn); }
+.pill.bad, .pill.caution, .pill.high { color: var(--bad); }
+.pill.info, .pill.assess, .pill.low { color: var(--accent); }
+.pill.muted { color: var(--muted); }
+.tag { border-style: dashed; }
+.tag.verified { color: var(--ok); }
+.tag.inferred { color: var(--warn); }
+.tag.unverified { color: var(--bad); }
+
+/* Numbered steps (flows), callouts, cards */
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); max-width: none; }
+.steps li::before { content: counter(s); width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 50%; font: 12px var(--mono); color: var(--accent); }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 16px; border-radius: 0 8px 8px 0; font-size: 14.5px; max-width: 84ch; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout.risk { border-color: var(--bad); background: var(--bad-soft); }
+.callout.ok { border-color: var(--ok); background: var(--ok-soft); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h3 { margin: 0; }
+.card.pick { border-color: var(--accent); }
+
+/* Decisions and phases */
+.decisions { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.decisions li { max-width: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; }
+.decisions li > b:first-child { font: 600 13px var(--mono); color: var(--accent); }
+.decisions .rec { grid-column: 2; color: var(--ink-2); font-size: 14px; }
+.phases { display: grid; gap: 10px; }
+.phase { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 16px; display: grid; gap: 6px; }
+.phase header { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.phase .done { font-size: 14px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 6px; }
+.phase .done::before { content: "Done when: "; font-weight: 600; color: var(--ink); }
+
+details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 8px 14px; }
+details summary { cursor: pointer; font-weight: 600; }
+.page > footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+@media print {
+  .toc { display: none; } .layout { grid-template-columns: minmax(0, 1fr); }
+  body { background: #fff; } section { break-inside: avoid-page; } a { color: inherit; }
+}
+</style>
+</head>
+<body data-kind="{{KIND}}" data-commit="{{COMMIT}}" data-date="{{DATE}}" data-repo-url="{{REPO_URL}}">
+<div class="page">
+<header class="masthead">
+  <div class="eyebrow"><span>{{KIND_LABEL}}</span><span>{{SUBJECT}}</span><span>{{COMMIT}}</span><span>{{DATE}}</span></div>
+  <h1>{{TITLE}}</h1>
+  <p class="lede">{{LEDE: one or two sentences on what this page answers and for whom}}</p>
+  <div class="chips">{{CHIPS: one <span class="chip">...</span> per language, framework or platform}}</div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><p>Contents</p><ol></ol></nav>
+<main>
+{{SECTIONS}}
+</main>
+</div>
+<footer>
+  <span>{{KIND_LABEL}} for {{SUBJECT}} at {{COMMIT}}, written {{DATE}}. Method, limits and sources are in the last section.</span>
+</footer>
+</div>
+<script>
+(() => {
+  // Contents rail: built from the sections, so it never drifts from them.
+  const list = document.querySelector(".toc ol");
+  const sections = [...document.querySelectorAll("main > section[id]")];
+  sections.forEach((s, i) => {
+    const title = s.dataset.title || (s.querySelector("h2") || {}).textContent || s.id;
+    const a = document.createElement("a");
+    a.href = "#" + s.id;
+    a.innerHTML = "<span>" + String(i + 1).padStart(2, "0") + "</span>";
+    a.append(document.createTextNode(title));
+    const li = document.createElement("li");
+    li.append(a);
+    list.append(li);
+    const num = s.querySelector(".sec-num");
+    if (num && !num.textContent.trim()) num.textContent = String(i + 1).padStart(2, "0") + " · " + title;
+  });
+  if ("IntersectionObserver" in window) {
+    const links = [...list.querySelectorAll("a")];
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) links.forEach(l => l.classList.toggle("here", l.hash === "#" + e.target.id));
+    }), { rootMargin: "0px 0px -70% 0px" });
+    sections.forEach(s => io.observe(s));
+  }
+  // Code references link to the pinned commit when the repository has a web address.
+  const repo = document.body.dataset.repoUrl, commit = document.body.dataset.commit;
+  if (/^https:\/\//.test(repo || "") && /^[0-9a-f]{7,40}$/.test(commit || "")) {
+    document.querySelectorAll("code.ref").forEach(c => {
+      const m = c.textContent.trim().match(/^([^\s:]+)(?::(\d+)(?:-(\d+))?)?$/);
+      if (!m || c.closest("a")) return;
+      const a = document.createElement("a");
+      a.href = repo.replace(/\/$/, "") + "/blob/" + commit + "/" + m[1] + (m[2] ? "#L" + m[2] + (m[3] ? "-L" + m[3] : "") : "");
+      c.replaceWith(a);
+      a.append(c);
+    });
+  }
+  // Diagrams: use the host's mermaid if it has one, else load a pinned copy; on failure the source stays visible.
+  const blocks = document.querySelectorAll("pre.mermaid");
+  if (!blocks.length) return;
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const run = () => {
+    window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base", themeVariables: {
+      fontFamily: v("--sans"), fontSize: "14px", background: v("--surface"), primaryColor: v("--surface"),
+      primaryTextColor: v("--ink"), primaryBorderColor: v("--accent"), lineColor: v("--ink-2"),
+      secondaryColor: v("--accent-soft"), tertiaryColor: v("--sunk"), noteBkgColor: v("--warn-soft"),
+      noteTextColor: v("--ink"), actorBkg: v("--surface"), actorBorder: v("--accent"), actorTextColor: v("--ink") } });
+    window.mermaid.run({ nodes: blocks });
+  };
+  if (window.mermaid) return run();
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+  script.onload = run;
+  document.head.append(script);
+})();
+</script>
+</body>
+</html>

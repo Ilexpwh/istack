@@ -1,0 +1,8 @@
+{"prompt": "map this codebase and write me an architecture report", "expect": "systemview"}
+{"prompt": "onboard me to this repo: how is this project structured, its modules and how it deploys", "expect": "systemview"}
+{"prompt": "give me a system map of the monorepo as an html page", "expect": "systemview"}
+{"prompt": "document the architecture of this project with a module map", "expect": "systemview"}
+{"prompt": "systemview", "expect": "systemview"}
+{"prompt": "explain this PR in plain words", "not": "systemview"}
+{"prompt": "write a design doc for moving the job queue to a managed service", "not": "systemview"}
+{"prompt": "define the data model and module boundaries first", "not": "systemview"}

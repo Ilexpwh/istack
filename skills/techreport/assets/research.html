@@ -1,0 +1,57 @@
+<!-- techreport, research mode. Replace every placeholder in double braces. Required ids, in order:
+     verdict, comparison, candidates, plan, sources. "subject" is optional. Candidate rows carry ids c1, c2... -->
+<section id="verdict" data-title="Verdict">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{The recommendation in one sentence}}</h2></div>
+  <div class="verdict">
+    <p class="answer">{{Bottom line: what to take, what to leave, and why it fits us}}</p>
+    <ol><li><strong>{{Pick 1}}</strong> from {{source}}: {{expected effect for us}} (<a href="#c1">C1</a>)</li></ol>
+    <div class="asks"><b>Decisions needed</b><ol><li>{{D1: the ask}} (<a href="#plan">plan</a>)</li></ol></div>
+  </div>
+</section>
+
+<section id="subject" data-title="What we looked at">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{What the outside work does, in one line}}</h2></div>
+  <p>{{The question, the sources and why they were chosen, and our baseline in two sentences.}}</p>
+  <figure>
+    <div class="frame"><pre class="mermaid">
+flowchart LR
+  x["{{their component}}"] -- "{{what crosses}}" --> y["{{their component}}"]
+</pre></div>
+    <figcaption><b>Figure 1. {{How it works}}.</b> {{The idea worth taking.}}</figcaption>
+  </figure>
+</section>
+
+<section id="comparison" data-title="Comparison">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim, e.g. "Ahead on control, behind on isolation"}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Dimension</th><th class="us">Us</th><th>{{Source A}}</th><th>{{Source B}}</th><th>For us</th></tr></thead>
+    <tbody><tr><td>{{dimension}}</td><td class="us">{{today, with ref}}</td><td>{{how A does it}}</td><td>{{how B does it}}</td><td>{{what it means for us}}</td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="candidates" data-title="Ideas to take">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim, e.g. "Two ideas to adopt now, one to trial"}}</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Idea</th><th>From</th><th>For us</th><th>Impact</th><th>Effort</th><th>Confidence</th><th>Ring</th></tr></thead>
+    <tbody><tr id="c1"><td>C1</td><td>{{idea}}</td><td><a href="{{https permalink}}">{{source}}</a></td><td>{{where it lands, with ref}}</td><td><span class="pill high">high</span></td><td>{{S, M or L}}</td><td><span class="tag verified">verified</span></td><td><span class="pill adopt">adopt</span></td></tr></tbody>
+  </table></div>
+  <p class="callout warn"><strong>Not taking:</strong> {{ideas rejected, and why}}</p>
+</section>
+
+<section id="plan" data-title="Next steps">
+  <div class="sec-head"><span class="sec-num"></span><h2>{{Claim about the order of work}}</h2></div>
+  <div class="phases">
+    <div class="phase"><header><b>{{Step 1: adopt C1}}</b><span class="pill info">{{size}}</span></header>
+      <p>{{What changes, where}}</p><p class="done">{{measurable exit, or the spike's stop rule}}</p></div>
+  </div>
+  <ol class="decisions">
+    <li><b>D1</b><span>{{The ask}}</span><span class="rec">Recommend: {{option}}, because {{reason}}. Owner {{who}}.</span></li>
+  </ol>
+</section>
+
+<section id="sources" data-title="Method and sources">
+  <div class="sec-head"><span class="sec-num"></span><h2>Method, limits and sources</h2></div>
+  <p>{{How sources were found and ranked; versions and commits read; what was run.}}</p>
+  <ul><li>{{Limit or unverified claim}}</li></ul>
+  <ul><li><a href="{{https link}}">{{Source title}}</a>, {{publisher}}, {{date}}, {{official, example or community}}</li></ul>
+</section>

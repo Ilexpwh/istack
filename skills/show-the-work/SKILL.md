@@ -1,6 +1,6 @@
 ---
 name: show-the-work
-description: Explain a PR, branch, finished run or system to someone who won't read the code, covering what it does and why, a mermaid diagram of the flow, the risks and how it was verified. Use when asked to show me the work, explain this PR, what does it do, walk me through it, what did you change, draw the logic flow or a diagram, or system overview. Not for a merge verdict (review-change).
+description: Explain a PR, branch, finished run or system to someone who won't read the code, covering what it does and why, a mermaid diagram of the flow, the risks and how it was verified. Use when asked to show me the work, explain this PR, what does it do, walk me through it, what did you change, draw the logic flow or a diagram, or system overview. Not for a merge verdict (review-change) or a whole-codebase map (systemview).
 metadata:
   phase: review
 ---
@@ -14,7 +14,7 @@ A plain-language account of a change or a system that a person can act on withou
 - A delegated run ends and the human needs to see the work before trusting it.
 - Someone asks for the logic flow or an overview of a system or area.
 
-**Not for:** judging whether the change is right (`review-change`) or hunting vulnerabilities (`security-check`). If you spot a likely bug while explaining, list it under Questions and recommend a review.
+**Not for:** judging whether the change is right (`review-change`), hunting vulnerabilities (`security-check`), or a full map of a codebase as a page to share (`../systemview/SKILL.md`). If you spot a likely bug while explaining, list it under Questions and recommend a review.
 
 ## Steps
 1. **Name the subject and the reader.** Decide what you are explaining (a PR, a branch, a run, a system) and at which commit. Assume the reader knows the product, not the code. *Done when:* you can write "Explaining <subject> at <short sha> for <reader>".

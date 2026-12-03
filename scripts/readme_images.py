@@ -146,7 +146,7 @@ def hero(t):
                                        ("Done means seen working.", "verified")]):
         s.text(x, 210 + i * 35, line, 27, "display", color, weight=600, maxw=450)
     facts = []
-    for n, label in [("30", "skills"), ("12", "playbooks"), ("12", "principles"), ("2", "hooks")]:
+    for n, label in [("32", "skills"), ("12", "playbooks"), ("12", "principles"), ("2", "hooks")]:
         facts += [(n, 13.5, "mono", "ink", 700), (f" {label}   ", 13.5, "mono", "muted", None)]
     s.runs(x, 334, facts, maxw=450)
 
