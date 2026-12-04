@@ -45,7 +45,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Analysis page | The `techreport` analyse page for this release passed `check_report.py`, rendered in Chrome with its diagram drawn, and answered a five-question reader test after fixes |
 | Not rerun | Behaviour eval (its bug-fix fixture doesn't touch the changed gates); Claude native loading; a model-driven comparison of verified outcomes with and without the changes |
 
-## Unreleased: ambitious (2026-12-05)
+## 0.5.0: ambitious (2026-12-05)
 
 | Check | Result |
 | --- | --- |
@@ -55,7 +55,8 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | NVIDIA SkillEvaluator Tier 1 | All 33 skills pass locally with the reviewed baselines, run the way the CI job runs it; `ambitious` passes 11 of 11 with no baseline |
 | Reader test | A fresh agent given only the skill, its references and its skeletons walked a toy goal through the first hour; the gaps it found were fixed |
 | Dry run | Step 2 on the maintainer's own example goal: the brief passes the `brief` stage (kept in `work/`, not committed) |
-| Not run | Behaviour eval (the engine and the router changed, so it is due before release; it spends tokens); a real `/ambitious` run; the keep-going guard on a live host (protocol-tested only, and not at all on Codex); Claude native loading |
+| Release checks for 0.5.0 | Tests, `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the release commit |
+| Not run | Behaviour eval (the engine and the router changed, so it was due; the maintainer released without it, and it spends tokens); a real `/ambitious` run; the keep-going guard on a live host (protocol-tested only, and not at all on Codex); Claude native loading |
 
 ## Not yet checked
 

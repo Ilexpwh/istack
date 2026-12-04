@@ -9,7 +9,7 @@
       "name": "istack",
       "source": "./",
       "description": "Delegate whole outcomes to coding agents. Trust the ledger. Done means seen working.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     }
   ]
 }

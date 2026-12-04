@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-05
 
 `/ambitious`: a big goal from idea to a verified, running system, with engine gates that hold the order of work.
 
