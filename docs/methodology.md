@@ -11,7 +11,8 @@ It was written from one engineer's real runs: multi-day sessions, hundreds of pu
 | Failure seen in real runs | What fixes it |
 |---|---|
 | The agent writes a numbered list of steps for the human to do, when it had a shell. | [`no-homework`](../skills/istack-mode/principles/no-homework.md): do it, hand over only what needs a human, as one exact command. |
-| "Tests pass" or "PR merged" is reported as done; the running service still misbehaves. | [`seen-working`](../skills/istack-mode/principles/seen-working.md) and [`prove-it-live`](../skills/prove-it-live/SKILL.md): one verdict per claim, on the real target, with evidence. |
+| "Tests pass" or "PR merged" is reported as done; the running service still misbehaves. | [`seen-working`](../skills/istack-mode/principles/seen-working.md) and [`prove-it-live`](../skills/prove-it-live/SKILL.md): one verdict per claim, on the real target, with evidence. The ledger accepts `verified` only from a record whose verdict is `VERIFIED`. |
+| Work is built faster than anyone can check it, and nothing says when to stop or kill it. | Checks first (`W0` slices in [`plan-slices`](../skills/plan-slices/SKILL.md)), an inventory limit, `ledger metrics`, and keep-or-kill dates in the [`explore`](../skills/istack-mode/playbooks/explore.md) playbook. |
 | Context is lost across compactions, days and machines; the agent "remembers" wrongly. | [`ledger`](../skills/ledger/SKILL.md): a fixed goal, a short state, a tracker, decisions and evidence, restored by hooks. |
 | Parallel subagents get stuck and nobody notices until the human asks. | [`parallel-and-visible`](../skills/istack-mode/principles/parallel-and-visible.md) and [`fan-out`](../skills/fan-out/SKILL.md): named workers, time limits, an unprompted status board, takeover. |
 | A rate limit silently switches the run to a weaker model. | The same principle: never downgrade silently; the profile sets the model policy. |
@@ -56,7 +57,7 @@ flowchart LR
   Ledger[(Ledger)] -.- C & P & B & S & L & Rep
 ```
 
-The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of twelve [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time.
+The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of thirteen [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time.
 
 ## Your part
 

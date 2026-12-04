@@ -18,7 +18,7 @@ istack stands on four well-known packs. They are good; use them alongside this o
 
 ## What istack adds
 
-- **A run ledger with a state machine.** Tracker items can't reach `verified` without evidence, and the goal can't be marked complete while items or blockers are open. Hooks restore it after compaction.
+- **A run ledger with a state machine.** Tracker items can't reach `verified` without an evidence record whose verdict is `VERIFIED`, and the goal can't be marked complete while items or blockers are open. Hooks restore it after compaction.
 - **Stake tiers.** The same agent behaves differently on a personal app and a team staging service, and the charter says which.
 - **Specs that arrive as meetings and messages.** `intake` turns minutes and chat threads in any language into a brief with decisions, owners and supersessions; `draft-message` closes the loop in the recipient's language.
 - **A guard hook.** Secret-shaped prompts are stopped before they reach the model; destructive git on shared hosts is denied.
@@ -41,6 +41,7 @@ istack stands on four well-known packs. They are good; use them alongside this o
 | Zoom levels and labelled one-way arrows; risks, debt and glossary sections (`systemview`) | [C4 model](https://c4model.com/), [arc42](https://arc42.org/overview) (section names only) |
 | Modules ranked by how many others import them; `path:line` on every claim; references checked against code (`systemview`) | Hermes Agent [`code-wiki`](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/SKILL.md), [PocketFlow Tutorial-Codebase-Knowledge](https://github.com/The-Pocket/PocketFlow-Tutorial-Codebase-Knowledge), [deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open), [Swimm](https://docs.swimm.io/new-to-swimm/benefits-of-code-coupled-documentation) |
 | Goals and non-goals, alternatives, mini docs; prior art, rollout and rollback (`techreport` plan mode) | [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md), [Kubernetes KEP template](https://github.com/kubernetes/enhancements/tree/master/keps/NNNN-kep-template) |
+| Checks before code; work sorted by risk and by how easy it is to verify; finished-but-unverified work as inventory with a limit; revert rate, decision time and on-time kills as signals; keep-or-kill dates with kill as the default; IMPOSSIBLE.md; dividing an estimate by 30 (`plan-slices`, `ledger`, `explore`, `techreport`) | Addy Osmani, [Your Ambition is your Agent's Bottleneck](https://x.com/addyosmani/article/2128026328871952420) |
 | Adopt, trial, assess and caution rings; "where we got lucky"; a reader test before handback (`techreport`) | [Technology Radar](https://www.thoughtworks.com/radar/faq), [Google SRE postmortem](https://sre.google/sre-book/example-postmortem/), Anthropic's [`doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) |
 
 All prose in this repository is original. Where a skill uses an idea from these sources, its `## Credits` section says so.

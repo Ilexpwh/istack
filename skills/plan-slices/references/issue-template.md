@@ -17,6 +17,7 @@ One file per slice, saved as `run/issues/<ID>.md` and passed with `--body-file`.
 ## Verify
 - Tests: `<focused test command>`
 - Live: `<command or URL>` → <expected result>
+- Class: <auto | evidence | human>. Check built by: <W0 slice ID, or "exists">
 
 ## Blocked by
 - <ID and issue link of each slice that must land first>, or "None, can start now"

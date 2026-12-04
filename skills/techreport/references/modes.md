@@ -52,6 +52,7 @@ Each mode has a section skeleton in `../assets/<mode>.html`. `check_report.py` c
 |---|---|
 | `verdict` | The proposal in one sentence, the constraint it keeps, the first milestone, and the decisions needed |
 | `context` | The problem with evidence (measured, with refs), goals (measurable), non-goals, and corrections to starting assumptions |
+| `ambition` (optional) | The estimate divided by 30, and what stands in the way of that date: Pile (real, inherited, missing check), What, Action |
 | `options` | Option, How, Cost, Risk, Verdict. Doing nothing is always a row. Then prior art |
 | `design` | A target diagram (existing versus new), then Part, Today (with ref), Proposed, Why; interfaces, data and migration |
 | `rollout` | Phases: name, size or date, owner, changes, Done when; then rollback per phase |
@@ -62,6 +63,7 @@ Each mode has a section skeleton in `../assets/<mode>.html`. `check_report.py` c
 **Gather:**
 - Read the code the change touches and cite it.
 - Measure today's numbers that the goals refer to.
+- Run the ambition pass when anyone, including the model, gives an estimate in weeks or more: divide it by 30 and ask what would have to be true to hit that date. Sort each answer into a pile. Real constraints (a legal or security review, customer notice, a long migration) start now, as `ledger block` items. Inherited steps sized for human speed (a second design round, a week of QA) are questioned one by one. Missing checks ("we wouldn't know if it worked") become the first phase. The divided date is a question, not a commitment.
 - If the design is uncertain, prototype the riskiest part in a scratch worktree, and cite what it showed.
 - Every phase must leave the system working and be reversible, or say plainly that it is not.
 - A plan is for deciding. Once approved, the work goes to `../../charter/SKILL.md` and `../../plan-slices/SKILL.md`. Don't keep it current as a task list.

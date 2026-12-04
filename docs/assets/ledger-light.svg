@@ -39,7 +39,7 @@
 <text x="42.0" y="200.0" class="b" font-size="14" fill="#586177">No pull-request state without its link.</text>
 <rect x="24.0" y="228.0" width="3.0" height="54.0" rx="0" fill="#18925A"/>
 <text x="42.0" y="248.0" class="b" font-size="16" fill="#161E35" font-weight="600">verified needs evidence</text>
-<text x="42.0" y="272.0" class="b" font-size="14" fill="#586177">An evidence file or URL must exist first.</text>
+<text x="42.0" y="272.0" class="b" font-size="14" fill="#586177">A record whose Verdict reads VERIFIED.</text>
 <rect x="24.0" y="300.0" width="3.0" height="54.0" rx="0" fill="#18925A"/>
 <text x="42.0" y="320.0" class="b" font-size="16" fill="#161E35" font-weight="600">Complete means complete</text>
 <text x="42.0" y="344.0" class="b" font-size="14" fill="#586177">No closing while an item or blocker is open.</text>

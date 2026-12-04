@@ -19,8 +19,8 @@ Answer "where are we?" with a reconciled, evidence-linked status: outcome and co
 ## Steps
 `ledger <cmd>` below means `python3 -I "$LEDGER" --root <workspace> <cmd> --task <task>`, with `LEDGER` at `../ledger/scripts/ledger.py` (Claude Code: `${CLAUDE_SKILL_DIR}/../ledger/scripts/ledger.py`). `run/` is the task's run folder.
 
-1. **Load the ledger.** Select the bound task (`list` if unsure) and run `ledger summary`; read `run/SUMMARY.md`, then `TRACKER.md` and `BLOCKED.md` for detail. If there is no ledger, say so, rebuild the picture from git, PRs and issues (`../istack-mode/playbooks/pickup-or-takeover.md`), and label the answer "reconstructed". *Done when:* you hold every tracker item and open blocker.
-2. **Check the live state.** For every item not yet `verified` or `dropped`, and every open blocker, look now. Use `references/live-checks.md`: PR state and checks, the release run, the version the target serves, whether a blocker's need is already met. Read only; don't fix anything yet. Note the time you checked. *Done when:* each open item has a live observation from this turn.
+1. **Load the ledger.** Select the bound task (`list` if unsure) and run `ledger summary` and `ledger metrics`; read `run/SUMMARY.md`, then `TRACKER.md` and `BLOCKED.md` for detail. If there is no ledger, say so, rebuild the picture from git, PRs and issues (`../istack-mode/playbooks/pickup-or-takeover.md`), and label the answer "reconstructed". *Done when:* you hold every tracker item and open blocker.
+2. **Check the live state.** For every item not yet `verified` or `dropped`, and every open blocker, look now. When the question is whether things are live or deployed, recheck that each `verified` item's target still serves its version too, or give its evidence's Checked-at time instead of "live". Use `references/live-checks.md`: PR state and checks, the release run, the version the target serves, whether a blocker's need is already met. Read only; don't fix anything yet. Note the time you checked. *Done when:* each open item has a live observation from this turn.
 3. **Reconcile, ledger first.** Live state wins (`ledger-is-truth`). For each mismatch, fix the ledger before you answer: `ledger track --id <id> --state <live state> --note 'live check <time>: <what you saw>'`, `ledger unblock`, or a new `ledger block`. Then run `ledger summary` again. *Done when:* the regenerated `SUMMARY.md` agrees with every live observation.
 4. **Build the worker board.** List every live worker from the fan-out board, the host's background tasks and `doing` items with an owner: name, item, minutes running, last progress (time and what), stuck or not. A worker is stuck when it has shown no progress past half its time limit, or failed the same way twice. *Done when:* every live worker has a row, or you can say none are running.
 5. **Prepare "Waiting on you".** Take the open blockers after reconciling. Drop any you can do yourself, and do them after replying (`no-homework`). Each remaining item is one copyable command or one click path, plus what it unblocks. *Done when:* every item is a single step only the human can take.
@@ -40,7 +40,7 @@ Answer "where are we?" with a reconciled, evidence-linked status: outcome and co
 
 ## Verify
 - [ ] `ledger summary` ran this turn, after reconciliation.
-- [ ] Every open item has a live check from this turn, with the time stated.
+- [ ] Every open item has a live check from this turn, with the time stated; a "live" claim about a verified item has one too, or its Checked-at time.
 - [ ] Every answer in the table links evidence: a PR, a run, or an evidence file.
 - [ ] No state word is stronger than the ledger's.
 - [ ] Each "Waiting on you" item is one command or click the agent can't do.
@@ -50,6 +50,7 @@ Answer "where are we?" with a reconciled, evidence-linked status: outcome and co
 ```
 <One line that answers the question as asked.>
 Outcome: <one line>. <n> verified · <n> released · <n> merged · <n> PR open · <n> doing · <n> todo · <n> blocked (checked live <HH:MM time zone>)
+Signals: inventory <n>/<limit> · rework <rate> · reverts <n> · human steps waited <median h> · overdue <n>   (from `ledger metrics`)
 
 | Question | Answer | Evidence |
 |---|---|---|

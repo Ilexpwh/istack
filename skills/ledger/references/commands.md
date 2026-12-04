@@ -62,7 +62,7 @@ To complete, supply one verified evidence entry per current criterion:
 python3 -I "$LEDGER" --root /path/to/project goal-status --task checkout-fix --status complete --evidence-file /path/to/evidence.json
 ```
 
-The evidence object records the agent's claims. It is not cryptographic attestation or a substitute for verification. User-requested pauses and cancellations remain effective regardless of unfinished criteria.
+In run mode, each entry's `evidence` must name an evidence record (`run/evidence/<id>.md`, from `templates/evidence.md`) whose every Verdict is `VERIFIED`. Outside run mode, every file an entry names must exist, and a named file whose Verdict is not `VERIFIED` is refused. The evidence object still records the agent's claims. It is not cryptographic attestation or a substitute for verification. User-requested pauses and cancellations remain effective regardless of unfinished criteria.
 
 ## Selective reading
 
@@ -93,7 +93,11 @@ Tracker states: `todo → doing → pr-open → merged → released → verified
 
 Where working files go: before a task exists, drafts (intake briefs, research briefs, goal drafts) go in `work/` at the workspace root, which is git-ignored. After `init`, they go in the task's `run/` folder: `run/issues/<ID>.md`, `run/briefs/<worker>.md`, `run/messages/<slug>.md`, `run/evidence/`, and design notes as `run/design-<slug>.md`.
 
-- `pr-open` needs `--pr`. `verified` needs `--evidence`: a URL, or a file that exists under `run/`, the task folder or the project.
+- `pr-open` needs `--pr`. `verified` needs `--evidence`: a text record under `run/`, the task folder or the project with a `Verdict` line (`| Verdict | VERIFIED |` or `Verdict: VERIFIED`), every Verdict `VERIFIED` and no `<...>` placeholder left in its table or headings. A URL alone, an empty file, a missing Verdict, or `NOT VERIFIED` / `INCONCLUSIVE` is refused; link URLs and screenshots from inside the record.
+- `--due YYYY-MM-DD` dates an item: it should be `verified` (kept) or `dropped` (killed) by then. `--due ''` clears it. Overdue items appear in `SUMMARY.md`.
+- A goal constraint `- Inventory limit: N` makes `todo → doing` refuse while N items sit in `pr-open`, `merged` or `released`. Moving back to `doing` after a regression is never held.
+- `metrics --task TASK` prints inventory, rework (items that moved backwards over items that reached `pr-open`), `Revert "` commits since the run began (when the root is a git repository), hours human-only steps waited, and dated items decided on time.
+- `impossible [--out PATH]` writes `IMPOSSIBLE.md` (default `.context-ledger/IMPOSSIBLE.md`) from every task's items dropped with `--note 'impossible (<model>): <why>'`.
 - `blocked` and `dropped` need `--note`. Moving backwards (for example `verified → doing` after a regression) needs `--note`.
 - Single-line fields are capped at 600 characters, commands at 1,000. Put detail in a file and record its path.
 - `goal-status --status complete` refuses while any tracker item is not `verified` or `dropped`, or any blocked item is unresolved.

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Validated ambition: more work per run only as fast as the checks keep up, after Addy Osmani's "Your Ambition is your Agent's Bottleneck" and an outside review.
+
+- **Breaking, ledger:** `verified` and goal completion in run mode need an evidence record (`templates/evidence.md`) whose every Verdict is `VERIFIED`, with no `<...>` placeholders left. A URL alone, an empty file and a `NOT VERIFIED` or `INCONCLUSIVE` file are refused. Outside run mode, completion refuses evidence that names a file that doesn't exist. Upgrading a running ledger: write the record for each item before moving it to `verified`, and link URLs from inside it.
+- Ledger: `- Inventory limit: N` in a goal's constraints makes `todo → doing` refuse while N items are finished but unverified. `track --due YYYY-MM-DD` sets a keep-or-kill date; overdue items appear in `SUMMARY.md`. `metrics` reports inventory, rework, revert commits, how long human-only steps waited, and dated items decided on time. `impossible` writes `IMPOSSIBLE.md` from items dropped with an `impossible (<model>): <why>` note. New goals record when they were created.
+- Playbooks: `explore` builds several variants in parallel, cuts most with one shared check, and keeps or kills the rest by a dated threshold. `feature` and `afk-run` build missing checks first as `W0` slices. 13 playbooks.
+- Skills: `plan-slices` names a check and a verify class (`auto`, `evidence`, `human`) for every criterion, adds `W0` check slices and a red flag for human-speed estimates. `charter` writes keep-or-kill criteria and an inventory limit, tags where each grant of authority came from, and never lets silence raise the tier or shorten the won't-do list. `report` reads `metrics`, adds a Signals line, and rechecks verified items when asked what is live. `fan-out` holds new waves at the inventory limit. `retro` reads `metrics` and keeps model limits in the impossible list. `techreport` plan mode gains the divide-by-30 ambition pass.
+
 ## 0.3.0 — 2026-12-03
 
 Two new skills for technical documentation, and an independent evaluator gating every skill in CI.

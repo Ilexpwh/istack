@@ -10,6 +10,7 @@
 | [`pickup-or-takeover`](../skills/istack-mode/playbooks/pickup-or-takeover.md) | Resume old work, or take over a stuck agent | ledger's |
 | [`bug-fix`](../skills/istack-mode/playbooks/bug-fix.md) | A symptom becomes a verified fix with a regression test | T2 / T1 |
 | [`feature`](../skills/istack-mode/playbooks/feature.md) | A new capability with acceptance criteria | T2 / T1 |
+| [`explore`](../skills/istack-mode/playbooks/explore.md) | Build several variants, cut most cheaply, keep or kill the rest by a dated threshold | T1, staging T2 |
 | [`review-a-pr`](../skills/istack-mode/playbooks/review-a-pr.md) | Explain and review someone else's change; draft the review and reply | T0, posting T2 |
 | [`research`](../skills/istack-mode/playbooks/research.md) | A cited answer from authoritative sources | T0 |
 | [`personal-project`](../skills/istack-mode/playbooks/personal-project.md) | Local commits only, a review gate after each wave | T1 |

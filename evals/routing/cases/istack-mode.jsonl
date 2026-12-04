@@ -3,3 +3,4 @@
 {"prompt": "you own this now: finish it and I'll check in the morning", "expect": "istack-mode"}
 {"prompt": "save a checkpoint before we compact", "not": "istack-mode"}
 {"prompt": "write a failing test for the date parser", "not": "istack-mode"}
+{"prompt": "run an experiment: prototype three onboarding variants and keep or kill each by a date", "expect": "istack-mode"}

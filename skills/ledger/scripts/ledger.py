@@ -9,11 +9,12 @@ import json
 import os
 from pathlib import Path
 import re
+import statistics
 import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 VERSION = "0.3.0"
 STORE = ".context-ledger"
@@ -325,7 +326,7 @@ def initialize(root, task, goal, host=None, session=None):
         atomic_write(safe_path(directory, "GOAL.md"), goal)
         write_json(safe_path(directory, "goal.json"), {
             "schema": 1, "revision": 1, "sha256": digest(goal), "status": "active", "updated": now(),
-            "reason": "Initial user task", "criteria": validate_goal(goal)})
+            "created": now(), "reason": "Initial user task", "criteria": validate_goal(goal)})
         render_handoff(root, task, "initialization", persist=True)
         if host and session:
             bind(root, task, host, session)
@@ -379,7 +380,7 @@ def set_status(root, task, status, reason, evidence=None):
         if status == "complete":
             if not isinstance(evidence, dict) or set(evidence) != set(meta["criteria"]):
                 raise LedgerError("Completion needs an evidence object keyed by every acceptance criterion, e.g. AC1")
-            for item in evidence.values():
+            for key, item in evidence.items():
                 if not isinstance(item, dict) or item.get("result") != "pass" or not str(item.get("evidence", "")).strip():
                     raise LedgerError("Every criterion needs result=pass and concrete evidence")
             smeta, _ = load_state(root, task)
@@ -391,6 +392,10 @@ def set_status(root, task, status, reason, evidence=None):
                 if unfinished or open_blocked:
                     raise LedgerError("Run items are not finished: " + ", ".join(unfinished + [b["id"] for b in open_blocked])
                                       + ". Verify or drop them, and resolve blocked items, before completing")
+            for key, item in evidence.items():
+                problem = completion_evidence(root, task, str(item["evidence"]).strip())
+                if problem:
+                    raise LedgerError(f"{key}: {problem}")
             meta["evidence"] = evidence
         elif not reason.strip():
             raise LedgerError("A status change needs a reason")
@@ -448,6 +453,15 @@ COMMAND_LIMIT = 1000
 TRACKER_LIMIT = 200
 GLOSSARY_LIMIT = 100
 DECISIONS_SHOWN = 30
+# Finished but not yet verified: the run's inventory. A goal may cap it with "- Inventory limit: N".
+INVENTORY_STATES = ("pr-open", "merged", "released")
+INVENTORY_LIMIT = re.compile(r"^- Inventory limit:\s*(\d+)\b", re.M | re.I)
+VERDICT_LINE = re.compile(r"^\s*\|?\s*\**Verdict\**\s*[|:]\s*\**(VERIFIED|NOT VERIFIED|INCONCLUSIVE)\**\s*(?:\||$)",
+                          re.M)
+PLACEHOLDER = re.compile(r"<[a-z][^<>|\n]*>")
+PATH_TOKEN = re.compile(r"(?<![\w/:.-])((?:[\w.-]+/)*[\w.-]+\.(?:md|txt|json|log|html|csv|xml|png|jpe?g))\b")
+DUE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+IMPOSSIBLE_NOTE = re.compile(r"impossible(?:\s*\(([^)]{1,80})\))?:\s*(.+)", re.I | re.S)
 
 
 def run_dir(root, task, create=False):
@@ -493,29 +507,93 @@ def load_decisions(root, task):
     return [json.loads(line) for line in bounded_read(path).splitlines() if line.strip()]
 
 
-def evidence_ok(root, task, value):
-    if re.match(r"https?://", value):
-        return True
+def resolve_evidence(root, task, value):
     for base in (run_dir(root, task), task_dir(root, task), Path(root).resolve()):
         try:
-            if safe_path(base, *Path(value).parts).exists():
-                return True
+            path = safe_path(base, *Path(value).parts)
         except LedgerError:
             continue
-    return False
+        if path.exists():
+            return path
+    return None
+
+
+def verdicts(path):
+    try:
+        return VERDICT_LINE.findall(bounded_read(path)) if path.suffix.lower() in (".md", ".txt") else []
+    except (UnicodeDecodeError, LedgerError):
+        return []
+
+
+def evidence_record(root, task, value):
+    """Return what is wrong with an evidence record, or None when it holds only VERIFIED verdicts."""
+    if re.match(r"https?://", value):
+        return ("a URL alone is not an evidence record; write the verdict file from templates/evidence.md "
+                "and link the URL inside it")
+    path = resolve_evidence(root, task, value)
+    if path is None:
+        return f"Evidence not found: {value} (paths resolve from run/, the task or the project)"
+    try:
+        text = bounded_read(path) if path.is_file() else ""
+    except UnicodeDecodeError:
+        return f"evidence must be a text record with a Verdict line, not {value}; link screenshots from the record"
+    if not text.strip():
+        return f"evidence file is empty: {value}"
+    found = VERDICT_LINE.findall(text)
+    if not found:
+        return f"evidence has no 'Verdict' line: {value}"
+    wrong = sorted(set(found) - {"VERIFIED"})
+    if wrong:
+        return f"evidence verdict is {' and '.join(wrong)}, not VERIFIED: {value}"
+    if any(PLACEHOLDER.search(line) for line in text.splitlines() if line.lstrip().startswith(("|", "#"))):
+        return f"evidence still has template placeholders such as <claim>: {value}"
+    return None
+
+
+def completion_evidence(root, task, value):
+    """Run mode needs a VERIFIED record per criterion; otherwise every file the text names must exist."""
+    if has_run(root, task):
+        problem = evidence_record(root, task, value)
+        return f"completion in run mode needs a VERIFIED evidence record: {problem}" if problem else None
+    for name in PATH_TOKEN.findall(value):
+        path = resolve_evidence(root, task, name)
+        if path is None:
+            return f"evidence names {name}, which does not exist"
+        wrong = sorted(set(verdicts(path)) - {"VERIFIED"})
+        if wrong:
+            return f"{name} records {' and '.join(wrong)}"
+    return None
+
+
+def inventory_limit(goal):
+    match = INVENTORY_LIMIT.search(section(goal, "Constraints"))
+    return int(match.group(1)) if match else None
+
+
+def due_date(value):
+    if not value:
+        return ""
+    try:
+        if DUE_DATE.fullmatch(value):
+            return date.fromisoformat(value).isoformat()
+    except ValueError:
+        pass
+    raise LedgerError("--due must be a date as YYYY-MM-DD")
 
 
 def track(root, task, ident, title=None, state=None, owner=None, issue=None, pr=None, evidence=None, note=None,
-          blocked_by=None):
+          blocked_by=None, due=None):
     ident = item_id(ident)
     title, owner, issue, pr, evidence, note = (field(title, "title"), field(owner, "owner"), field(issue, "issue"),
                                                field(pr, "pr"), field(evidence, "evidence"), field(note, "note"))
     if blocked_by is not None:
         blocked_by = ",".join(item_id(x.strip()) for x in str(blocked_by).split(",") if x.strip())
+    if due is not None:
+        due = due_date(str(due).strip())
     if state is not None and state not in STATES:
         raise LedgerError(f"State must be one of: {', '.join(STATES)}")
     with locked(root):
-        load_goal(root, task)
+        goal, _ = load_goal(root, task)
         run_dir(root, task, create=True)
         tracker = load_run(root, task, "tracker.json", {"schema": 1, "items": {}})
         items = tracker["items"]
@@ -533,14 +611,25 @@ def track(root, task, ident, title=None, state=None, owner=None, issue=None, pr=
                 item[key] = value
         if blocked_by is not None:
             item["blocked_by"] = blocked_by
+        if due:
+            item["due"] = due
+        elif due is not None:
+            item.pop("due", None)
         new = state or old
         if new == "pr-open" and not item.get("pr"):
             raise LedgerError("pr-open needs --pr with the pull request link")
-        if new == "verified":
+        if new == "verified" and (old != "verified" or evidence):
             if not item.get("evidence"):
-                raise LedgerError("verified needs --evidence: an evidence file path or URL with the verdict")
-            if not evidence_ok(root, task, item["evidence"]):
-                raise LedgerError(f"Evidence not found: {item['evidence']} (paths resolve from run/, the task or the project)")
+                raise LedgerError("verified needs --evidence: an evidence file with a VERIFIED verdict")
+            problem = evidence_record(root, task, item["evidence"])
+            if problem:
+                raise LedgerError(problem)
+        if new == "doing" and old == "todo":
+            limit = inventory_limit(goal)
+            waiting = sorted(i["id"] for i in items.values() if i["state"] in INVENTORY_STATES and i["id"] != ident)
+            if limit is not None and len(waiting) >= limit:
+                raise LedgerError(f"Inventory limit {limit} reached: {', '.join(waiting)} finished but not verified. "
+                                  "Review, land and verify them before starting new work, or revise the goal's limit")
         if new in ("blocked", "dropped") and new != old and not note:
             raise LedgerError(f"{new} needs --note with the reason")
         if old in FORWARD and new in FORWARD and FORWARD.index(new) < FORWARD.index(old) and not note:
@@ -634,12 +723,13 @@ def render_run(root, task):
     """Regenerate TRACKER.md, DECISIONS.md, BLOCKED.md, GLOSSARY.md and SUMMARY.md."""
     directory = run_dir(root, task)
     items, counts, open_blocked = run_counts(root, task)
-    tracker = ["# Tracker", "", "| ID | Title | State | Owner | Depends on | Issue | PR | Evidence | Note | Updated |",
-               "|---|---|---|---|---|---|---|---|---|---|"]
+    tracker = ["# Tracker", "",
+               "| ID | Title | State | Owner | Depends on | Issue | PR | Evidence | Note | Due | Updated |",
+               "|---|---|---|---|---|---|---|---|---|---|---|"]
     for item in items.values():
         tracker.append("| " + " | ".join(cell(item.get(k)) for k in
                                          ("id", "title", "state", "owner", "blocked_by", "issue", "pr", "evidence",
-                                          "note", "updated")) + " |")
+                                          "note", "due", "updated")) + " |")
     atomic_write(safe_path(directory, "TRACKER.md"), "\n".join(tracker) + "\n")
     decisions = load_decisions(root, task)
     lines = ["# Decisions", "", f"{len(decisions)} recorded; newest first. Full log: decisions.jsonl.", ""]
@@ -663,12 +753,16 @@ def render_run(root, task):
 
 
 def render_summary(root, task, items, counts, open_blocked, decisions):
-    _, gmeta = load_goal(root, task)
+    goal, gmeta = load_goal(root, task)
     _, state = load_state(root, task)
     total = len(items) - counts["dropped"]
     progress = ", ".join(f"{counts[s]} {s}" for s in STATES if counts[s] and s not in ("verified", "dropped"))
     done = f"{counts['verified']} of {total} verified" + (f"; {progress}" if progress else "")
     latest = decisions[-1] if decisions else None
+    waiting = sorted(i["id"] for i in items.values() if i["state"] in INVENTORY_STATES)
+    limit = inventory_limit(goal)
+    overdue = sorted(i["id"] for i in items.values() if i.get("due") and i["state"] not in ("verified", "dropped")
+                     and date.fromisoformat(i["due"]) < datetime.now(timezone.utc).date())
     text = [f"# Summary: {task}", "",
             f"Generated {now()}. Goal status: {gmeta['status']}, revision {gmeta['revision']}.", "",
             "## Answer first", "", "| Question | Answer | Evidence |", "|---|---|---|",
@@ -676,8 +770,14 @@ def render_summary(root, task, items, counts, open_blocked, decisions):
             f"| What needs me? | {len(open_blocked)} item(s)"
             + (f": {', '.join(b['id'] for b in open_blocked[:5])}" if open_blocked else "") + " | BLOCKED.md |",
             f"| What was decided? | {len(decisions)} decision(s)"
-            + (f"; latest {latest['id']}: {cell(latest['decision'])}" if latest else "") + " | DECISIONS.md |",
-            "", "## Waiting on you", ""]
+            + (f"; latest {latest['id']}: {cell(latest['decision'])}" if latest else "") + " | DECISIONS.md |"]
+    if waiting or limit is not None:
+        text.append(f"| What is finished but not verified? | {len(waiting)} item(s)"
+                    + (f": {', '.join(waiting[:8])}" if waiting else "")
+                    + (f" (limit {limit})" if limit is not None else "") + " | TRACKER.md |")
+    if overdue:
+        text.append(f"| What is past its due date? | {len(overdue)} item(s): {', '.join(overdue[:8])} | TRACKER.md |")
+    text += ["", "## Waiting on you", ""]
     text += [f"{n}. **{b['id']}**: {b['need']}. Run: `{b['command']}`"
              + (f" (unblocks {b['unblocks']})" if b.get("unblocks") else "")
              for n, b in enumerate(open_blocked, 1)] or ["Nothing."]
@@ -700,6 +800,98 @@ def run_section(root, task):
         lines += ["Waiting on a human:"] + [f"- {b['id']}: {b['need']}. Run: `{b['command']}`" for b in open_blocked[:10]]
     lines += ["", f"Full views: {STORE}/tasks/{task}/run/SUMMARY.md, TRACKER.md, DECISIONS.md, BLOCKED.md, GLOSSARY.md", ""]
     return "\n".join(lines)
+
+
+def parse_time(value):
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def hours(start, end):
+    return round((end - start).total_seconds() / 3600, 1)
+
+
+def metrics(root, task):
+    """The run's signals: inventory, rework, reverts, how long human steps waited, and dated items decided on time."""
+    goal, meta = load_goal(root, task)
+    items, counts, open_blocked = run_counts(root, task)
+    current = datetime.now(timezone.utc)
+    history = {i["id"]: i.get("history", []) for i in items.values()}
+    later = FORWARD[2:]
+    started = [k for k, i in items.items() if i["state"] in later or any(h["to"] in later for h in history[k])]
+    reopened = sorted(k for k, steps in history.items() if any(
+        h["from"] in FORWARD and h["to"] in FORWARD and FORWARD.index(h["to"]) < FORWARD.index(h["from"]) for h in steps))
+    stamps = [t for steps in history.values() for t in (parse_time(h["at"]) for h in steps) if t]
+    since = meta.get("created") or (min(stamps).isoformat() if stamps else None)
+    reverts = None
+    result = git(root, "log", f"--since={since}", "--format=%s") if since else None
+    if result is not None and result.returncode == 0:
+        subjects = result.stdout.decode("utf-8", errors="replace").splitlines()
+        reverts = {"since": since, "commits": len(subjects),
+                   "reverts": sum(1 for s in subjects if s.startswith('Revert "'))}
+    blocked = load_run(root, task, "blocked.json", {"items": {}})["items"].values()
+    waits = [hours(o, r) for b in blocked
+             if (o := parse_time(b.get("opened"))) and (r := parse_time(b.get("resolved")))]
+    on_time, late, overdue = [], [], []
+    for key, item in items.items():
+        if not item.get("due"):
+            continue
+        due = date.fromisoformat(item["due"])
+        if item["state"] in ("verified", "dropped"):
+            closed = next((parse_time(h["at"]) for h in reversed(history[key]) if h["to"] == item["state"]), None)
+            (on_time if closed and closed.date() <= due else late).append(key)
+        elif current.date() > due:
+            overdue.append(key)
+    decided = len(on_time) + len(late) + len(overdue)
+    return {
+        "task": task, "generated": now(),
+        "states": {s: counts[s] for s in STATES if counts[s]},
+        "inventory": {"items": sorted(k for k, i in items.items() if i["state"] in INVENTORY_STATES),
+                      "limit": inventory_limit(goal)},
+        "rework": {"reopened": reopened, "started": len(started),
+                   "rate": round(len(reopened) / len(started), 2) if started else None},
+        "reverts": reverts,
+        "decision_wait_hours": {"resolved": len(waits), "median": statistics.median(waits) if waits else None,
+                                "max": max(waits) if waits else None,
+                                "open": [{"id": b["id"], "hours": hours(o, current)} for b in open_blocked
+                                         if (o := parse_time(b.get("opened")))]},
+        "due": {"on_time": sorted(on_time), "late": sorted(late), "overdue": sorted(overdue),
+                "on_time_share": round(len(on_time) / decided, 2) if decided else None},
+        "definitions": ("rework: items that moved backwards (a NOT VERIFIED verdict or a regression) over items that "
+                        "reached pr-open. reverts: 'Revert \"' commits in this repository since the run began. "
+                        "decision_wait_hours: how long human-only steps stayed blocked. due: dated items verified or "
+                        "dropped by their date; overdue ones count as late."),
+    }
+
+
+def impossible(root, out=None):
+    """IMPOSSIBLE.md: items dropped with an 'impossible (<model>): <why>' note, across every task."""
+    rows = []
+    directory = safe_path(root, STORE, "tasks")
+    for entry in sorted(directory.iterdir()) if directory.exists() else []:
+        if not (entry.is_dir() and SLUG.fullmatch(entry.name) and has_run(root, entry.name)):
+            continue
+        for item in load_run(root, entry.name, "tracker.json", {"items": {}})["items"].values():
+            match = IMPOSSIBLE_NOTE.fullmatch(item.get("note", ""))
+            if item["state"] != "dropped" or not match:
+                continue
+            dropped = next((h["at"] for h in reversed(item.get("history", [])) if h["to"] == "dropped"), "")
+            rows.append([entry.name, item["id"], item["title"], match.group(1) or "", match.group(2),
+                         item.get("issue"), item.get("evidence"), dropped[:10]])
+    lines = ["# IMPOSSIBLE", "",
+             "What an agent tried and could not do yet. Generated by `ledger.py impossible` from tracker items dropped "
+             "with an `impossible (<model>): <why>` note; do not edit by hand. When the model or the check improves, "
+             "reopen an entry with `track --state todo --note 'rerun on <model>'` and try a better brief and check.", "",
+             "| Task | Item | Tried | Model | Why it failed | Brief or issue | Failed check | Dropped |",
+             "|---|---|---|---|---|---|---|---|"]
+    lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in rows] or ["", "None yet."]
+    text = "\n".join(lines) + "\n"
+    target = safe_path(root, *Path(out).parts) if out else safe_path(root, STORE, "IMPOSSIBLE.md")
+    with locked(root):
+        atomic_write(target, text)
+    return text
 
 
 def markdown_paths(root):
@@ -928,6 +1120,7 @@ def parser():
     for name in ("title", "owner", "issue", "pr", "evidence", "note"):
         tr.add_argument("--" + name)
     tr.add_argument("--blocked-by", help="Comma-separated item ids this item depends on; empty string clears")
+    tr.add_argument("--due", help="YYYY-MM-DD by which the item is verified or dropped (keep or kill); empty clears")
     dc = sub.add_parser("decide", help="Append a decision with its reason")
     dc.add_argument("--task")
     dc.add_argument("--decision", required=True)
@@ -949,6 +1142,10 @@ def parser():
     tm.add_argument("--definition", required=True)
     sm = sub.add_parser("summary", help="Regenerate and print the run summary")
     sm.add_argument("--task")
+    mt = sub.add_parser("metrics", help="Inventory, rework, reverts, decision wait and due dates for a run")
+    mt.add_argument("--task")
+    im = sub.add_parser("impossible", help="Regenerate IMPOSSIBLE.md from items dropped as impossible")
+    im.add_argument("--out", help="Write here (inside the project) instead of .context-ledger/IMPOSSIBLE.md")
     return p
 
 
@@ -992,6 +1189,8 @@ def main(argv=None):
                         if entry.is_dir() and SLUG.fullmatch(entry.name):
                             _, meta = load_goal(root, entry.name)
                             result.append({"task": entry.name, "status": meta["status"]})
+            elif cmd == "impossible":
+                result = impossible(root, args.out)
             else:
                 task = resolve_task(root, args.task, host, session)
                 if cmd == "bind":
@@ -1019,7 +1218,7 @@ def main(argv=None):
                         result, _ = render_handoff(root, task, persist=True)
                 elif cmd == "track":
                     result = track(root, task, args.id, args.title, args.state, args.owner, args.issue,
-                                   args.pr, args.evidence, args.note, args.blocked_by)
+                                   args.pr, args.evidence, args.note, args.blocked_by, args.due)
                 elif cmd == "decide":
                     result = decide(root, task, args.decision, args.why, args.evidence)
                 elif cmd == "block":
@@ -1028,6 +1227,8 @@ def main(argv=None):
                     result = unblock(root, task, args.id, args.resolution)
                 elif cmd == "term":
                     result = term(root, task, args.term, args.definition)
+                elif cmd == "metrics":
+                    result = metrics(root, task)
                 elif cmd == "summary":
                     with locked(root):
                         run_dir(root, task, create=True)

@@ -16,4 +16,5 @@ The same person wants full autonomy on a team staging service and a review gate 
 ## In practice
 - The charter names the tier and lists "What I won't do without you".
 - When a step crosses into a higher tier, stop that step only, record it in `blocked`, and continue the rest.
+- Silence never widens authority. An unanswered question keeps the playbook or profile default, and the goal records where each grant came from: the user, the profile, the playbook default, or a recommendation nobody answered.
 - A denied tool call is information about the tier, not an obstacle to route around (see `denied-means-stop`).

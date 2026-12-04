@@ -393,7 +393,7 @@ footer { margin-top: 5rem; padding-block: 2rem 3rem; border-top: 1px solid var(-
       <li><b>Learn</b><span>retro</span></li>
     </ol>
     <div class="ledger-band"><b>ledger</b><span>Goal, tracker, decisions, blocked items and evidence, written by the agent at every step and restored after every compaction.</span></div>
-    <p class="router-note"><code>/istack-mode</code> reads your request, picks one of twelve playbooks (AFK run, meeting to shipped, bug fix, feature, review a PR, pick up or take over, and more), copies its steps into the agent's todo list, sets the stake tier and keeps the ledger.</p>
+    <p class="router-note"><code>/istack-mode</code> reads your request, picks one of thirteen playbooks (AFK run, meeting to shipped, bug fix, feature, explore, review a PR, pick up or take over, and more), copies its steps into the agent's todo list, sets the stake tier and keeps the ledger.</p>
   </section>
 
   <section id="you">
@@ -445,7 +445,7 @@ report stuck workers and take over their jobs.</pre>
     <div class="machine-side"><span>From any state:</span><span class="pill" data-s="blocked">blocked</span><span class="pill" data-s="dropped">dropped</span><span>each needs a reason. Moving backwards needs a reason too.</span></div>
     <div class="gates">
       <div class="gate"><h3>pr-open needs a PR</h3><p>The tracker won't record a pull request state without the link.</p></div>
-      <div class="gate"><h3>verified needs evidence</h3><p>An evidence file or URL must exist. No file, no verified.</p></div>
+      <div class="gate"><h3>verified needs evidence</h3><p>An evidence record whose Verdict reads VERIFIED. A URL, an empty file or NOT VERIFIED is refused.</p></div>
       <div class="gate"><h3>Complete means complete</h3><p>The goal can't close while any item is unfinished or any blocker is open.</p></div>
     </div>
     <div class="ledger-files">
@@ -607,8 +607,8 @@ report stuck workers and take over their jobs.</pre>
       <h2>What has actually been run.</h2>
     </div>
     <div class="checks">
-      <div class="check"><span class="v">77</span><p>tests for the ledger engine, run mode, guard, installer, session miner and systemview scripts</p></div>
-      <div class="check"><span class="v">130/130</span><p>prompts route to the right skill; 78/78 near-misses don't</p></div>
+      <div class="check"><span class="v">81</span><p>tests for the ledger engine, run mode, guard, installer, session miner and systemview scripts</p></div>
+      <div class="check"><span class="v">131/131</span><p>prompts route to the right skill; 78/78 near-misses don't</p></div>
       <div class="check"><span class="v">7/7</span><p>checks passed when a real Claude Code session fixed a planted bug end to end</p></div>
       <div class="check"><span class="v">4/4</span><p>CI jobs green on Ubuntu and macOS, Python 3.10 and 3.14</p></div>
       <div class="check"><span class="v">~3.6k</span><p>tokens of skill descriptions per session; bodies load only when used</p></div>

@@ -2,6 +2,12 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-04: validated ambition
+- **Input:** Addy Osmani's essay "Your Ambition is your Agent's Bottleneck" (2026-12-02), and an outside review of 0.3.0 by Codex that compared the pack with it. Both were read in full; the review's six suggestions were checked against the code, and its four evidence-gate cases were reproduced in a temporary ledger.
+- **Accepted:** the evidence gate now reads the evidence record (E27); checks before code and a verify class per criterion (E28); an inventory limit and `ledger metrics` (E29); the `explore` playbook, keep-or-kill criteria with `track --due`, `ledger impossible` and the divide-by-30 ambition pass (E30); silence never widens authority (E31). The analysis is a `techreport` analyse page.
+- **Narrowed:** a product-experiment workflow became a playbook composed of existing skills, not a new skill, because nothing it needs is missing from the pack. The structured evidence record the review proposed became enforcement of the existing `templates/evidence.md`.
+- **Rejected:** letting agents merge, reorder or replace playbook steps. The verbatim rule is what stops skipped checks, which the essay itself forbids; a step that doesn't apply is already marked done with a reason. The real gap, checks built too late, is fixed in `plan-slices` instead.
+
 ## 2026-12-03: systemview and techreport
 - **Input:** the maintainer asked for two skills, with twelve of their own past reports (six system maps; six analysis, research and plan reports) as examples, plus pstack's `technical-writing` and a survey of outside references. The reports are private; only their structure was used, paraphrased.
 - **Accepted:** `systemview` (E25) and `techreport` (E26), both user-invoked because they start long runs and only 371 characters of the model-invoked listing budget are left. One shared shell, scaffold and checker in `skills/systemview/`; techreport calls them, as skills call the ledger. `show-the-work`, `research` and the research playbook hand over to them. `.out-of-scope/planning-documents.md` is narrowed: a plan for people to decide on is in scope, but it never becomes the run's tracker.

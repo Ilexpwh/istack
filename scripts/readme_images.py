@@ -146,7 +146,7 @@ def hero(t):
                                        ("Done means seen working.", "verified")]):
         s.text(x, 210 + i * 35, line, 27, "display", color, weight=600, maxw=450)
     facts = []
-    for n, label in [("32", "skills"), ("12", "playbooks"), ("12", "principles"), ("2", "hooks")]:
+    for n, label in [("32", "skills"), ("13", "playbooks"), ("12", "principles"), ("2", "hooks")]:
         facts += [(n, 13.5, "mono", "ink", 700), (f" {label}   ", 13.5, "mono", "muted", None)]
     s.runs(x, 334, facts, maxw=450)
 
@@ -331,7 +331,7 @@ def ledger(t):
             s.pill(x, 102, v, 12.5)
         x += w + 12
     gates = [("pr-open needs a PR", "No pull-request state without its link."),
-             ("verified needs evidence", "An evidence file or URL must exist first."),
+             ("verified needs evidence", "A record whose Verdict reads VERIFIED."),
              ("Complete means complete", "No closing while an item or blocker is open.")]
     for i, (title, desc) in enumerate(gates):
         y = 156 + i * 72
@@ -358,8 +358,8 @@ def ledger(t):
     return s
 
 
-TILES = [("77", "tests pass: ledger engine, guard, installer, miner, systemview"),
-         ("130/130", "prompts reach their skill; 78/78 near-misses don't"),
+TILES = [("81", "tests pass: ledger engine, guard, installer, miner, systemview"),
+         ("131/131", "prompts reach their skill; 78/78 near-misses don't"),
          ("7/7", "checks in a live Claude Code run that fixed a planted bug"),
          ("32/32", "skills pass SkillEvaluator's Tier 1 gate in CI")]
 

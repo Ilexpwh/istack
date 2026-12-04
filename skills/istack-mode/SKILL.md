@@ -1,6 +1,6 @@
 ---
 name: istack-mode
-description: Entry point for outcome delegation. Routes a request to one of the istack playbooks (AFK run, meeting to shipped, bug fix, feature, review a PR, research, steer, pick up or take over, pause, retro), sets the stake tier and keeps the ledger. Use when the user types /istack-mode, says they will be away or AFK and will check back in the morning, asks the agent to take over or own the outcome, or hands over work to finish end to end without check-ins.
+description: Entry point for outcome delegation. Routes a request to one of the istack playbooks (AFK run, meeting to shipped, bug fix, feature, experiment with prototype variants and keep or kill them, review a PR, research, steer, pick up or take over, pause, retro), sets the stake tier and keeps the ledger. Use when the user types /istack-mode, says they will be away or AFK and will check back in the morning, asks the agent to take over or own the outcome, or hands over work to finish end to end without check-ins.
 disable-model-invocation: true
 argument-hint: "[outcome, minutes URL, PR, or steering like 'continue']"
 metadata:
@@ -30,6 +30,7 @@ Turn a request into a playbook, run it to a verified outcome, and keep the ledge
    | New session on old work, "resume", "pick up", "take over that agent" | `playbooks/pickup-or-takeover.md` |
    | A bug report, stack trace, failing check, "broken" | `playbooks/bug-fix.md` |
    | A new capability with acceptance criteria | `playbooks/feature.md` |
+   | "try a few versions", "prototype", "experiment", "which approach works better", keep or kill by a date | `playbooks/explore.md` |
    | A PR or diff to review, "show me the work" | `playbooks/review-a-pr.md` |
    | "research", "with authority", "compare", "what do others do" | `playbooks/research.md` |
    | A personal or prototype repo, "don't push" | `playbooks/personal-project.md` |

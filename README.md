@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 32 skills, 12 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
+  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 32 skills, 13 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
 </picture>
 
 <p align="center">
@@ -9,12 +9,12 @@
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
   <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-32%2F32%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 32 of 32 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-130%2F130-2B4FC6" alt="routing evals 130 of 130"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-131%2F131-2B4FC6" alt="routing evals 131 of 131"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
-It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 12 playbooks, 32 skills, a ledger engine and two hooks, for Claude Code and Codex.
+It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 13 playbooks, 32 skills, a ledger engine and two hooks, for Claude Code and Codex.
 
 ```
 /istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
@@ -136,6 +136,7 @@ Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a tri
 | [steer](skills/istack-mode/playbooks/steer.md) | "continue", "status?", "merged X, continue" |
 | [pickup-or-takeover](skills/istack-mode/playbooks/pickup-or-takeover.md) | New session on old work, or a stuck agent |
 | [bug-fix](skills/istack-mode/playbooks/bug-fix.md) · [feature](skills/istack-mode/playbooks/feature.md) | The core delivery paths |
+| [explore](skills/istack-mode/playbooks/explore.md) | Build several variants, cut most, keep or kill the rest by a dated threshold |
 | [review-a-pr](skills/istack-mode/playbooks/review-a-pr.md) | Explain, review, draft the review and the reply |
 | [research](skills/istack-mode/playbooks/research.md) | A cited answer from authoritative sources |
 | [personal-project](skills/istack-mode/playbooks/personal-project.md) | T1: local commits and a gate per wave |
@@ -205,13 +206,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="77 tests pass; 130 of 130 routing prompts reach their skill and 78 of 78 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 32 of 32 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="81 tests pass; 131 of 131 routing prompts reach their skill and 78 of 78 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 32 of 32 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **77 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts) | `python3 -m unittest discover -s tests` |
-| Routing evals | **130/130** prompts reach the right skill; **78/78** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Unit and integration tests | **81 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts) | `python3 -m unittest discover -s tests` |
+| Routing evals | **131/131** prompts reach the right skill; **78/78** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
