@@ -11,6 +11,7 @@ It was written from one engineer's real runs: multi-day sessions, hundreds of pu
 | Failure seen in real runs | What fixes it |
 |---|---|
 | The agent writes a numbered list of steps for the human to do, when it had a shell. | [`no-homework`](../skills/istack-mode/principles/no-homework.md): do it, hand over only what needs a human, as one exact command. |
+| A big goal is scoped down to what feels safe, built all at once, and called done at the demo. | [`ambitious`](../skills/ambitious/SKILL.md): the hardest version that has a check, checks before code, one milestone at a time, and a fresh [verifier](../agents/verifier.md) at each close. |
 | "Tests pass" or "PR merged" is reported as done; the running service still misbehaves. | [`seen-working`](../skills/istack-mode/principles/seen-working.md) and [`prove-it-live`](../skills/prove-it-live/SKILL.md): one verdict per claim, on the real target, with evidence. The ledger accepts `verified` only from a record whose verdict is `VERIFIED`. |
 | Work is built faster than anyone can check it, and nothing says when to stop or kill it. | Checks first (`W0` slices in [`plan-slices`](../skills/plan-slices/SKILL.md)), an inventory limit, `ledger metrics`, and keep-or-kill dates in the [`explore`](../skills/istack-mode/playbooks/explore.md) playbook. |
 | Context is lost across compactions, days and machines; the agent "remembers" wrongly. | [`ledger`](../skills/ledger/SKILL.md): a fixed goal, a short state, a tracker, decisions and evidence, restored by hooks. |
@@ -57,7 +58,7 @@ flowchart LR
   Ledger[(Ledger)] -.- C & P & B & S & L & Rep
 ```
 
-The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of thirteen [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time.
+The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of thirteen [playbooks](playbooks.md) and copies its steps into the agent's todo list, so a run follows the same path every time. A goal that starts from an idea, or asks for the 10x version, goes to [`/ambitious`](../skills/ambitious/SKILL.md): it raises the goal to the hardest version that can be checked, writes a small document set, and runs the `feature` playbook once per milestone, each closed by an agent that did not build it.
 
 ## Your part
 
@@ -69,8 +70,8 @@ The [`/istack-mode`](../skills/istack-mode/SKILL.md) router picks one of thirtee
 
 ## What it deliberately doesn't do
 
-- **No planning theatre.** The charter is one page and one question round. Plans are slices with acceptance criteria, not documents.
-- **No hosted service, database or transcript ingestion.** The ledger is local files written by the agent; hooks only save and restore them.
+- **No planning theatre.** The charter is one page and one question round. Plans are slices with acceptance criteria, not documents. The one exception is a build that starts from an idea: [`ambitious`](../skills/ambitious/SKILL.md) keeps a short, budgeted document set that a script checks and that never holds status.
+- **No hosted service, database or transcript ingestion.** The ledger is local files written by the agent; hooks save and restore them, and keep the agent on open work only when a goal asks for it.
 - **No autonomy past the tier.** Production and irreversible actions are staged with exact commands, never executed without you.
 - **No replacement for craft skills you already like.** Use another pack's TDD or review skill if you prefer it; the outcome loop still holds.
 

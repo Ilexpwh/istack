@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ambitious"
+  short_description: "A big goal from idea to a verified, running system"
+  default_prompt: "Use $ambitious to raise this goal to the hardest version that can be checked, then research, define, and build it milestone by milestone with an independent verdict on each."
+policy:
+  allow_implicit_invocation: false

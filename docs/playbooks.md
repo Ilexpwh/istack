@@ -18,6 +18,8 @@
 | [`pause-safely`](../skills/istack-mode/playbooks/pause-safely.md) | Going offline or near a usage limit | — |
 | [`retro`](../skills/istack-mode/playbooks/retro.md) | Turn repeated corrections into structure, lint, tests or docs | T0 |
 
+A goal that starts from an idea, or asks for the 10x version, goes to [`/ambitious`](../skills/ambitious/SKILL.md), which runs the `feature` playbook once per milestone between a raised brief and an independent close.
+
 ## The mission prompt
 
 Most runs start with the [mission template](../skills/istack-mode/templates/mission.md):

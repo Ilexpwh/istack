@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,6 +64,13 @@ class LedgerTests(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
         return subprocess.run([sys.executable, "-I", str(CLI), "--root", str(self.root), *args],
                               input=stdin, text=True, capture_output=True)
+
+    def keep(self, cap=3, session="chat-k", host="claude"):
+        """A second task whose goal opts in to the keep-going guard, with one open row. Returns its Stop event."""
+        goal = GOAL.replace("unrelated edits.", f"unrelated edits.\n- Keep going: {cap}")
+        ledger.initialize(self.root, "keep", goal, host, session)
+        ledger.track(self.root, "keep", "M0", title="Checks and walking skeleton", state="doing")
+        return lambda **extra: self.event("Stop", host=host, session=session, **extra)
 
     def test_initialization_does_not_overwrite(self):
         with self.assertRaises(ledger.LedgerError):
@@ -222,6 +230,123 @@ class LedgerTests(unittest.TestCase):
         ledger.write_json(self.root / ledger.STORE / "config.json", {"stop_guard": True})
         self.assertEqual(self.event("Stop")["decision"], "block")
         self.assertIsNone(self.event("Stop", stop_hook_active=True))
+
+    def test_keep_going_is_opt_in_and_needs_a_run(self):
+        ledger.track(self.root, "checkout", "W1", title="Fix", state="doing")
+        self.assertIsNone(self.event("Stop"))
+        goal = GOAL.replace("unrelated edits.", "unrelated edits.\n- Keep going: 3")
+        ledger.initialize(self.root, "norun", goal, "claude", "chat-n")
+        self.assertIsNone(self.event("Stop", session="chat-n"))
+
+    def test_keep_going_blocks_and_says_how_to_stop(self):
+        out = self.keep()()
+        self.assertEqual(out["decision"], "block")
+        for text in ("M0 doing", "1/3", "goal-status --status blocked", "--status paused", "block --id"):
+            self.assertIn(text, out["reason"])
+        self.assertNotIn("walking skeleton", out["reason"])  # ids and states only, never titles
+
+    def test_keep_going_waits_for_host_work(self):
+        stop = self.keep()
+        self.assertIsNone(stop(background_tasks=[{"id": "t1", "type": "subagent", "status": "running"}]))
+        self.assertIsNone(stop(background_tasks=[{"type": "shell"}, {"type": "monitor"}]))
+        self.assertIsNone(stop(session_crons=[{"id": "c1", "schedule": "*/5 * * * *", "recurring": True}]))
+        self.assertIn("1/3", stop()["reason"])  # waiting consumed nothing
+
+    def test_keep_going_ignores_background_shells(self):
+        stop = self.keep()
+        out = stop(background_tasks=[{"id": "t1", "type": "shell", "command": "npm run dev"}])
+        self.assertEqual(out["decision"], "block")
+
+    def test_keep_going_stops_at_the_cap_and_a_prompt_rearms(self):
+        stop = self.keep(cap=2)
+        for n in (1, 2):
+            self.assertIn(f"{n}/2", stop()["reason"])
+            ledger.track(self.root, "keep", "M0", note=f"progress {n}")
+        out = stop()
+        self.assertNotIn("decision", out)
+        self.assertIn("cap 2 reached", out["systemMessage"])
+        self.event("UserPromptSubmit", session="chat-k", prompt="continue")
+        self.assertIn("1/2", stop()["reason"])
+
+    def test_keep_going_releases_without_ledger_progress(self):
+        stop = self.keep(cap=9)
+        self.assertEqual(stop()["decision"], "block")
+        self.event("PostToolUse", session="chat-k")  # tool use alone is not progress
+        self.assertEqual(stop()["decision"], "block")
+        self.assertIn("no ledger change", stop()["systemMessage"])
+        ledger.track(self.root, "keep", "M0", note="recorded progress")
+        self.assertEqual(stop()["decision"], "block")
+
+    def test_keep_going_respects_status_and_rows_the_agent_cannot_move(self):
+        stop = self.keep()
+        ledger.set_status(self.root, "keep", "paused", "User asked to pause")
+        self.assertIsNone(stop())
+        ledger.set_status(self.root, "keep", "active", "User said continue")
+        ledger.track(self.root, "keep", "M0", state="blocked", note="Needs the staging sign-in")
+        self.assertIsNone(stop())
+        ledger.track(self.root, "keep", "M0", state="dropped", note="Cut")
+        self.assertIsNone(stop())
+
+    def test_keep_going_ignores_stop_hook_active_and_skips_plan_mode(self):
+        stop = self.keep()
+        self.assertEqual(stop(stop_hook_active=True)["decision"], "block")
+        self.assertIsNone(stop(permission_mode="plan"))
+
+    def test_keep_going_own_text_and_host_notices_do_not_rearm(self):
+        stop = self.keep(cap=1, session="codex-k", host="codex")
+        reason = stop()["reason"]  # Codex has no background_tasks field and still blocks
+        ledger.track(self.root, "keep", "M0", note="progress")
+        for prompt in (reason, "<task-notification>worker finished</task-notification>"):
+            self.event("UserPromptSubmit", host="codex", session="codex-k", prompt=prompt)
+        self.assertIn("cap 1 reached", stop()["systemMessage"])
+        self.event("UserPromptSubmit", host="codex", session="codex-k", prompt="keep going please")
+        self.assertEqual(stop()["decision"], "block")
+
+    def test_keep_going_reason_passes_the_prompt_guard(self):
+        spec = importlib.util.spec_from_file_location("guard", ROOT / "skills/istack-mode/scripts/guard.py")
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        stop = self.keep()
+        ledger.track(self.root, "keep", "token", title="Rotate the API token", state="doing")
+        self.assertEqual(guard.find_secrets(stop()["reason"], include_weak=True), [])
+
+    def test_keep_going_reads_only_constraints_and_clamps(self):
+        self.assertEqual(ledger.keep_going(GOAL), 0)
+        self.assertEqual(ledger.keep_going(GOAL.replace("edits.", "edits.\n- Keep going: 0")), 0)
+        self.assertEqual(ledger.keep_going(GOAL.replace("edits.", "edits.\n- Keep going: 9999")), ledger.KEEP_GOING_MAX)
+        self.assertEqual(ledger.keep_going(GOAL.replace("one order.", "one order.\n- Keep going: 5")), 0)
+
+    def test_checkpoint_guard_runs_only_when_keep_going_passes(self):
+        stop = self.keep()
+        ledger.write_json(self.root / ledger.STORE / "config.json", {"stop_guard": True})
+        self.assertIn(ledger.KEEP_TAG, stop()["reason"])
+        ledger.track(self.root, "keep", "M0", state="dropped", note="Cut")
+        self.assertIn("checkpoint", stop()["reason"])
+
+    def test_keep_going_fails_open(self):
+        self.keep()
+        (ledger.run_dir(self.root, "keep") / "tracker.json").write_text("{not json")
+        event = {"session_id": "chat-k", "hook_event_name": "Stop", "cwd": str(self.root)}
+        result = self.run_cli("--host", "claude", "hook", stdin=json.dumps(event))
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+
+    def test_agent_flag_session_still_gets_hooks(self):
+        self.event("PostToolUse", agent_type="release-captain")
+        path = ledger.session_path(self.root, "claude", "chat-a")
+        self.assertEqual(ledger.read_json(path)["tools"], 1)
+        self.event("PostToolUse", agent_id="child", agent_type="istack:worker")
+        self.assertEqual(ledger.read_json(path)["tools"], 1)
+
+    def test_stale_lock_is_broken_but_a_fresh_one_holds(self):
+        lock = self.root / ledger.STORE / ".lock"
+        lock.mkdir()
+        (lock / "owner.json").write_text("{}")
+        with self.assertRaisesRegex(ledger.LedgerError, "busy"):
+            self.cp()
+        old = time.time() - ledger.LOCK_STALE_SECONDS - 5
+        os.utime(lock, (old, old))
+        self.assertEqual(self.cp()["revision"], 1)
+        self.assertFalse(lock.exists())
 
     def test_subagent_cannot_mutate_parent_counter(self):
         self.assertIsNone(self.event("PostToolUse", agent_id="child"))

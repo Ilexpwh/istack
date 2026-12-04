@@ -5,7 +5,7 @@ Compatibility baseline checked on 2026-12-01. The implementation targets the doc
 | Surface | Integration |
 | --- | --- |
 | Claude Code | `.claude-plugin/plugin.json`; skills, `agents/` subagents and `hooks/hooks.json` discovered by default. User-invoked skills appear as `/istack:<name>` (or `/<name>` when no other command uses it). |
-| Codex CLI / desktop | Portable `plugin.json` plus `.codex-plugin/plugin.json`; skills with `agents/openai.yaml` metadata; `hooks/codex.json`. The `agents/` subagent files are Claude Code only; Codex workers follow `skills/istack-mode/worker.md` directly. |
+| Codex CLI / desktop | Portable `plugin.json` plus `.codex-plugin/plugin.json`; skills with `agents/openai.yaml` metadata; `hooks/codex.json`. The `agents/` subagent files are Claude Code only; Codex workers follow `skills/istack-mode/worker.md` directly, and the verifier's brief is in `skills/ambitious/references/milestones.md`. |
 | Any agent reading `SKILL.md` | `npx skills add Ilexpwh/istack`, or copy `skills/`. No hooks: restore the ledger with `pickup` and save with `handoff`. |
 | Standalone project install | `scripts/install.py --project DIR --host claude|codex [--hooks]` into `.claude/skills` or `.agents/skills`. |
 | Runtime | Python 3.10+; macOS and Linux; standard library only. |
@@ -16,7 +16,7 @@ Compatibility baseline checked on 2026-12-01. The implementation targets the doc
 | --- | --- | --- |
 | SessionStart, UserPromptSubmit | ledger | Restores the bound task's goal, state and run section after start or compaction; injects changes once. |
 | PostToolUse | ledger | Reminds the agent to checkpoint every N tool calls (default 20). |
-| PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state. |
+| PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state. On Stop, when the goal carries `- Keep going: N`, tells the agent to continue while tracker rows are open (bounded; see the ledger's command reference). |
 | UserPromptSubmit | guard | Blocks a prompt that contains a secret (set `ISTACK_GUARD_SECRETS=warn` to warn instead). |
 | PreToolUse (Bash) | guard | Denies `git reset --hard`, force-push (not `--force-with-lease`), `git clean -f`, bare `git stash`, `git checkout/restore .`, and literal secrets in commands. |
 
@@ -61,4 +61,4 @@ It found an existing unowned skill or a modified installed file. Preserve the cu
 
 ## Platform limits
 
-The hook commands and standalone installer use POSIX shell quoting and `python3`; Windows has not been validated. Hosts that do not support the required hook events can still use the skills and the ledger CLI manually. The package does not alter compaction thresholds, implement a token counter, provide a persistent autonomous loop, or train an SSSM.
+The hook commands and standalone installer use POSIX shell quoting and `python3`; Windows has not been validated. Hosts that do not support the required hook events can still use the skills and the ledger CLI manually. The package does not alter compaction thresholds, implement a token counter, rerun the agent by itself after a session ends, or train an SSSM. The opt-in keep-going guard is a bounded nudge inside a session; on Codex it follows the documented hook contract and has not yet been seen working there.

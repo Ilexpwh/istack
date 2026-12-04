@@ -6,6 +6,7 @@ Source: <brief path, minutes link or issue link>
 
 ## Constraints
 - Tier: T2 (team, non-production). Authority: <(you) | (profile) | (playbook default) | (recommended, no reply)>.
+- Playbook: <afk-run | feature | bug-fix | explore | personal-project | infra-change | meeting-to-shipped | ambitious>.
 - Won't do without you: deploy to production; change shared infrastructure; spend beyond <budget>; message anyone outside <team>; delete data; rewrite a shared branch's history. Authority: <source>.
 - Inventory limit: 6 (finished but unverified items before new work starts).
 - Source of truth, in order: live system, default branch, this ledger, docs, chat.

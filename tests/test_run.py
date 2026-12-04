@@ -46,6 +46,10 @@ class RunModeTests(unittest.TestCase):
     def run_dir(self):
         return self.root / ledger.STORE / "tasks/ratelimit/run"
 
+    def evidence(self, name="ok.md"):
+        (self.run_dir() / "evidence" / name).write_text("| Verdict | VERIFIED |\n")
+        return "evidence/" + name
+
     def test_new_item_needs_title_and_defaults_to_todo(self):
         with self.assertRaisesRegex(ledger.LedgerError, "title"):
             ledger.track(self.root, "ratelimit", "W1")
@@ -233,6 +237,99 @@ class RunModeTests(unittest.TestCase):
         complete("429 probe passed (https://example.com/ci/7); recorded in work/verify.txt")
         self.assertEqual(ledger.load_goal(self.root, "memory")[1]["status"], "complete")
 
+    def test_edges_hold_start_until_blockers_land(self):
+        ledger.track(self.root, "ratelimit", "W1", title="API")
+        ledger.track(self.root, "ratelimit", "W2", title="Client", blocked_by="W1")
+        with self.assertRaisesRegex(ledger.LedgerError, r"W2 waits on W1 \(todo\)"):
+            ledger.track(self.root, "ratelimit", "W2", state="doing")
+        ledger.track(self.root, "ratelimit", "W1", state="merged")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W2", state="doing")["state"], "doing")
+        ledger.track(self.root, "ratelimit", "W3", title="Docs")
+        ledger.track(self.root, "ratelimit", "W4", title="Site", blocked_by="W3")
+        ledger.track(self.root, "ratelimit", "W3", state="dropped", note="Folded into W4")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W4", state="doing")["state"], "doing")
+
+    def test_unknown_and_self_edges_are_ignored(self):
+        ledger.track(self.root, "ratelimit", "W2", title="Client", blocked_by="W9,W2")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W2", state="doing")["state"], "doing")
+
+    def test_new_row_in_doing_respects_edges_and_leaves_no_row(self):
+        ledger.track(self.root, "ratelimit", "W1", title="API")
+        with self.assertRaisesRegex(ledger.LedgerError, "W2 waits on W1"):
+            ledger.track(self.root, "ratelimit", "W2", title="Client", state="doing", blocked_by="W1")
+        self.assertNotIn("W2", json.loads((self.run_dir() / "tracker.json").read_text())["items"])
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W3", title="Docs", state="doing")["state"], "doing")
+
+    def test_reconcile_and_moving_back_are_never_held(self):
+        ledger.track(self.root, "ratelimit", "W1", title="API", state="doing")
+        ledger.track(self.root, "ratelimit", "W2", title="Client", blocked_by="W1")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W2", state="merged")["state"], "merged")
+        item = ledger.track(self.root, "ratelimit", "W2", state="doing", note="NOT VERIFIED: 500 on staging")
+        self.assertEqual(item["state"], "doing")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W2", owner="lead", note="Taken over")["owner"], "lead")
+
+    def test_blocked_row_cannot_start_until_blockers_land(self):
+        ledger.track(self.root, "ratelimit", "W1", title="API", state="doing")
+        ledger.track(self.root, "ratelimit", "W2", title="Client", blocked_by="W1")
+        ledger.track(self.root, "ratelimit", "W2", state="blocked", note="Waiting for W1")
+        with self.assertRaisesRegex(ledger.LedgerError, r"W2 waits on W1 \(doing\)"):
+            ledger.track(self.root, "ratelimit", "W2", state="doing")
+        ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence())
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W2", state="doing")["state"], "doing")
+        ledger.track(self.root, "ratelimit", "W5", title="Schema")
+        ledger.track(self.root, "ratelimit", "W6", title="Callers", blocked_by="W5")
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W6", state="doing", blocked_by="")["state"], "doing")
+
+    def test_parent_cannot_be_verified_with_open_children(self):
+        ledger.track(self.root, "ratelimit", "M1", title="Core loop", state="doing")
+        ledger.track(self.root, "ratelimit", "M1.W1-api", title="API", state="doing")
+        ledger.track(self.root, "ratelimit", "M1.W2-ui", title="UI")
+        ledger.track(self.root, "ratelimit", "M10", title="Not a child of M1")
+        with self.assertRaisesRegex(ledger.LedgerError, "M1 has unfinished children: M1.W1-api, M1.W2-ui"):
+            ledger.track(self.root, "ratelimit", "M1", state="verified", evidence=self.evidence())
+        ledger.track(self.root, "ratelimit", "M1.W1-api", state="verified", evidence=self.evidence())
+        ledger.track(self.root, "ratelimit", "M1.W2-ui", state="dropped", note="Cut from the cut-first list")
+        item = ledger.track(self.root, "ratelimit", "M1", state="verified", evidence=self.evidence())
+        self.assertEqual(item["state"], "verified")
+
+    def test_child_inherits_ancestor_blockers(self):
+        ledger.track(self.root, "ratelimit", "M0", title="Checks", state="doing")
+        ledger.track(self.root, "ratelimit", "M1", title="Core loop", blocked_by="M0")
+        ledger.track(self.root, "ratelimit", "M1.W1-api", title="API")
+        ledger.track(self.root, "ratelimit", "M1.W1-api.fix", title="Follow-up")
+        for ident in ("M1.W1-api", "M1.W1-api.fix"):
+            with self.assertRaisesRegex(ledger.LedgerError, ident + r" waits on M0 \(doing, via M1\)"):
+                ledger.track(self.root, "ratelimit", ident, state="doing")
+        with self.assertRaisesRegex(ledger.LedgerError, r"M1 waits on M0 \(doing\)"):
+            ledger.track(self.root, "ratelimit", "M1", state="doing")
+        ledger.track(self.root, "ratelimit", "M0", state="verified", evidence=self.evidence())
+        for ident in ("M1", "M1.W1-api", "M1.W1-api.fix"):
+            self.assertEqual(ledger.track(self.root, "ratelimit", ident, state="doing")["state"], "doing")
+
+    def test_reopened_child_keeps_completion_closed(self):
+        ledger.checkpoint(self.root, "ratelimit", STATE, 0)
+        ledger.track(self.root, "ratelimit", "M1", title="Core loop", state="doing")
+        ledger.track(self.root, "ratelimit", "M1.W1", title="API", state="doing")
+        ledger.track(self.root, "ratelimit", "M1.W1", state="verified", evidence=self.evidence())
+        ledger.track(self.root, "ratelimit", "M1", state="verified", evidence=self.evidence())
+        ledger.track(self.root, "ratelimit", "M1.W1", state="doing", note="Regression on staging")
+        with self.assertRaisesRegex(ledger.LedgerError, "not finished: M1.W1"):
+            ledger.set_status(self.root, "ratelimit", "complete", "",
+                              {"AC1": {"result": "pass", "evidence": "evidence/ok.md"}})
+
+    def test_dotted_id_without_parent_row_is_plain(self):
+        ledger.track(self.root, "ratelimit", "v1.2", title="Release", state="doing")
+        item = ledger.track(self.root, "ratelimit", "v1.2", state="verified", evidence=self.evidence())
+        self.assertEqual(item["state"], "verified")
+
+    def test_tracker_written_by_0_4_0_still_works(self):
+        ledger.track(self.root, "ratelimit", "W1", title="API")
+        path = self.run_dir() / "tracker.json"
+        tracker = json.loads(path.read_text())
+        tracker["items"]["OLD"] = {"id": "OLD", "title": "Row with no edge field", "state": "todo", "history": []}
+        path.write_text(json.dumps(tracker))
+        self.assertEqual(ledger.track(self.root, "ratelimit", "OLD", state="doing")["state"], "doing")
+
     def test_summary_lists_next_actions_from_state(self):
         ledger.checkpoint(self.root, "ratelimit", STATE, 0)
         ledger.track(self.root, "ratelimit", "W1", title="Limiter")
@@ -253,9 +350,13 @@ class RunModeTests(unittest.TestCase):
         result = cli("summary", "--task", "ratelimit")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("# Summary: ratelimit"))
+        cli("track", "--task", "ratelimit", "--id", "W2", "--title", "Client", "--blocked-by", "W1")
+        result = cli("track", "--task", "ratelimit", "--id", "W2", "--state", "doing")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("W2 waits on W1 (doing)", result.stderr)
         result = cli("metrics", "--task", "ratelimit")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["states"], {"doing": 1})
+        self.assertEqual(json.loads(result.stdout)["states"], {"todo": 1, "doing": 1})
         result = cli("impossible")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("None yet.", result.stdout)

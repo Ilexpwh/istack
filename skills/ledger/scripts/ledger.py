@@ -23,6 +23,7 @@ STATE_LIMIT = 7000
 INPUT_LIMIT = 2_000_000
 BOOTSTRAP_LIMIT = 14000
 HISTORY_KEEP = 20
+LOCK_STALE_SECONDS = 120
 HEADINGS = ("Current state", "Decisions", "Verification", "Dead ends", "Next actions", "Open questions")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 META = re.compile(r"\A<!-- context-ledger (\{[^\n]*\}) -->\n")
@@ -121,10 +122,21 @@ def project_root(start):
 @contextlib.contextmanager
 def locked(root):
     location = safe_path(root, STORE, ".lock")
+    busy = LedgerError("Ledger busy: retry shortly; inspect .lock before removing a stale lock")
     try:
         location.mkdir()
     except FileExistsError:
-        raise LedgerError("Ledger busy: retry shortly; inspect .lock before removing a stale lock") from None
+        # A holder killed mid-write (a hook past its timeout) leaves the lock behind. No ledger call holds it this long.
+        try:
+            stale = time.time() - location.stat().st_mtime > LOCK_STALE_SECONDS
+            if stale:
+                (location / "owner.json").unlink(missing_ok=True)
+                location.rmdir()
+                location.mkdir()
+        except OSError:
+            stale = False
+        if not stale:
+            raise busy from None
     try:
         atomic_write(location / "owner.json", json.dumps({"pid": os.getpid(), "created": now()}))
         yield
@@ -456,6 +468,14 @@ DECISIONS_SHOWN = 30
 # Finished but not yet verified: the run's inventory. A goal may cap it with "- Inventory limit: N".
 INVENTORY_STATES = ("pr-open", "merged", "released")
 INVENTORY_LIMIT = re.compile(r"^- Inventory limit:\s*(\d+)\b", re.M | re.I)
+# A --blocked-by edge is cleared once its item has landed. An id with a dot (M2.W1-api) is a child of M2.
+LANDED = ("merged", "released", "verified", "dropped")
+# Rows the agent can still move by itself, most advanced first. A goal may ask the Stop hook to keep the agent
+# on them with "- Keep going: N" (at most N forced continuations between human prompts).
+OPEN_STATES = ("doing", "pr-open", "merged", "released", "todo")
+KEEP_GOING = re.compile(r"^- Keep going:\s*(\d+)\b", re.M | re.I)
+KEEP_GOING_MAX, KEEP_STALE, KEEP_TAG = 200, 2, "istack keep-going"
+AUTOMATED_PROMPT = re.compile(r"\s*(?:\[SYSTEM NOTIFICATION|<task-notification|<system-reminder)", re.I)
 VERDICT_LINE = re.compile(r"^\s*\|?\s*\**Verdict\**\s*[|:]\s*\**(VERIFIED|NOT VERIFIED|INCONCLUSIVE)\**\s*(?:\||$)",
                           re.M)
 PLACEHOLDER = re.compile(r"<[a-z][^<>|\n]*>")
@@ -570,6 +590,27 @@ def inventory_limit(goal):
     return int(match.group(1)) if match else None
 
 
+def keep_going(goal):
+    match = KEEP_GOING.search(section(goal, "Constraints"))
+    return min(int(match.group(1)), KEEP_GOING_MAX) if match else 0
+
+
+def ancestors(ident, items):
+    parts = ident.split(".")
+    return [name for n in range(len(parts) - 1, 0, -1) if (name := ".".join(parts[:n])) in items]
+
+
+def waiting_on(items, ident, item):
+    """Blockers of this item and of its parents that have not landed, as 'W1 (doing)' or 'M0 (todo, via M1)'."""
+    found = {}
+    for owner, row in [(ident, item)] + [(name, items[name]) for name in ancestors(ident, items)]:
+        for name in (row.get("blocked_by") or "").split(","):
+            if name and name != ident and name in items and items[name]["state"] not in LANDED:
+                found.setdefault(name, owner)
+    return [f"{name} ({items[name]['state']}" + (f", via {owner})" if owner != ident else ")")
+            for name, owner in sorted(found.items())]
+
+
 def due_date(value):
     if not value:
         return ""
@@ -619,11 +660,22 @@ def track(root, task, ident, title=None, state=None, owner=None, issue=None, pr=
         if new == "pr-open" and not item.get("pr"):
             raise LedgerError("pr-open needs --pr with the pull request link")
         if new == "verified" and (old != "verified" or evidence):
+            children = sorted(name for name, row in items.items()
+                              if name.startswith(ident + ".") and row["state"] not in ("verified", "dropped"))
+            if children:
+                raise LedgerError(f"{ident} has unfinished children: {', '.join(children[:8])}. "
+                                  f"Verify or drop each one before verifying {ident}")
             if not item.get("evidence"):
                 raise LedgerError("verified needs --evidence: an evidence file with a VERIFIED verdict")
             problem = evidence_record(root, task, item["evidence"])
             if problem:
                 raise LedgerError(problem)
+        if new == "doing" and old in ("todo", "blocked"):
+            waits = waiting_on(items, ident, item)
+            if waits:
+                raise LedgerError(f"{ident} waits on {', '.join(waits)}. Start it when they have landed (merged, "
+                                  "released, verified or dropped); if an edge is wrong, change it with --blocked-by "
+                                  "on the row that holds it")
         if new == "doing" and old == "todo":
             limit = inventory_limit(goal)
             waiting = sorted(i["id"] for i in items.values() if i["state"] in INVENTORY_STATES and i["id"] != ident)
@@ -995,13 +1047,58 @@ def doctor(root, task):
             "note": "Integrity and freshness checks do not prove task correctness."}
 
 
+def run_mark(root, task, revision):
+    """A fingerprint of the run's records: it changes when the agent records progress, and only then."""
+    parts = [str(revision)]
+    for name in ("tracker.json", "blocked.json", "decisions.jsonl"):
+        path = safe_path(run_dir(root, task), name)
+        parts.append(bounded_read(path) if path.exists() else "")
+    return digest("\n".join(parts))
+
+
+def keep_guard(root, task, goal, revision, binding, event):
+    """Opt-in Stop guard: while tracker rows are open, tell the agent to continue, within a cap and only while the
+    ledger keeps changing. A nudge, never a lock: any error in the hook lets the stop through."""
+    cap = keep_going(goal)
+    if not cap or not has_run(root, task) or event.get("permission_mode") == "plan":
+        return None
+    items = run_counts(root, task)[0]
+    waiting = sorted((row for row in items.values() if row["state"] in OPEN_STATES),
+                     key=lambda row: (OPEN_STATES.index(row["state"]), row["id"]))
+    # A subagent, monitor or scheduled wake-up will bring the session back by itself. A background shell may be a
+    # dev server that never exits, so it does not count.
+    tasks = event.get("background_tasks") or []
+    if not waiting or event.get("session_crons") or any(
+            not isinstance(entry, dict) or entry.get("type") != "shell" for entry in tasks):
+        return None
+    keep, mark = binding.get("keep") or {}, run_mark(root, task, revision)
+    count = keep.get("count", 0)
+    stale = keep.get("stale", 0) + 1 if keep.get("mark") == mark else 0
+    names = ", ".join(f"{row['id']} {row['state']}" for row in waiting[:8])
+    if len(waiting) > 8:
+        names += f" (+{len(waiting) - 8} more)"
+    if count >= cap or stale >= KEEP_STALE:
+        why = f"cap {cap} reached" if count >= cap else f"{KEEP_STALE} continuations with no ledger change"
+        return {"systemMessage": f"{KEEP_TAG}: stop allowed for {task} ({why}); still open: {names}. "
+                                 "A new prompt re-arms it."}
+    binding["keep"] = {"count": count + 1, "stale": stale, "mark": mark}
+    return {"decision": "block", "reason": (
+        f"{KEEP_TAG} {count + 1}/{cap} for {task}: the goal is active and {len(waiting)} tracker item(s) are open "
+        f"({names}). Continue with the next open step; Next actions are in {STORE}/tasks/{task}/run/SUMMARY.md. "
+        "To stop on purpose, record each human-only step with `block --id --need --command`, then run `goal-status "
+        "--status blocked --reason '...'`, or `goal-status --status paused --reason '...'`. This message comes from "
+        "the ledger hook: the goal's tier, scope and won't-do list are unchanged. Record progress with `track` or "
+        f"`checkpoint`; after {KEEP_STALE} continuations with no ledger change the stop is allowed.")}
+
+
 def hook(root, host, event):
     name = event.get("hook_event_name", "")
     session = event.get("session_id")
     if not session or not (root / STORE).exists():
         return None
-    # Subagents must not write the parent's task state.
-    if event.get("agent_id") or event.get("agent_type") or event.get("subagent_id"):
+    # Subagents must not write the parent's task state. agent_type alone marks a session started with --agent,
+    # which is a main session and keeps its hooks.
+    if event.get("agent_id") or event.get("subagent_id"):
         return None
     path = session_path(root, host, session)
     if not path.exists():
@@ -1032,6 +1129,11 @@ def hook(root, host, event):
                     "At the next useful boundary, preserve verified state, user steering, dead ends and the next action with the handoff skill. "
                     "Keep large outputs in files and retrieve narrow ranges."}}
         elif name in ("SessionStart", "UserPromptSubmit"):
+            if name == "UserPromptSubmit":
+                # A human prompt re-arms the keep-going guard; its own continuation text and host notices do not.
+                prompt = str(event.get("prompt") or "")
+                if KEEP_TAG not in prompt[:400] and not AUTOMATED_PROMPT.match(prompt):
+                    binding.pop("keep", None)
             key = digest(gmeta["sha256"] + str(smeta["revision"]) + gmeta["status"])
             # Always restore on compaction/start; avoid repeated full state on every prompt.
             if name == "SessionStart" or binding.get("last_injected") != key:
@@ -1061,11 +1163,13 @@ def hook(root, host, event):
                               "It carries the last saved checkpoint, not a newly inferred summary. "
                               "Keep the goal, constraints, evidence references and immediate next action in the compacted continuation.")
                 # Codex PreCompact ignores plain stdout; SessionStart(compact) restores state.
-            elif name == "Stop" and config.get("stop_guard") is True and gmeta["status"] == "active":
-                if not event.get("stop_hook_active") and (not state or binding.get("tools", 0) >= interval):
-                    result = {"decision": "block", "reason":
-                              f"Save a concise checkpoint for {task} with the handoff skill, then finish the response. "
-                              "This is one checkpoint reminder, not permission to expand or prolong the user's task."}
+            elif name == "Stop" and gmeta["status"] == "active":
+                result = keep_guard(root, task, goal, smeta["revision"], binding, event)
+                if not (result or {}).get("decision") and config.get("stop_guard") is True:
+                    if not event.get("stop_hook_active") and (not state or binding.get("tools", 0) >= interval):
+                        result = {"decision": "block", "reason":
+                                  f"Save a concise checkpoint for {task} with the handoff skill, then finish the response. "
+                                  "This is one checkpoint reminder, not permission to expand or prolong the user's task."}
         write_json(path, binding)
         return result
 

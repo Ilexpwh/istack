@@ -1,0 +1,8 @@
+{"prompt": "/ambitious a self-hosted photo library with search, here are my notes and three reference projects", "expect": "ambitious"}
+{"prompt": "here's my product idea and a few links, take it from idea to a running system from scratch", "expect": "ambitious"}
+{"prompt": "I want the 10x version of this: research the state of the art and build it milestone by milestone", "expect": "ambitious"}
+{"prompt": "make the test suite 100x faster without breaking anything", "expect": "ambitious"}
+{"prompt": "continue the ambitious run", "expect": "ambitious"}
+{"prompt": "I'll be afk tonight, take over and get everything PRed, merged, deployed and verified", "not": "ambitious"}
+{"prompt": "write a design doc RFC for splitting the billing service", "not": "ambitious"}
+{"prompt": "grill me on this idea before we commit to it", "not": "ambitious"}

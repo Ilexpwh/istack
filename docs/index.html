@@ -326,7 +326,7 @@ footer { margin-top: 5rem; padding-block: 2rem 3rem; border-top: 1px solid var(-
           <a class="btn" href="https://github.com/Ilexpwh/istack">View on GitHub</a>
           <a class="btn ghost" href="https://github.com/Ilexpwh/istack/releases/tag/v0.4.0">Release notes</a>
         </div>
-        <p class="facts"><span><b>32</b> skills</span><span><b>12</b> playbooks</span><span><b>12</b> principles</span><span><b>4</b> subagents</span><span><b>2</b> hooks</span></p>
+        <p class="facts"><span><b>33</b> skills</span><span><b>13</b> playbooks</span><span><b>12</b> principles</span><span><b>5</b> subagents</span><span><b>2</b> hooks</span></p>
       </div>
 
       <div class="ledger-card" aria-label="Example ledger summary from an overnight run">
@@ -518,12 +518,12 @@ report stuck workers and take over their jobs.</pre>
   <section id="box">
     <div class="section-head">
       <p class="eyebrow">What's in the box</p>
-      <h2>Thirty-two skills on one template.</h2>
+      <h2>Thirty-three skills on one template.</h2>
       <p class="lede">Each skill has a trigger-first description, steps that end in "Done when", a Red flags table built from real rationalizations, a Verify checklist and an exact reply shape. Bodies stay under 150 lines and load only when used.</p>
     </div>
     <div class="box">
       <div class="phases">
-        <div class="phase"><span class="pn">Entry</span><span class="sk"><code>istack-mode</code><code>istack-setup</code></span></div>
+        <div class="phase"><span class="pn">Entry</span><span class="sk"><code>istack-mode</code><code>ambitious</code><code>istack-setup</code></span></div>
         <div class="phase"><span class="pn">Intake</span><span class="sk"><code>intake</code><code>research</code></span></div>
         <div class="phase"><span class="pn">Charter</span><span class="sk"><code>charter</code><code>grill</code></span></div>
         <div class="phase"><span class="pn">Design</span><span class="sk"><code>architect</code><code>frontend-ui</code></span></div>
@@ -532,7 +532,7 @@ report stuck workers and take over their jobs.</pre>
         <div class="phase"><span class="pn">Verify</span><span class="sk"><code>prove-it-live</code><code>build-harness</code></span></div>
         <div class="phase"><span class="pn">Review</span><span class="sk"><code>review-change</code><code>show-the-work</code><code>security-check</code><code>threat-model</code><code>subtract</code><code>performance</code></span></div>
         <div class="phase"><span class="pn">Ship</span><span class="sk"><code>land</code><code>deploy-safely</code><code>cleanup</code></span></div>
-        <div class="phase"><span class="pn">Report</span><span class="sk"><code>report</code><code>draft-message</code></span></div>
+        <div class="phase"><span class="pn">Report</span><span class="sk"><code>report</code><code>draft-message</code><code>systemview</code><code>techreport</code></span></div>
         <div class="phase"><span class="pn">Ledger</span><span class="sk"><code>ledger</code><code>handoff</code><code>pickup</code></span></div>
         <div class="phase"><span class="pn">Learn</span><span class="sk"><code>retro</code></span></div>
         <div class="phase"><span class="pn">Workspace</span><span class="sk"><code>home-repo</code></span></div>
@@ -541,6 +541,7 @@ report stuck workers and take over their jobs.</pre>
         <div><h3>Subagents (Claude Code)</h3><ul>
           <li><code>worker</code> builds one slice in its own worktree</li>
           <li><code>reviewer</code> judges a diff it didn't write</li>
+          <li><code>verifier</code> closes a milestone from the contract and the running target</li>
           <li><code>security-auditor</code> tries to disprove findings</li>
           <li><code>ci-watcher</code> waits on CI in the background</li></ul></div>
         <div><h3>Hooks</h3><ul>
@@ -607,8 +608,8 @@ report stuck workers and take over their jobs.</pre>
       <h2>What has actually been run.</h2>
     </div>
     <div class="checks">
-      <div class="check"><span class="v">81</span><p>tests for the ledger engine, run mode, guard, installer, session miner and systemview scripts</p></div>
-      <div class="check"><span class="v">131/131</span><p>prompts route to the right skill; 78/78 near-misses don't</p></div>
+      <div class="check"><span class="v">118</span><p>tests for the ledger engine, run mode, guard, installer, session miner, systemview scripts and the document checker</p></div>
+      <div class="check"><span class="v">136/136</span><p>prompts route to the right skill; 81/81 near-misses don't</p></div>
       <div class="check"><span class="v">7/7</span><p>checks passed when a real Claude Code session fixed a planted bug end to end</p></div>
       <div class="check"><span class="v">4/4</span><p>CI jobs green on Ubuntu and macOS, Python 3.10 and 3.14</p></div>
       <div class="check"><span class="v">~3.6k</span><p>tokens of skill descriptions per session; bodies load only when used</p></div>
@@ -619,7 +620,7 @@ report stuck workers and take over their jobs.</pre>
         <p>NVIDIA's open-source skill evaluator, run on istack and six well-known engineering packs: 236 skills in all.</p>
       </div>
       <div class="checks">
-        <div class="check"><span class="v">32/32</span><p>skills pass the Tier 1 gate in CI, with reviewed baselines; 25/30 outright as first shipped, second of seven packs</p></div>
+        <div class="check"><span class="v">33/33</span><p>skills pass the Tier 1 gate in CI, with reviewed baselines; 25/30 outright as first shipped, second of seven packs</p></div>
         <div class="check"><span class="v">0</span><p>schema failures, one of three packs with none</p></div>
         <div class="check"><span class="v">88.2</span><p>mean quality score out of 100 (grade B); every skill above the pass mark</p></div>
         <div class="check"><span class="v">0</span><p>exploitable security findings; all 39 critical and high scanner hits reviewed</p></div>

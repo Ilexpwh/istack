@@ -2,6 +2,12 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-05: ambitious
+- **Input:** the maintainer's request for a slash skill that drives a big goal by itself, with a long example prompt (kept private; paraphrased in E32) and a post on prompts that "feel a little delusional". Read for it: first-hand write-ups of long autonomous builds (Anthropic, Cursor, OpenAI, Geoffrey Huntley, Steve Yegge, Simon Willison, Felix Rieseberg, METR), pstack, agent-skills and the Cursor team kit at pinned commits, the spec-driven methods (spec-kit, Kiro, BMAD, superpowers, GSD, OpenSpec) and document formats, and both hosts' hook and subagent docs. Two independent reviews of the first design.
+- **Accepted:** the `ambitious` skill with a document checker and the `verifier` subagent (E32); enforced edges, parent and child rows, the opt-in keep-going guard and the `- Playbook:` goal line (E33); two hook fixes (E34).
+- **Narrowed:** [planning-documents](../.out-of-scope/planning-documents.md), for builds that start from an idea. The first design was cut by a subtract review: no separate brief file, no scaffold script, no gate rows, no research subagent, and three references instead of five, because existing skills already hold those rules.
+- **Rejected:** a headless runner that reruns the agent until done (it spends tokens with nobody watching; `/ambitious continue` resumes instead); the per-phase human approvals of spec-driven tools (they stall a hands-off run; recommendations are logged and human-only steps are blocked); a spend meter (the pack cannot count tokens); keep-going on by default (silence must not widen authority, E31).
+
 ## 2026-12-04: validated ambition
 - **Input:** Addy Osmani's essay "Your Ambition is your Agent's Bottleneck" (2026-12-02), and an outside review of 0.3.0 by Codex that compared the pack with it. Both were read in full; the review's six suggestions were checked against the code, and its four evidence-gate cases were reproduced in a temporary ledger.
 - **Accepted:** the evidence gate now reads the evidence record (E27); checks before code and a verify class per criterion (E28); an inventory limit and `ledger metrics` (E29); the `explore` playbook, keep-or-kill criteria with `track --due`, `ledger impossible` and the divide-by-30 ambition pass (E30); silence never widens authority (E31). The analysis is a `techreport` analyse page.

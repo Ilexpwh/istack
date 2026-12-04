@@ -12,7 +12,7 @@ One verdict per claim (`VERIFIED`, `NOT VERIFIED` or `INCONCLUSIVE`) from checks
 ## When to use
 - A change is released and its tracker row needs to reach `verified`.
 - The user asks "did it fix it?", "is it working on staging?", "prove it".
-- The whole outcome's Definition of Done needs checking at the end of a run.
+- A milestone's exit check or the whole outcome's Definition of Done needs checking. The agent that built it gives no verdict there: a fresh one runs this skill from the contract and the target alone (the `verifier` subagent in Claude Code, a new agent in Codex) (`check-the-claim`).
 
 **Not for:** unit or integration tests (`tdd`), building the driver for a CLI, TUI or UI (`build-harness`, then come back here), or a speed claim that needs a benchmark (`performance` measures, this skill records the verdict on the target).
 

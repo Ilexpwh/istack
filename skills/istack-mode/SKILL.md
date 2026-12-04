@@ -31,6 +31,7 @@ Turn a request into a playbook, run it to a verified outcome, and keep the ledge
    | A bug report, stack trace, failing check, "broken" | `playbooks/bug-fix.md` |
    | A new capability with acceptance criteria | `playbooks/feature.md` |
    | "try a few versions", "prototype", "experiment", "which approach works better", keep or kill by a date | `playbooks/explore.md` |
+   | A product or project idea to build from scratch, "10x", "100x", "moonshot", a whole-codebase transformation with a number in it | `../ambitious/SKILL.md` (a skill; its Steps are the playbook) |
    | A PR or diff to review, "show me the work" | `playbooks/review-a-pr.md` |
    | "research", "with authority", "compare", "what do others do" | `playbooks/research.md` |
    | A personal or prototype repo, "don't push" | `playbooks/personal-project.md` |
@@ -40,7 +41,7 @@ Turn a request into a playbook, run it to a verified outcome, and keep the ledge
 
    *Done when:* one playbook is named.
 3. **Copy the playbook into the todo list.** Copy its steps verbatim, one todo per step. Don't merge, skip or reorder steps; if a step doesn't apply, mark it done with the reason. *Done when:* the todo list mirrors the playbook.
-4. **Set the stake tier.** Use the tier from the charter, else the playbook default, else the profile default. Read `principles/autonomy-by-stakes.md`. *Done when:* the tier and its "won't do without you" list are written in the ledger goal.
+4. **Set the stake tier.** Use the tier from the charter, else the playbook default, else the profile default. Read `principles/autonomy-by-stakes.md`. *Done when:* the tier, its "won't do without you" list and the playbook's name (`- Playbook: <name>`) are written in the ledger goal.
 5. **Run the steps.** Each step names a sibling skill; read `../<skill>/SKILL.md` and follow it. Subagents must read `worker.md` first (`../fan-out/SKILL.md` explains briefs). Checkpoint the ledger after every milestone. *Done when:* every todo is done or recorded as blocked with an exact human step.
 6. **Cite principles.** When a principle changes a decision, name it and the choice it changed. Cite only principles you read this session from `principles/`. *Done when:* the reply lists them.
 

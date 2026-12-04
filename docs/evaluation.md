@@ -13,7 +13,7 @@ Every skill ships at least three prompts that should route to it and two close-s
 
 ## Ledger engine: deterministic coverage
 
-The automated suite checks observable mechanics: task and host isolation, revision conflicts, goal drift, explicit repair, evidence requirements, bounded reads, ignored files, hook output contracts, one-shot Stop behavior, generated manifests and install/uninstall preservation.
+The automated suite checks observable mechanics: task and host isolation, revision conflicts, goal drift, explicit repair, evidence requirements, bounded reads, ignored files, hook output contracts, one-shot Stop behavior, the keep-going guard's cap and no-progress exit, enforced edges and parent rows, stale-lock recovery, generated manifests and install/uninstall preservation.
 
 The file-only recovery fixture starts with a goal and checkpoint, runs a PreCompact event, then binds another host/session and runs SessionStart. It checks that the objective, constraints, unresolved verification, failed approach and next step survive without a transcript. This is a protocol test, not an LLM performance evaluation.
 

@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "istack",
         "shortDescription": "Delegate outcomes; done means seen working",
-        "longDescription": "A methodology pack for coding agents, for when you hand over a whole outcome. A router picks one of 12 playbooks, 30 skills cover intake to release, and a local ledger keeps the goal, tracker, decisions and evidence through compactions and handoffs.",
+        "longDescription": "A methodology pack for coding agents, for when you hand over a whole outcome. A router picks one of 13 playbooks, 33 skills cover idea to release, and a local ledger keeps the goal, tracker, decisions and evidence through compactions and handoffs.",
         "developerName": "Ilexpwh",
         "category": "Productivity",
         "capabilities": [

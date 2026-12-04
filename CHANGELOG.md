@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+`/ambitious`: a big goal from idea to a verified, running system, with engine gates that hold the order of work.
+
+- Skill: `ambitious` (user-invoked) raises a short goal to the hardest version that can be checked, runs one charter round, researches prior art, writes a small document set in the project's `docs/` (a PRD that opens with the brief, research, architecture, ADRs, a roadmap), builds the checks and a walking skeleton first, then builds each milestone with the `feature` playbook and closes it with a fresh verifier. `scripts/check_docs.py` checks the documents in three stages (`brief`, `plan`, `done`). 33 skills.
+- Subagent: `verifier`, a fresh-context judge that reads the contract and the running target, never the builder's account. 5 subagents.
+- **Breaking, ledger:** `--blocked-by` edges are enforced. `todo → doing` and `blocked → doing` refuse while a blocker has not landed (`merged`, `released`, `verified` or `dropped`). Upgrading: land the blocker first, or clear a wrong edge with `--blocked-by ''`. With local commits only, record the merge into your integration branch as `merged`.
+- Ledger: an id with a dot (`M2.W1-api`) is a child of `M2`; a parent cannot be `verified` while a child is open, and a child inherits its parents' edges. `- Keep going: N` in a goal's constraints lets the Stop hook keep the agent on open tracker rows, within N forced continuations between human prompts and only while the ledger keeps changing. A lock older than two minutes is treated as stale.
+- Fix, ledger: the hooks no longer switch off for a whole session started with an agent flag.
+- Goal format: `- Playbook: <name>` in the goal's constraints; `pickup` reads it to resume, and the router and `charter` write it.
+- Skills: `research` subagents write notes to a file and reply in at most 15 cited lines. `prove-it-live` hands a milestone or whole-outcome verdict to an agent that did not build it. `plan-slices` prefixes slice ids with the milestone. `pause-safely` and `steer` set the goal's status.
+
 ## 0.4.0 — 2026-12-04
 
 Validated ambition: more work per run only as fast as the checks keep up, after Addy Osmani's "Your Ambition is your Agent's Bottleneck" and an outside review.

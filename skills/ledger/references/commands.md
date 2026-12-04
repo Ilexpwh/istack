@@ -94,6 +94,8 @@ Tracker states: `todo → doing → pr-open → merged → released → verified
 Where working files go: before a task exists, drafts (intake briefs, research briefs, goal drafts) go in `work/` at the workspace root, which is git-ignored. After `init`, they go in the task's `run/` folder: `run/issues/<ID>.md`, `run/briefs/<worker>.md`, `run/messages/<slug>.md`, `run/evidence/`, and design notes as `run/design-<slug>.md`.
 
 - `pr-open` needs `--pr`. `verified` needs `--evidence`: a text record under `run/`, the task folder or the project with a `Verdict` line (`| Verdict | VERIFIED |` or `Verdict: VERIFIED`), every Verdict `VERIFIED` and no `<...>` placeholder left in its table or headings. A URL alone, an empty file, a missing Verdict, or `NOT VERIFIED` / `INCONCLUSIVE` is refused; link URLs and screenshots from inside the record.
+- Edges are enforced at the start. `todo → doing` and `blocked → doing` refuse while a `--blocked-by` item has not landed, which means `merged`, `released`, `verified` or `dropped`. Ids that are not in the tracker are ignored. Recording a later state you found live, and moving back after a regression, are never held. With local commits only (T1), record the merge into your integration branch as `merged`, or verify the item, so its dependents can start.
+- An id with a dot is a child of the row named before the dot, when that row exists: `M2.W1-api` belongs to `M2`. A parent cannot move to `verified` while a child is not `verified` or `dropped`, and a child inherits its parents' edges. Reopening a child under a verified parent is allowed; completion then refuses until it is finished.
 - `--due YYYY-MM-DD` dates an item: it should be `verified` (kept) or `dropped` (killed) by then. `--due ''` clears it. Overdue items appear in `SUMMARY.md`.
 - A goal constraint `- Inventory limit: N` makes `todo → doing` refuse while N items sit in `pr-open`, `merged` or `released`. Moving back to `doing` after a regression is never held.
 - `metrics --task TASK` prints inventory, rework (items that moved backwards over items that reached `pr-open`), `Revert "` commits since the run began (when the root is a git repository), hours human-only steps waited, and dated items decided on time.
@@ -113,6 +115,19 @@ Where working files go: before a task exists, drafts (intake briefs, research br
 
 The interval is clamped to 5–200. `stop_guard: true` permits one checkpoint reminder on Stop when due, bounded by the host's `stop_hook_active` signal. It does not force goal completion. Leave it false when turn extension is undesirable.
 
+### Keep going
+
+A goal opts in with one Constraints line, `- Keep going: N` (N up to 200). It is the user's to grant: write it only on their own words, never on an unanswered recommendation. While it is there, the Stop hook tells the agent to continue when all of these hold:
+
+- the goal is `active` and a tracker item is still open (`todo`, `doing`, `pr-open`, `merged` or `released`);
+- the host reports no subagent, monitor or scheduled wake-up that will bring the session back (a background shell does not count, because a dev server never exits);
+- fewer than N forced continuations since the last human prompt;
+- the tracker, the blocked list, the decisions or the checkpoint changed during the last two forced continuations.
+
+To stop on purpose, record each human-only step with `block`, then run `goal-status --status blocked --reason '...'` or `--status paused --reason '...'`. A user interrupt never reaches the hook. In plan mode the guard is off.
+
+Limits. It is a bounded nudge, not a lock: a hook error, a timeout or a busy lock lets the stop through, and nothing fires after an API error or a usage limit, or on an install without hooks. The session bound to the task is the run's driver, so any prompt in it re-arms the count. On Claude Code a finished background worker may re-arm it too. Codex reports no in-flight work, so a lead that ends its turn while workers run is told to continue, at most twice without a ledger change. The guard follows Codex's documented hook contract and has not yet been seen working there.
+
 ## Explicit repair
 
 If a goal or state hash fails, preserve the damaged files before attempting repair. Recover the last valid body from a handoff/history record and reconcile it against the current user request. Use the recorded revision in goal.json or STATE.md metadata, not a guessed revision:
@@ -122,4 +137,4 @@ python3 -I "$LEDGER" repair --task checkout-fix --kind goal --from-file /path/to
 python3 -I "$LEDGER" repair --task checkout-fix --kind state --from-file /path/to/reconciled-state.md --expected-revision 3 --reason 'Reconciled with the working files and verification output'
 ```
 
-Repair saves the damaged original in history and increments the revision. If STATE.md metadata is missing, restore it from a trusted backup first. Never conceal a mismatch by directly editing hashes. A killed writer can leave `.context-ledger/.lock`; inspect owner.json and confirm that the process is gone before removing that stale lock directory. Do not delete a live writer's lock.
+Repair saves the damaged original in history and increments the revision. If STATE.md metadata is missing, restore it from a trusted backup first. Never conceal a mismatch by directly editing hashes. A killed writer can leave `.context-ledger/.lock`. The next ledger call breaks a lock older than two minutes by itself, because no call holds it that long. To clear a younger one by hand, inspect owner.json and confirm that the process is gone first. Do not delete a live writer's lock.

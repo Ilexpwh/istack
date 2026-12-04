@@ -57,7 +57,17 @@ The router picks the `bug-fix` playbook, writes a charter into the ledger, repro
 - `/pickup` in a new session reconnects to the ledger and reconciles it with git and CI.
 - The summary lives at `.context-ledger/tasks/<task>/run/SUMMARY.md`.
 
-## 5. When something keeps going wrong
+## 5. Hand over something big
+
+For a goal that starts from an idea, or the 10x version of something you can measure:
+
+```
+/ambitious a bookmark service that finds anything I saved by what it was about. Notes are in notes.md and I like these three projects: <links>. Keep going while I'm away.
+```
+
+It writes a brief with the goal as you stated it, a bigger version, and the hardest version it can check, then asks one round of questions. After that it researches prior art, writes a short PRD, architecture and roadmap under `docs/`, builds the checks and a walking skeleton first, and builds one milestone at a time. A fresh verifier closes each milestone. "Keep going" in your own words turns on the ledger's stop guard for that run; `/ambitious continue` resumes it in a new session.
+
+## 6. When something keeps going wrong
 
 ```
 /retro

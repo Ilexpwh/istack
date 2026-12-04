@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 32 skills, 13 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
+  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 33 skills, 13 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
 </picture>
 
 <p align="center">
@@ -8,13 +8,13 @@
   <img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
-  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-32%2F32%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 32 of 32 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-131%2F131-2B4FC6" alt="routing evals 131 of 131"></a>
+  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-33%2F33%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 33 of 33 skills"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-136%2F136-2B4FC6" alt="routing evals 136 of 136"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
-It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 13 playbooks, 32 skills, a ledger engine and two hooks, for Claude Code and Codex.
+It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 13 playbooks, 33 skills, a ledger engine and two hooks, for Claude Code and Codex.
 
 ```
 /istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
@@ -105,11 +105,11 @@ Autonomy is set per outcome, in the charter, not globally.
 
 ## Skills
 
-Thirty-two skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
+Thirty-three skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
 
 | Phase | Skills |
 |---|---|
-| Entry | [`istack-mode`](skills/istack-mode/SKILL.md) · [`istack-setup`](skills/istack-setup/SKILL.md) |
+| Entry | [`istack-mode`](skills/istack-mode/SKILL.md) · [`ambitious`](skills/ambitious/SKILL.md) · [`istack-setup`](skills/istack-setup/SKILL.md) |
 | Intake | [`intake`](skills/intake/SKILL.md) · [`research`](skills/research/SKILL.md) |
 | Charter | [`charter`](skills/charter/SKILL.md) · [`grill`](skills/grill/SKILL.md) |
 | Design | [`architect`](skills/architect/SKILL.md) · [`frontend-ui`](skills/frontend-ui/SKILL.md) |
@@ -125,7 +125,7 @@ Thirty-two skills by lifecycle phase. Full catalog with descriptions: [docs/skil
 
 Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a trigger-first description, When to use / Not for, steps that each end in *Done when*, a Red flags table drawn from real runs, a Verify checklist, and an exact Reply shape.
 
-**Subagents** (Claude Code): [`worker`](agents/worker.md), [`reviewer`](agents/reviewer.md), [`security-auditor`](agents/security-auditor.md), [`ci-watcher`](agents/ci-watcher.md).
+**Subagents** (Claude Code): [`worker`](agents/worker.md), [`reviewer`](agents/reviewer.md), [`verifier`](agents/verifier.md), [`security-auditor`](agents/security-auditor.md), [`ci-watcher`](agents/ci-watcher.md).
 
 ## Playbooks
 
@@ -142,6 +142,8 @@ Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a tri
 | [personal-project](skills/istack-mode/playbooks/personal-project.md) | T1: local commits and a gate per wave |
 | [infra-change](skills/istack-mode/playbooks/infra-change.md) | Deploy config and cloud resources, with a rollback |
 | [pause-safely](skills/istack-mode/playbooks/pause-safely.md) · [retro](skills/istack-mode/playbooks/retro.md) | Stop cleanly; learn from the run |
+
+A goal that starts from an idea, or asks for the 10x version, goes to [`/ambitious`](skills/ambitious/SKILL.md) instead. It raises the goal to the hardest version that can be checked, researches prior art, writes a short PRD, architecture and roadmap, builds the checks first, then runs the `feature` playbook once per milestone, each closed by a fresh verifier.
 
 ## The ledger
 
@@ -175,7 +177,7 @@ See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 
 | Hook | Does |
 |---|---|
-| Ledger | Restores the goal, state and run section at session start and after compaction; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. |
+| Ledger | Restores the goal, state and run section at session start and after compaction; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. When a goal carries `- Keep going: N`, it keeps the agent on open tracker rows, within that cap. |
 | Guard | Stops a prompt that contains a secret before it reaches the model. Denies `git reset --hard`, force-push, `git clean -f`, bare `git stash` and literal secrets in shell commands. |
 
 `ISTACK_GUARD=off` turns the guard off; `ISTACK_GUARD_SECRETS=warn` downgrades prompt blocking to a warning. Details: [docs/compatibility.md](docs/compatibility.md).
@@ -206,13 +208,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="81 tests pass; 131 of 131 routing prompts reach their skill and 78 of 78 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 32 of 32 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="118 tests pass; 136 of 136 routing prompts reach their skill and 81 of 81 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **81 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts) | `python3 -m unittest discover -s tests` |
-| Routing evals | **131/131** prompts reach the right skill; **78/78** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Unit and integration tests | **118 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
+| Routing evals | **136/136** prompts reach the right skill; **81/81** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
@@ -221,7 +223,7 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
 
-- **32 of 32 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
+- **33 of 33 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
 - **Zero schema failures**, one of three packs with none.
 - **Quality 88.2 / 100 (grade B)**, with every skill above the pass mark.
 - **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.

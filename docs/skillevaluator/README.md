@@ -8,7 +8,7 @@ This is a self-run evaluation with a public tool. It is not a certification or a
 
 | Check | Result |
 | --- | --- |
-| Skills that pass every blocking Tier 1 check | **25 of 30** as first shipped, the second-highest rate of the seven packs; **30 of 30** after the fixes below, with reviewed baselines; **32 of 32** since `systemview` and `techreport` joined |
+| Skills that pass every blocking Tier 1 check | **25 of 30** as first shipped, the second-highest rate of the seven packs; **30 of 30** after the fixes below, with reviewed baselines; **32 of 32** since `systemview` and `techreport` joined; **33 of 33** with `ambitious` |
 | Schema and repository-governance failures | **0** (one of three packs with none) |
 | Quality score, mean (A–F) | **87.7 (B)**, range 81.5–90.2; 13 skills at A, 17 at B; every skill above the 70 pass mark |
 | Critical and high security findings, whole repository | 39 occurrences, all reviewed: **none exploitable** ([triage](istack-security-triage.csv)) |
@@ -67,7 +67,7 @@ The first run found seven things worth fixing. All seven are fixed, each with an
 
 | | First run (0.2.0) | After the fixes |
 | --- | --- | --- |
-| Skills passing Tier 1 with the reviewed baselines (the CI gate) | not gated | **32 of 32**, checked on every push |
+| Skills passing Tier 1 with the reviewed baselines (the CI gate) | not gated | **33 of 33**, checked on every push |
 | Skills passing Tier 1 with no suppressions | 25 of 30 | 25 of 30: the same reviewed false positives |
 | Quality mean / lowest skill | 87.7 / 81.5 | **88.2 / 83.0** |
 | Skill list (model-invoked names and descriptions) | 10,127 characters, 1.27× Claude Code's budget | **7,092 characters, 0.89×** |

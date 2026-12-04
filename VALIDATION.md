@@ -45,6 +45,18 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Analysis page | The `techreport` analyse page for this release passed `check_report.py`, rendered in Chrome with its diagram drawn, and answered a five-question reader test after fixes |
 | Not rerun | Behaviour eval (its bug-fix fixture doesn't touch the changed gates); Claude native loading; a model-driven comparison of verified outcomes with and without the changes |
 
+## Unreleased: ambitious (2026-12-05)
+
+| Check | Result |
+| --- | --- |
+| Tests, `validate.py`, `package.py --check`, routing evals | 118 tests pass (37 new: 10 for enforced edges and parent rows, 15 for the keep-going guard, the agent-flag fix and stale locks, 12 for the document checker); validator clean with 33 skills and 5 subagents; generated files current; routing 136/136 and 81/81, no collisions (nearest description to `ambitious` at 0.10) |
+| Ladder, end to end in a temporary project | A filled document set passes `brief` and `plan`; each of 24 seeded faults fails with its own message; `M1.W1-save` is refused before `M0` lands; `M1` is refused `verified` with an open slice; the `done` stage fails until every requirement is named in a `VERIFIED` record |
+| Keep-going guard | Blocks with the open rows and the way to stop; waits while a subagent, monitor or scheduled wake-up is pending; ignores a background shell; releases at the cap, after two continuations with no ledger change, on a paused goal and in plan mode; its own text and host notices do not re-arm it; a corrupt tracker lets the stop through |
+| NVIDIA SkillEvaluator Tier 1 | All 33 skills pass locally with the reviewed baselines, run the way the CI job runs it; `ambitious` passes 11 of 11 with no baseline |
+| Reader test | A fresh agent given only the skill, its references and its skeletons walked a toy goal through the first hour; the gaps it found were fixed |
+| Dry run | Step 2 on the maintainer's own example goal: the brief passes the `brief` stage (kept in `work/`, not committed) |
+| Not run | Behaviour eval (the engine and the router changed, so it is due before release; it spends tokens); a real `/ambitious` run; the keep-going guard on a live host (protocol-tested only, and not at all on Codex); Claude native loading |
+
 ## Not yet checked
 
 - Codex native loading. The Codex CLI isn't installed on the development machine; the Codex manifests follow the layout that context-ledger 0.1.0 validated with Codex CLI 0.165.0.
