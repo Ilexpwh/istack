@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-04
 
 Validated ambition: more work per run only as fast as the checks keep up, after Addy Osmani's "Your Ambition is your Agent's Bottleneck" and an outside review.
 

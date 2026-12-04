@@ -35,6 +35,16 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Release checks for 0.3.0 | Tests, `package.py`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the release commit |
 | Not rerun | Behaviour eval (the changed research playbook line is outside its bug-fix fixture); Claude native loading |
 
+## 0.4.0: validated ambition (2026-12-04)
+
+| Check | Result |
+| --- | --- |
+| Tests, `validate.py`, `package.py --check`, routing evals | 81 tests pass (4 new and 1 rewritten for the evidence gate, inventory limit, due dates and metrics, the impossible view, and completion outside run mode); validator clean; generated files current; routing 131/131 and 78/78, no collisions |
+| Evidence gate | The four cases from the outside review, rerun through the CLI on a temporary ledger: an empty file, a `NOT VERIFIED` file and an unresolvable URL are refused for `verified`; completion naming a missing evidence file is refused. All four were accepted by 0.3.0 |
+| NVIDIA SkillEvaluator Tier 1 | The nine changed skills pass locally with the reviewed baselines, run the way the CI job runs it |
+| Analysis page | The `techreport` analyse page for this release passed `check_report.py`, rendered in Chrome with its diagram drawn, and answered a five-question reader test after fixes |
+| Not rerun | Behaviour eval (its bug-fix fixture doesn't touch the changed gates); Claude native loading; a model-driven comparison of verified outcomes with and without the changes |
+
 ## Not yet checked
 
 - Codex native loading. The Codex CLI isn't installed on the development machine; the Codex manifests follow the layout that context-ledger 0.1.0 validated with Codex CLI 0.165.0.
