@@ -19,7 +19,7 @@ claude plugin validate .claude-plugin/marketplace.json
 
 1. Set `VERSION` in `scripts/package.py` and in `skills/ledger/scripts/ledger.py`.
 2. Run `python3 scripts/package.py` to regenerate manifests.
-3. Add a CHANGELOG entry, commit, tag `vX.Y.Z`, push the tag, and create a GitHub release from it.
+3. Add a CHANGELOG entry, commit and push. When CI has passed on that commit, tag it `vX.Y.Z`, push the tag, and create a GitHub release from it.
 
 ## First publication
 

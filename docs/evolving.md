@@ -99,7 +99,7 @@ Before 1.0, a major change bumps the minor number instead (0.1 → 0.2) and is m
 
 1. Set the version in `scripts/package.py` and `skills/ledger/scripts/ledger.py`, then run `python3 scripts/package.py`.
 2. Move the CHANGELOG's Unreleased entries under the new version.
-3. Commit, tag `vX.Y.Z`, push the branch and tag, and create the GitHub release from the CHANGELOG section ([publishing.md](publishing.md)).
+3. Commit and push the branch, then wait for CI on that commit: it runs the suite on a disk and with settings the development machine does not have. Tag `vX.Y.Z` on the commit CI passed, push the tag, and create the GitHub release from the CHANGELOG section ([publishing.md](publishing.md)).
 
 ## Privacy checklist before every commit
 

@@ -2,6 +2,12 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-08: CI failed on the 0.7.0 release commit
+- **Input:** the CI run on the release commit. Each of the three test jobs that ran failed on one test; the suite had passed on the development machine.
+- **Found:** two tests depended on the machine, and the code they test was right. One made its assertions only where a folder can hold both `agents.md` and `AGENTS.md`. The development machine's disk cannot, so the test had never asserted anything there, and it still expected what `check` did before the first review gave that verdict to `inventory`. The other took `LC_ALL` to be unset outside its own settings; the macOS runner sets it.
+- **Accepted:** both tests corrected, after each failure was reproduced from the pushed commit on a case-sensitive volume and with `LC_ALL` set (E39). The twin test gained a part that runs on any disk. The release steps in [docs/evolving.md](../docs/evolving.md) and [docs/publishing.md](../docs/publishing.md) now say what kept a tag off the failing commit: push, wait for CI, then tag.
+- **Checked and left:** the tests depend on the machine in three other places, each read again: a branch for a disk that ignores case, a skip when there is no bash to ask, and a skip for the superuser. CI runs both kinds of disk.
+
 ## 2026-12-07: a workspace map that knows when it is stale
 - **Input:** the maintainer's request that `workspace` give agents an indexed reference of a whole multi-repository workspace, tied to the ledger, after a study of icm-architect; the design review for this release (the second of the three in the entry below); and a fixture of five repositories and one worktree, built to run the whole flow before the skill text was written.
 - **Accepted:** connection cards, one script with five commands, and staleness read from git (E37); tracker rows that name a repository and branch, a second observed finding for the sync guard, each repository's head in a checkpoint, and two hook lines that never hold a stop (E38).

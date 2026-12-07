@@ -717,7 +717,17 @@ class WorkspaceTests(unittest.TestCase):
         (self.root / "web/agents.md").write_text("lower-case twin\n")
         names = {entry.name for entry in (self.root / "web").iterdir()}
         if {"AGENTS.md", "agents.md"} <= names:  # only a case-sensitive volume can hold both
-            self.assertTrue(any("only by case" in line for line in workspace.check(self.root)))
+            rows = {row["name"]: row for row in workspace.inventory(self.root)[0]}
+            self.assertIn("case twin", rows["web"]["audit"])  # a repository's own files are the audit's business
+            self.assertFalse(any("only by case" in line for line in workspace.check(self.root)))
+            (self.root / "agents.md").write_text("a twin of the index itself\n")  # the root's are `check`'s
+            self.assertTrue(any("agents.md at the root differs from AGENTS.md only by case" in line
+                                for line in workspace.check(self.root)))
+        self.assertEqual(workspace.twins(Path(self.tmp.name) / "no such folder"), [])
+        alone = Path(self.tmp.name) / "alone"  # and on any disk: a file in another casing is seen, twin beside it or not
+        alone.mkdir()
+        (alone / "Claude.md").write_text("@AGENTS.md\n")
+        self.assertEqual(workspace.twins(alone), ["Claude.md"])
 
     # Findings of the adversarial review, each kept as a test.
 
@@ -1435,6 +1445,8 @@ class WorkspaceTests(unittest.TestCase):
         inventory = workspace.load("istack_inventory", "systemview", "scripts", "inventory.py")
         for language in ("C", "en_US.UTF-8", None):
             with mock.patch.dict(os.environ, {} if language is None else {"LC_ALL": language, "LANG": language}):
+                if language is None:
+                    os.environ.pop("LC_ALL", None)  # no LC_ALL at all, whatever this machine sets; the patch puts it back
                 found = self.edges("web")[0][("web", "billing", "named")]
                 self.assertEqual(found["files"], 3, language)
                 self.assertEqual(self.cli("stamp", "web")[0], 1, language)
