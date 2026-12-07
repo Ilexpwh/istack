@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-07
 
 A ledger that stays true: hooks that work in every repository, status answers that read the ledger, and an evidence gate that reads the record.
 

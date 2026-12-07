@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/Ilexpwh/istack/actions/workflows/ci.yml"><img src="https://github.com/Ilexpwh/istack/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-blue" alt="version 0.5.0">
+  <img src="https://img.shields.io/badge/version-0.6.0-blue" alt="version 0.6.0">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
   <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-33%2F33%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 33 of 33 skills"></a>

@@ -58,7 +58,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Release checks for 0.5.0 | Tests, `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the release commit |
 | Not run | Behaviour eval (the engine and the router changed, so it was due; the maintainer released without it, and it spends tokens); a real `/ambitious` run; the keep-going guard on a live host (protocol-tested only, and not at all on Codex); Claude native loading |
 
-## Unreleased: a ledger that stays true (2026-12-07)
+## 0.6.0: a ledger that stays true (2026-12-07)
 
 | Check | Result |
 | --- | --- |
@@ -69,6 +69,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Adversarial review, three passes by fresh agents that ran the code | Pass 1 held on loop safety, fail-open behaviour, privacy, store adoption and old data, and found: the reply check held truthful replies (52 of 55 probes), a re-bind erased the guard's memory, a session with no ledger paid for a git call on every tool event, a verdict in a code block passed the evidence gate, and a slow pattern. All fixed, each with a regression test. Pass 2 confirmed those fixes and found the rewritten reply check still held 129 of 151 truthful probes. Pass 3 found a table-only version held 103 of 108. The reply check was cut (`.out-of-scope/reply-check-by-pattern.md`) |
 | Reader test | A fresh agent given only the ledger skill and its command reference answered ten questions; the gaps it found (the message tag, the switch's values, the status trigger words, how a finding clears) were fixed |
 | Hook cost, measured | Median of 25 runs on the development machine, 40 tracker rows and 61 session files: a PostToolUse event takes 81 ms on 0.5.0 and 81 ms now, from the store's root or from inside a nested repository; Stop takes 186 ms on 0.5.0 and about 196 ms now |
+| Release checks for 0.6.0 | Tests, `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the release commit; SkillEvaluator Tier 1 passes locally on the six changed skills |
 | Not run | A live session on Claude Code or Codex to see the sync guard hold a stop (the hook contract is tested with synthetic events and through the real command line; a live run spends tokens and waits for the maintainer); the behaviour eval |
 
 ## Not yet checked
