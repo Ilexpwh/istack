@@ -13,4 +13,4 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: istack 0.6.0, Python 3.x, Claude Code / Codex version, OS
+      placeholder: istack 0.7.0, Python 3.x, Claude Code / Codex version, OS

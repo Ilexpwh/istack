@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-08
 
 A workspace map that knows when it is stale: an index, one cited connection card per repository, and a ledger that knows which repository each row is in.
 

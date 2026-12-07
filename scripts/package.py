@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "istack"
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 REPO = "https://github.com/Ilexpwh/istack"
 DESCRIPTION = "Delegate whole outcomes to coding agents. Trust the ledger. Done means seen working."
 PHASES = ("entry", "intake", "charter", "design", "plan", "build", "verify", "review", "ship",

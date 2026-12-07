@@ -86,6 +86,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Hook cost, measured | Median of 12 runs on the development machine, a workspace of 12 repositories with 6 on open rows: a PostToolUse event takes 77 ms on 0.6.0 and 82 ms now, 161 ms the first time a repository is touched, and 82 ms for a 3,000-character command with a here-document; Stop takes 179 ms on 0.6.0 and 192 ms now; SessionStart takes 179 ms on 0.6.0 and 377 ms now, with five cards read |
 | A fresh agent that followed the skill | On the unbuilt fixture it reached a finished map (`check` 0 findings, `stale` 5 of 5 fresh) and listed 17 places where the text made it guess; the larger ones became changes to the skill and the script |
 | Cold walk, twice | A fresh agent given only the root path answered 5 of 5 questions within the root plus two reads each. The first walk had to guess a card's path; the second did not |
+| Release checks for 0.7.0 | Tests, `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the release commit; SkillEvaluator Tier 1 passes locally on all 33 skills at the commit CI pins |
 | Not run | A real workspace: the map was built and walked on fixtures only. A live session on Claude Code or Codex to watch the hook lines and the held stop (the hook contract is tested with synthetic events and through the real command line; a live run spends tokens and waits for the maintainer). The behaviour eval |
 
 ## Not yet checked
