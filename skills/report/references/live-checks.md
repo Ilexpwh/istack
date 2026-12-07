@@ -4,7 +4,7 @@ Run these read-only, in parallel where you can. Record what you saw and when. If
 
 | Ledger state | Check | Fix the ledger when |
 |---|---|---|
-| `todo`, `doing` | The worker's last progress note or commit time; `git -C <worktree> log -1 --format='%cr %s'` | Work finished, a PR exists, or the worker died. |
+| `todo`, `doing` | The worker's last progress note or commit time; `git -C <worktree> log -1 --format='%cr %s'`. For a row that names its repository and branch, `git -C <repo> log -1 --format='%cr %s' <branch>` | Work finished, a PR exists, or the worker died. |
 | `pr-open` | `gh pr view <pr> --json state,mergedAt,reviewDecision,mergeStateStatus,headRefOid` and `gh pr checks <pr> --json name,bucket,state` | It merged or closed, or checks went red. |
 | `merged` | `gh run list --commit <merge sha> --json workflowName,status,conclusion`, then what the target serves | The release finished and the target serves the merge. |
 | `released` | What the target serves (version endpoint, image digest, release tag) | The target serves something else, or a verdict now exists. |

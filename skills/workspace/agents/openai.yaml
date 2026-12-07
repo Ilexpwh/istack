@@ -1,6 +1,6 @@
 interface:
   display_name: "Workspace"
-  short_description: "Route-only workspace index and AGENTS.md audit"
-  default_prompt: "Use $workspace to index the repositories in this workspace."
+  short_description: "Workspace index, cited connection cards and AGENTS.md audit"
+  default_prompt: "Use $workspace to index the repositories in this workspace and map how they depend on each other."
 policy:
   allow_implicit_invocation: false

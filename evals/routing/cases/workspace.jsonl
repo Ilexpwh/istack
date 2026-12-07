@@ -5,3 +5,8 @@
 {"prompt": "check my gh account and git email", "not": "workspace"}
 {"prompt": "build the workspace index so agents know which repo holds what", "expect": "workspace"}
 {"prompt": "clean up the workspace after the run, worktrees, branches and stray processes", "not": "workspace"}
+{"prompt": "which repositories depend on the auth service", "expect": "workspace"}
+{"prompt": "refresh the workspace map, two connection cards are stale", "expect": "workspace"}
+{"prompt": "check the workspace index against what is on disk", "expect": "workspace"}
+{"prompt": "trace the request path through the modules of this service", "not": "workspace"}
+{"prompt": "which module imports the most others in this codebase", "not": "workspace"}

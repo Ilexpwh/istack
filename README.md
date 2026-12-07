@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
   <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-33%2F33%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 33 of 33 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-137%2F137-2B4FC6" alt="routing evals 137 of 137"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-140%2F140-2B4FC6" alt="routing evals 140 of 140"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
@@ -173,11 +173,33 @@ Merged, released, verified and accepted are four different facts, and the engine
 
 See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 
+## The workspace map
+
+Real work crosses repositories. [`/workspace`](skills/workspace/SKILL.md) gives agents an index of where each repository lives and a map of how they depend on each other, and a script checks both against the code.
+
+```
+<workspace root>/
+  AGENTS.md        routing rules, and one pointer line per repository
+  map/<name>.md    one connection card per repository
+```
+
+```
+## Depends on
+- billing (http): charges and refunds orders. At `src/clients/billing.ts:3` has `billing-svc`.
+
+## Used by
+- web (http): lists and places orders. From `map/web.md`.
+```
+
+- **Every line cites code.** A card holds edges, one cited line each, and no summary. Used by is generated from the other cards, so read it before you change what a repository offers.
+- **The map says when it is stale.** `stale` reads the cited lines again at HEAD. A changed line, a new edge, a renamed file, or a new use of something the card ruled out turns the card stale or broken. A card is stamped only when every token is on the line it cites.
+- **The ledger uses it.** Tracker rows name their repository and branch, and the first time a session works in a repository the hook says what it depends on and what uses it.
+
 ## Hooks
 
 | Hook | Does |
 |---|---|
-| Ledger | Restores the goal, state and run section at session start and after compaction, from wherever the agent has `cd`'d to; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. Answers a status question with the tracker rows as stored. Holds a stop once when a pull request it saw this session open is in no tracker row. When a goal carries `- Keep going: N`, it keeps the agent on open tracker rows, within that cap. |
+| Ledger | Restores the goal, state and run section at session start and after compaction, from wherever the agent has `cd`'d to; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. Answers a status question with the tracker rows as stored. Holds a stop once when a command with `gh pr create` in it printed a pull request's address that no tracker row records. Tells the agent, without holding anything, when git's reflog records a merge this session's command names and the branch's row doesn't say so. In a workspace with a map, tells a session what a repository depends on and what uses it the first time it works there. When a goal carries `- Keep going: N`, it keeps the agent on open tracker rows, within that cap. |
 | Guard | Stops a prompt that contains a secret before it reaches the model. Denies `git reset --hard`, force-push, `git clean -f`, bare `git stash` and literal secrets in shell commands. |
 
 `ISTACK_GUARD=off` turns the guard off; `ISTACK_GUARD_SECRETS=warn` downgrades prompt blocking to a warning; `ISTACK_SYNC_GUARD=warn` or `off` stops the ledger hook holding a stop. Details: [docs/compatibility.md](docs/compatibility.md).
@@ -208,13 +230,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="158 tests pass; 137 of 137 routing prompts reach their skill and 82 of 82 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="295 tests pass; 140 of 140 routing prompts reach their skill and 84 of 84 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **158 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
-| Routing evals | **137/137** prompts reach the right skill; **82/82** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Unit and integration tests | **295 pass** (ledger engine and its hooks, run mode, the workspace map scripts, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
+| Routing evals | **140/140** prompts reach the right skill; **84/84** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
@@ -254,7 +276,7 @@ The maintainer skill mines sessions with secrets and private terms redacted. It 
 
 ## Credits
 
-Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, the [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit), [Matt Pocock's skills](https://github.com/mattpocock/skills), Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill), AI Hero's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern), OpenAI's [Harness engineering](https://openai.com/index/harness-engineering/) and Anthropic's [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) writing. All prose and code here is original; each skill credits its sources. More in [docs/research.md](docs/research.md).
+Built on ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, [agent-skills](https://github.com/addyosmani/agent-skills) by Addy Osmani, the [Cursor team kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit), [Matt Pocock's skills](https://github.com/mattpocock/skills), Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill), AI Hero's [Home Repo pattern](https://www.aihero.dev/the-home-repo-pattern), the Interpretable Context Methodology ([icm-architect](https://github.com/RinDig/icm-architect)), OpenAI's [Harness engineering](https://openai.com/index/harness-engineering/) and Anthropic's [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) writing. All prose and code here is original; each skill credits its sources. More in [docs/research.md](docs/research.md).
 
 The ledger engine began as [context-ledger](https://github.com/Ilexpwh/context-ledger).
 

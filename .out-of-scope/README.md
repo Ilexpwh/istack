@@ -5,3 +5,7 @@ One file per rejected idea, named after the idea, with the reason and the date. 
 - [planning-documents.md](planning-documents.md)
 - [automatic-transcript-memory.md](automatic-transcript-memory.md)
 - [reply-check-by-pattern.md](reply-check-by-pattern.md)
+- [merge-finding-holds-a-stop.md](merge-finding-holds-a-stop.md)
+- [reading-shell-text-to-hold-a-stop.md](reading-shell-text-to-hold-a-stop.md)
+- [icm-folder-architecture.md](icm-folder-architecture.md)
+- [workspace-map-prose.md](workspace-map-prose.md)

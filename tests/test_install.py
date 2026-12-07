@@ -34,6 +34,25 @@ class InstallTests(unittest.TestCase):
             installer.install(self.root, host, uninstall=True)
             self.assertEqual(json.loads(config.read_text()), existing)
 
+    def test_installed_scripts_find_their_siblings(self):
+        """A project install keeps the skills side by side, which is how the workspace script and the ledger hook
+        find the card library. The command line is the one a skill gives: `python3 -I`."""
+        import sys
+        installer.install(self.root, "claude")
+        skills = self.root / ".claude/skills"
+        self.assertTrue((skills / "ledger/scripts/cards.py").is_file())
+        run = subprocess.run([sys.executable, "-I", str(skills / "workspace/scripts/workspace.py"), "check", str(self.root)],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertIn("AGENTS.md: missing or unreadable at the workspace root", run.stdout)
+        self.assertEqual(run.stderr, "")
+        (skills / "systemview/scripts/inventory.py").unlink()  # one skill copied without the others
+        alone = subprocess.run([sys.executable, "-I", str(skills / "workspace/scripts/workspace.py"), "edges", str(self.root)],
+                               capture_output=True, text=True)
+        self.assertEqual(alone.returncode, 2)
+        self.assertIn("install the systemview skill too", alone.stderr)
+        self.assertNotIn("Traceback", alone.stderr)
+
     def test_user_edits_block_upgrade_before_any_writes(self):
         installer.install(self.root, "codex")
         target = self.root / ".agents/skills/ledger/SKILL.md"

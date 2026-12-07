@@ -5,10 +5,12 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import statistics
 import subprocess
 import sys
@@ -50,6 +52,9 @@ def digest(value):
 
 
 def bounded_read(path, limit=INPUT_LIMIT):
+    if not stat.S_ISREG(os.stat(path).st_mode):
+        # A pipe or a device where a ledger file should be would hold a hook until its host gave up on it.
+        raise LedgerError(f"Not a regular file: {path}")
     with Path(path).open("rb") as handle:
         data = handle.read(limit + 1)
     if len(data) > limit:
@@ -116,6 +121,26 @@ def git_budget(seconds):
         _GIT_DEADLINE = previous
 
 
+GIT_PLACE = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+             "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_PREFIX")
+
+
+@contextlib.contextmanager
+def git_alone():
+    """Inside this block git is not told where to look by anything but `-C`. The variables that would point it at
+    another repository are taken out of this process's environment, each by its name, and put back afterwards:
+    the environment is never listed, copied or read."""
+    held = {}
+    for name in GIT_PLACE:
+        if name in os.environ:
+            held[name] = os.environ.pop(name)
+    try:
+        yield
+    finally:
+        for name in held:
+            os.environ[name] = held[name]
+
+
 def git(root, *args, timeout=8):
     if _GIT_DEADLINE is not None:
         left = _GIT_DEADLINE - time.monotonic()
@@ -123,9 +148,13 @@ def git(root, *args, timeout=8):
             return None
         timeout = min(timeout, HOOK_GIT_TIMEOUT, left)
     try:
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                              timeout=timeout, check=False)
-    except (OSError, subprocess.TimeoutExpired):
+        # --no-optional-locks: a `git status` from a hook must not take the index lock of a repository while the
+        # session's own git command wants it. `git_alone`: the answer is about the folder asked for and not
+        # about one the environment names.
+        with git_alone():
+            return subprocess.run(["git", "--no-optional-locks", "-c", "color.ui=false", "-C", str(root), *args],
+                                  capture_output=True, timeout=timeout, check=False)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
 
 
@@ -326,8 +355,84 @@ def load_state(root, task):
     return meta, body
 
 
-def snapshot(root):
-    """Metadata only. A dirty signature is not proof of unchanged file contents."""
+_CARDS = None
+
+
+def cards_library():
+    """The workspace cards library beside this file. `python -I` keeps the script folder off sys.path, so it is
+    loaded by path, once, and without leaving bytecode in the pack's folder. Callers treat any failure as "no
+    map": the engine never depends on it."""
+    global _CARDS
+    if _CARDS is None:
+        spec = importlib.util.spec_from_file_location("istack_cards", Path(__file__).resolve().parent / "cards.py")
+        module = importlib.util.module_from_spec(spec)
+        before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.dont_write_bytecode = before
+        _CARDS = module
+    return _CARDS
+
+
+def workspace_repos(root):
+    """{name: {..., "dir": Path}} from the root AGENTS.md index, or {} when there is none or it cannot be read."""
+    try:
+        return cards_library().index(root)["repos"] if (Path(root) / "AGENTS.md").is_file() else {}
+    except Exception:  # no library, an odd file: the workspace simply has no index
+        return {}
+
+
+def repo_entry(root, value, listed=None):
+    """(name, directory) for the repository a tracker row names: a name in the root AGENTS.md index, or a path
+    under the ledger root that is a git checkout. A path the index lists comes back under its index name, so a
+    row and the map agree on what a repository is called. None when it is neither."""
+    if not isinstance(value, str) or not value:
+        return None
+    listed = workspace_repos(root) if listed is None else listed
+    try:
+        entry = listed.get(value)
+        if entry and (entry["dir"] / ".git").exists():
+            return value, entry["dir"]
+        direct = safe_path(root, *Path(value).parts)
+        if not (direct / ".git").exists():
+            return None
+        real = os.path.realpath(direct)
+        for name, other in listed.items():
+            if os.path.realpath(other["dir"]) == real:
+                return name, other["dir"]
+        return direct.relative_to(Path(root).resolve()).as_posix(), direct
+    except (LedgerError, OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def repo_dir(root, value, listed=None):
+    found = repo_entry(root, value, listed)
+    return found[1] if found else None
+
+
+def tracked_repos(root, task, limit=8):
+    """[(name, directory)] for the repositories that open tracker rows name, at most `limit`. A tracker file of
+    any shape gives an empty list, never an error: this runs inside every handoff."""
+    found = {}
+    try:
+        items = run_counts(root, task)[0] if has_run(root, task) else {}
+        named = [row.get("repo") for row in items.values() if isinstance(row, dict)
+                 and isinstance(row.get("repo"), str) and row.get("state") in (*OPEN_STATES, "blocked")]
+        listed = workspace_repos(root) if named else {}
+        for name in named:
+            if name not in found and len(found) < limit:
+                directory = repo_dir(root, name, listed)
+                if directory is not None:
+                    found[name] = directory
+    except Exception:
+        return []
+    return sorted(found.items())
+
+
+def snapshot(root, repos=()):
+    """Metadata only. A dirty signature is not proof of unchanged file contents. `repos` are the repositories that
+    open tracker rows name: for each, the head and branch, read from its git files."""
     head = git(root, "rev-parse", "HEAD")
     branch = git(root, "branch", "--show-current")
     status = git(root, "status", "--porcelain=v1", "--untracked-files=normal")
@@ -337,7 +442,101 @@ def snapshot(root):
             "dirty": bool(raw), "status_sha256": digest(raw),
             "status": raw.decode("utf-8", errors="replace")[:1600],
             "status_truncated": len(raw) > 1600,
-            "git_available": bool(status and status.returncode == 0)}
+            "git_available": bool(status and status.returncode == 0),
+            "repos": [entry for entry in (repo_head(name, directory) for name, directory in repos) if entry]}
+
+
+OBJECT_ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+
+
+def small(path, limit):
+    """Up to `limit` bytes of a regular file, as text; None for anything else. A pipe or a device where a git file
+    should be would hang a reader, and a file over the limit is never cut short: a cut name is another name."""
+    try:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            return None
+        with open(path, "rb") as handle:
+            data = handle.read(limit + 1)
+    except (OSError, ValueError):
+        return None
+    return None if len(data) > limit else data.decode("utf-8", errors="replace")
+
+
+BRANCH_REF = re.compile(r"refs/heads/((?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*)")
+DETACHED = "(detached)"
+
+
+def read_head(directory):
+    """(commit, branch) of a checkout, read from its git files without starting git; the branch is "(detached)"
+    for a detached HEAD. None for anything this cannot read with certainty, and the caller then asks git: the
+    reftable format, a HEAD that is a link, a ref that is neither loose nor packed exactly once, an unusual branch
+    name, a branch with no commit, a file that is not written the way git writes it. False when HEAD is no file at
+    all, and git would hang on it as well.
+
+    A git process costs tens of milliseconds on some machines, and a handoff is written at every stop, so the
+    heads of the repositories a run names are read this way."""
+    try:
+        marker = Path(directory) / ".git"
+        gitdir = marker
+        if marker.is_file():  # a linked worktree or a submodule
+            pointer = re.fullmatch(r"gitdir: ([^\n]+)\n?", small(marker, 4096) or "")
+            if not pointer:
+                return None
+            gitdir = Path(pointer.group(1))
+            gitdir = gitdir if gitdir.is_absolute() else marker.parent / gitdir
+        common, shared = gitdir, gitdir / "commondir"
+        if shared.exists():
+            raw = re.fullmatch(r"([^\n]+)\n?", small(shared, 4096) or "")
+            if not raw:
+                return None
+            common = Path(raw.group(1)) if Path(raw.group(1)).is_absolute() else gitdir / raw.group(1)
+        if (common / "reftable").exists() or (gitdir / "HEAD").is_symlink():
+            return None
+        if not (common / "objects").is_dir() or not (common / "refs").is_dir():
+            return None  # git would not take this for a repository, and would answer for a parent
+        try:
+            if not stat.S_ISREG(os.stat(gitdir / "HEAD").st_mode):
+                return False  # a pipe or a device where HEAD should be: git would wait on it too, so nobody is asked
+        except OSError:
+            return None
+        head = small(gitdir / "HEAD", 4096)
+        if head is None:
+            return None
+        if re.fullmatch(OBJECT_ID.pattern + r"\n?", head):
+            return head.strip(), DETACHED
+        ref = re.fullmatch(r"ref: (" + BRANCH_REF.pattern + r")\n?", head)
+        if not ref or ".." in ref.group(1) or ref.group(2) == "HEAD" or any(
+                part.endswith((".", ".lock")) for part in ref.group(1).split("/")):
+            return None
+        loose = common / ref.group(1)
+        if loose.is_symlink():
+            return None
+        if loose.exists():
+            value = re.fullmatch("(" + OBJECT_ID.pattern + r")\n?", small(loose, 200) or "")
+            return (value.group(1), ref.group(2)) if value else None
+        packed = small(common / "packed-refs", 4_000_000)
+        if packed is None or "\r" in packed:
+            return None
+        values = [line.partition(" ")[0] for line in packed.split("\n") if line.partition(" ")[2] == ref.group(1)]
+        if len(values) == 1 and OBJECT_ID.fullmatch(values[0]):
+            return values[0], ref.group(2)
+    except (OSError, ValueError, RuntimeError):
+        pass
+    return None
+
+
+def repo_head(name, directory):
+    found = read_head(directory)
+    if found is False:
+        return None
+    if found is None:
+        result = git(directory, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD")
+        lines = result.stdout.decode("utf-8", errors="replace").split("\n") if result and result.returncode == 0 else []
+        if len(lines) < 2 or not OBJECT_ID.fullmatch(lines[0]):
+            return None
+        on = BRANCH_REF.fullmatch(lines[1])
+        found = (lines[0], DETACHED if lines[1] == "HEAD" else on.group(1) if on else "(a branch with an unusual name)")
+    return {"path": name, "head": found[0], "branch": found[1]}
 
 
 def archive(root, task, name, text):
@@ -363,8 +562,15 @@ def state_warnings(goal_meta, state_meta, current):
         warnings.append("Working-tree status changed since checkpoint.")
     if current["dirty"]:
         warnings.append("Working tree is dirty; status fingerprints cannot detect every content change. Recheck relevant files.")
-    if not current["git_available"]:
+    if not current["git_available"] and not current.get("repos"):
         warnings.append("Git metadata is unavailable; verify files directly.")
+    now_at = {entry["path"]: entry for entry in current.get("repos") or []}
+    before = previous.get("repos") if isinstance(previous, dict) else None
+    for entry in before if isinstance(before, list) else []:
+        live = now_at.get(entry.get("path")) if isinstance(entry, dict) and isinstance(entry.get("path"), str) else None
+        if live and live["head"] != entry.get("head"):
+            warnings.append(f"{entry['path']}: HEAD moved {str(entry.get('head'))[:7]} to {live['head'][:7]} since the "
+                            "checkpoint; revalidate what the checkpoint says about it.")
     return warnings
 
 
@@ -377,11 +583,47 @@ def unrecorded_block(root, task):
     return ("\n\n## Unrecorded activity\n" + "\n".join("- " + item for item in pending)) if pending else ""
 
 
-def render_handoff(root, task, reason="manual", persist=False):
+def card_warnings(root, task, seconds):
+    """One line for each connection card that is not fresh, for the repositories open rows name (at most five).
+    Silent when fresh, when the workspace has no map, and on any failure. A card is a file someone else may have
+    written, so the line is built from the index's name for the repository, the card's path and a fixed phrase,
+    never from the card's own words."""
+    lines = []
+    if _GIT_DEADLINE is not None:
+        seconds = min(seconds, 0.3)  # inside a hook the map gets a third of a second, no more
+    if seconds <= 0:
+        return lines
+    try:
+        if not (Path(root) / "AGENTS.md").is_file() or not has_run(root, task):
+            return []
+        library = cards_library()
+        listed = library.index(root)
+        with library.budget(seconds):
+            for name, _ in tracked_repos(root, task, 5):
+                repo, path = listed["repos"].get(name), library.card_path(listed, name)
+                if not repo or path is None or not library.there(path, "file"):
+                    continue
+                # tree=False: one git call for a fresh card. Only stale and broken cards are reported here,
+                # and those are true of HEAD whatever the working tree holds.
+                stand = library.state(repo["dir"], library.load(path), tree=False)
+                if stand["state"] not in ("fresh", "unknown"):
+                    where = path.relative_to(Path(root)).as_posix()
+                    lines.append(f"{name}: {where} is {stand['state']} ({stand['code']}); what it says about "
+                                 "connections may be out of date. The workspace skill's `stale` gives the details.")
+    except Exception:  # fail open: the handoff must never wait on, or break over, the map
+        return lines
+    return lines
+
+
+def render_handoff(root, task, reason="manual", persist=False, cards_seconds=1.0):
     goal, gmeta = load_goal(root, task)
     smeta, state = load_state(root, task)
-    current = snapshot(root)
-    warnings = state_warnings(gmeta, smeta, current)
+    current = snapshot(root, tracked_repos(root, task))
+    warnings = state_warnings(gmeta, smeta, current) + card_warnings(root, task, cards_seconds)
+    heads = "".join((entry["path"] if re.fullmatch(r"[A-Za-z0-9._/@-]{1,80}", entry["path"]) else "(a repository)")
+                    + ": HEAD " + entry["head"][:12] + " "
+                    + (entry["branch"] if entry["branch"].startswith("(") else "on " + entry["branch"][:80]) + "\n"
+                    for entry in current["repos"])
     text = (f"# Handoff: {task}\n\nGenerated: {now()} ({reason})\n"
             f"Goal revision: {gmeta['revision']}; status: {gmeta['status']}; checkpoint: {smeta['revision']}\n"
             f"Checkpoint written: {smeta.get('updated', 'never')}\n\n"
@@ -391,7 +633,7 @@ def render_handoff(root, task, reason="manual", persist=False):
             unrecorded_block(root, task) +
             "\n\n## Durable goal\n\n" + goal + "\n\n## Working state\n\n" +
             (state or "No checkpoint. Read the goal and inspect existing work; do not assume nothing was done.\n") +
-            f"\n\n## Repository snapshot\nHEAD: {current['head']}\nBranch: {current['branch']}\n"
+            f"\n\n## Repository snapshot\nHEAD: {current['head']}\nBranch: {current['branch']}\n" + heads +
             f"Dirty: {current['dirty'] if current['git_available'] else 'unknown (git did not answer)'}\n"
             "Status is metadata only; it is not test evidence.\n\n"
             f"```text\n{current['status'] or '(no status output)'}\n```\n\n"
@@ -493,7 +735,8 @@ def checkpoint(root, task, text, expected, host=None, session=None):
         if old_body:
             archive(root, task, "state", bounded_read(safe_path(task_dir(root, task), "STATE.md")))
         meta = {"schema": 1, "revision": expected + 1, "updated": now(),
-                "goal_sha256": gmeta["sha256"], "sha256": digest(text), "git": snapshot(root)}
+                "goal_sha256": gmeta["sha256"], "sha256": digest(text),
+                "git": snapshot(root, tracked_repos(root, task))}
         atomic_write(safe_path(task_dir(root, task), "STATE.md"),
                      "<!-- context-ledger " + json.dumps(meta, ensure_ascii=False) + " -->\n" + text)
         render_handoff(root, task, "checkpoint", persist=True)
@@ -840,8 +1083,19 @@ def due_date(value):
 
 
 def track(root, task, ident, title=None, state=None, owner=None, issue=None, pr=None, evidence=None, note=None,
-          blocked_by=None, due=None):
+          blocked_by=None, due=None, repo=None, branch=None):
     ident = item_id(ident)
+    repo, branch = field(repo, "repo", 200), field(branch, "branch", 200)
+    if repo:
+        found = repo_entry(root, repo)
+        # git itself must take the folder for the top of a checkout: asked about a folder that only looks like a
+        # repository, it would answer for the one around it, and the row would name the wrong place
+        if found is None or common_dir(found[1], top=True) is None:
+            raise LedgerError("--repo must name a git checkout: a name in the root AGENTS.md index, or a path under "
+                              "the ledger root. Clone it first, or leave --repo off")
+        repo = found[0]
+    if branch and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", branch):
+        raise LedgerError("--branch must be a branch name such as feat/rate-limit")
     title, owner, issue, pr, evidence, note = (field(title, "title"), field(owner, "owner"), field(issue, "issue"),
                                                field(pr, "pr"), field(evidence, "evidence"), field(note, "note"))
     if blocked_by is not None:
@@ -869,6 +1123,11 @@ def track(root, task, ident, title=None, state=None, owner=None, issue=None, pr=
                 item[key] = value
         if blocked_by is not None:
             item["blocked_by"] = blocked_by
+        for key, value in (("repo", repo), ("branch", branch)):
+            if value:
+                item[key] = value
+            elif value is not None:
+                item.pop(key, None)  # an empty string clears it
         if due:
             item["due"] = due
         elif due is not None:
@@ -993,12 +1252,12 @@ def render_run(root, task):
     directory = run_dir(root, task)
     items, counts, open_blocked = run_counts(root, task)
     tracker = ["# Tracker", "",
-               "| ID | Title | State | Owner | Depends on | Issue | PR | Evidence | Note | Due | Updated |",
-               "|---|---|---|---|---|---|---|---|---|---|---|"]
+               "| ID | Title | State | Owner | Repo | Branch | Depends on | Issue | PR | Evidence | Note | Due | Updated |",
+               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for item in items.values():
         tracker.append("| " + " | ".join(cell(item.get(k)) for k in
-                                         ("id", "title", "state", "owner", "blocked_by", "issue", "pr", "evidence",
-                                          "note", "due", "updated")) + " |")
+                                         ("id", "title", "state", "owner", "repo", "branch", "blocked_by", "issue", "pr",
+                                          "evidence", "note", "due", "updated")) + " |")
     atomic_write(safe_path(directory, "TRACKER.md"), "\n".join(tracker) + "\n")
     decisions = load_decisions(root, task)
     lines = ["# Decisions", "", f"{len(decisions)} recorded; newest first. Full log: decisions.jsonl.", ""]
@@ -1255,7 +1514,7 @@ def lookup(root, query, limit):
 def doctor(root, task):
     goal, meta = load_goal(root, task)
     state_meta, state = load_state(root, task)
-    warnings = state_warnings(meta, state_meta, snapshot(root))
+    warnings = state_warnings(meta, state_meta, snapshot(root, tracked_repos(root, task))) + card_warnings(root, task, 2.0)
     if not safe_path(root, STORE, "index.json").exists():
         warnings.append("Markdown index has not been built.")
     return {"task": task, "status": meta["status"], "goal_revision": meta["revision"],
@@ -1309,14 +1568,33 @@ def keep_guard(root, task, goal, revision, binding, event):
         f"`checkpoint`; after {KEEP_STALE} continuations with no ledger change the stop is allowed.")}
 
 
-# The sync guard. A "proof" is a fact the hook observed itself and can show: only a proof may hold a stop, once.
-# Today there is one: a pull request this session's own `gh pr create` printed, which no tracker row records. The
-# hook stores the URL and the finding's key, never command or output text, and never writes the tracker.
-# It does not read the agent's reply. Comparing the reply with the tracker by patterns was built three ways and
-# cut after three adversarial reviews (.out-of-scope/reply-check-by-pattern.md): it held truthful replies.
+# The sync guard. A "proof" is something the hook can see and show without reading anything into it: only a
+# proof may hold a stop, once. There is one, made of three things that are simply there: a command of this session
+# has the words `gh pr create` in it; a pull request's address stands alone on a line of that command's output;
+# and no row of the task's tracker has that address. Whether the words were the command or part of a message is
+# not judged. A reader of shell text was tried for that through five adversarial reviews, and each found text it
+# took the wrong way (.out-of-scope/reading-shell-text-to-hold-a-stop.md).
+# A merge that git's reflog records, which a command of this session names, of a branch a row still short of
+# `merged` names, is told when it is seen and listed until the row says merged, and it never holds a stop: three
+# reviews each drew a false hold from it (.out-of-scope/merge-finding-holds-a-stop.md). That is where the reader of
+# shell text is still used, to find the folder a merge ran in. The hook stores the address or the row and branch,
+# and the finding's key, never command or output text, and never writes the tracker. It does not read the agent's
+# reply. Comparing the reply with the tracker by patterns was built three ways and cut after three adversarial
+# reviews (.out-of-scope/reply-check-by-pattern.md): it held truthful replies.
 SYNC_TAG, SYNC_MODES, SYNC_SESSION_CAP, SYNC_PENDING_CAP = "istack sync", ("block", "warn", "off"), 20, 12
+SESSION_BYTES = 200_000
 STATUS_ROWS = 25
-PR_URL = re.compile(r"https://[\w.-]+/[\w.-]+/[\w.-]+/pull/\d+")
+PR_URL = re.compile(r"https://[\w.-]{1,100}/[\w.-]{1,100}/[\w.-]{1,100}/pull/\d{1,12}")
+# `gh pr create` prints the new pull request's address alone on a line. An address inside a sentence, or with more
+# after its number (a comment's address, a build log's), is not that line.
+PR_LINE = re.compile(r"^[ \t]*(" + PR_URL.pattern + r")[ \t]*\r?$", re.M)
+# The words `gh pr create` in a command's text, with blanks or a line joined by a backslash between them, and a
+# repository flag at most. Whether they are the command or part of a message is not judged: see the note below.
+BLANK = r"(?:[ \t]|\\\n)+"
+PR_WORDS = re.compile(r"(?<![A-Za-z0-9_])gh(?:" + BLANK + r"(?:-R|--repo)(?:" + BLANK + r"|=)[^\s;|&<>()]{1,200})?"
+                      + BLANK + "pr" + BLANK + r"create(?![A-Za-z0-9_])")
+COMMAND_SCAN = 200_000
+WHEN = re.compile(r"[0-9T:+.Z-]{1,32}")
 CHECKPOINT_TAG = "istack checkpoint"
 STATUS_PROMPT = re.compile(
     r"\bstatus\b|\bprogress\b|\bwhere (?:are|were) we\b|\bwhat(?:'s| is| has been)? (?:done|left|next|remaining|blocked|pending)\b"
@@ -1353,7 +1631,11 @@ def sync_state(binding):
     for key in ("pending", "blocked"):
         if not isinstance(sync.get(key), list):
             sync[key] = []
-    sync["pending"] = [entry for entry in sync["pending"] if isinstance(entry, dict) and isinstance(entry.get("pr"), str)]
+    # What a finding prints comes from these entries, so each must have the shape the hook itself writes.
+    sync["pending"] = [entry for entry in sync["pending"] if isinstance(entry, dict) and (
+        (entry.get("kind") == "pr" and isinstance(entry.get("pr"), str) and PR_URL.fullmatch(entry["pr"]))
+        or (entry.get("kind") == "merge" and isinstance(entry.get("row"), str) and ITEM_ID.fullmatch(entry["row"])
+            and isinstance(entry.get("branch"), str) and plain_branch(entry["branch"])))]
     sync["blocked"] = [key for key in sync["blocked"] if isinstance(key, str)]
     sync.pop("told", None)
     if not isinstance(sync.get("blocks"), int) or isinstance(sync.get("blocks"), bool):
@@ -1362,21 +1644,74 @@ def sync_state(binding):
     return sync
 
 
+MERGE_SHORT = ("todo", "doing", "pr-open")  # the states a row is in before its branch has landed
+
+
+def plain_branch(name):
+    """Whether a branch name is one `track --branch` takes: short, and of plain characters only."""
+    return len(name) <= 200 and bool(BRANCH_REF.fullmatch("refs/heads/" + name))
+
+
+def still_pending(entry, items):
+    """Whether something a hook saw is still missing from the tracker."""
+    if entry.get("kind") == "pr":
+        return not pr_recorded(str(entry.get("pr")), items)
+    row = items.get(entry.get("row"))
+    return bool(row) and row.get("state") in MERGE_SHORT and row.get("branch") == entry.get("branch")
+
+
+def merge_text(entry, state, when=""):
+    """A merge the tracker does not show, in words that claim only what was observed, when it was observed. Said
+    as it is seen, it is what git's reflog records now. Repeated later, with `when`, it is what the reflog
+    recorded then: the merge may have been undone since, so the sentence says so."""
+    into = entry.get("into")
+    into = into if isinstance(into, str) and len(into) <= 80 and plain_branch(into) else "another branch"
+    if when:
+        return ("git's reflog recorded that " + into + " took in " + entry["branch"] + " by a merge" + when
+                + ", which a session's command named. Tracker row " + entry["row"] + " is still " + state
+                + ". If that merge still stands and landed the row's work, record the row as merged.")
+    return ("git's reflog records that " + into + " took in " + entry["branch"] + " by a merge in the last few minutes, "
+            "and this session's command names that merge. Tracker row " + entry["row"] + " is " + state
+            + ". If that landed the row's work, record it.")
+
+
 def pr_recorded(url, items):
-    number = url.rsplit("/", 1)[-1]
-    return any(url in str(row.get("pr") or "") or str(row.get("pr") or "").strip() in (number, "#" + number)
-               for row in items.values())
+    """Whether a tracker row names this pull request: by its address, in any field, whatever the scheme or the case
+    of its letters; as `owner/repository#N`; or, in its pull request field, by the number alone (`#12`,
+    `PR 12`), which is how people write one."""
+    where = url.split("://", 1)[-1].lower()
+    repository, _, number = where.partition("/")[2].rpartition("/pull/")
+    for row in items.values():
+        if not isinstance(row, dict):
+            continue
+        noted = str(row.get("pr") or "").strip().lower()
+        anywhere = " ".join(value for value in row.values() if isinstance(value, str)).lower()
+        if (re.search(r"(?<![\w.-])" + re.escape(where) + r"(?!\d)", anywhere)
+                or re.search(r"(?<![\w.-])" + re.escape(repository) + "#" + number + r"(?!\d)", anywhere)
+                or (noted and "/" not in noted and re.search(r"(?<!\d)" + number + r"(?!\d)", noted))):
+            return True
+    return False
 
 
-def tool_text(value, limit=40000):
-    """The text of a tool response, whatever shape the host gives it."""
+OUTPUT_READ = 40000
+
+
+def tool_text(value, limit=OUTPUT_READ):
+    """The end of a tool response's text, whatever shape the host gives it, and never from the middle of a line.
+    The end is what is kept, because what a command made is printed last; where the start is left out, so is
+    the line the cut fell in. The parts of a list are joined as they are: a line feed put between two parts
+    could make an address look alone on a line it only ends."""
+    def end_of(whole):
+        return whole if len(whole) <= limit else whole[-limit:].partition("\n")[2]
+
     if isinstance(value, str):
-        return value[:limit]
+        return end_of(value)
     if isinstance(value, dict):
-        return "\n".join(str(value[key]) for key in ("stdout", "output", "text", "content", "result")
-                         if isinstance(value.get(key), (str, list)))[:limit]
+        return end_of("\n".join(tool_text(value[key], limit) for key in ("stdout", "output", "text", "content", "result")
+                                if isinstance(value.get(key), (str, list))))
     if isinstance(value, list):
-        return "\n".join(tool_text(part, limit) for part in value[:50])[:limit]
+        joined = "".join(tool_text(part, limit) for part in value[-50:])
+        return end_of(joined.partition("\n")[2] if len(value) > 50 else joined)
     return ""
 
 
@@ -1397,53 +1732,716 @@ def inside_store(root, cwd):
     return False
 
 
-def runs_pr_create(command):
-    """Whether a shell line runs `gh pr create` as a command, not as text inside grep, echo or a comment."""
-    for part in re.split(r"&&|\|\||[;|\n]", command[:COMMAND_LIMIT * 4]):
-        tokens = part.split("#")[0].strip("() \t").split()
-        while tokens and (re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", tokens[0])
-                          or tokens[0] in ("sudo", "command", "env", "time", "nohup")):
-            tokens = tokens[1:]
-        if not tokens or tokens[0].rsplit("/", 1)[-1] != "gh":
+SHELLS = ("bash", "sh", "zsh", "dash", "ksh")
+SHELL_WORDS = ("if", "then", "else", "elif", "do", "while", "until", "!", "{", "time")
+# A program that starts another: its own options, then the command. Each entry names the options that take a value.
+WRAPPERS = {"sudo": ("-u", "-g", "-h", "-p", "-C", "-D", "-R", "-T", "-U", "-r", "-t"), "env": ("-u", "-C", "-S"), "nohup": (),
+            "exec": ("-a",), "nice": ("-n",), "timeout": ("-k", "-s"), "command": (), "noglob": (), "nocorrect": ()}
+CONTROL = (";;&", ";;", ";&", "&&", "||", "|&", "&|", "&!", ";", "&", "|")
+REDIRECT = ("&>>", "&>|", "&>!", ">>|", ">>!", ">&|", ">&!", "<<<", "&>", ">>", ">&", ">|", ">!", "<>", "<&", "<", ">")
+MARKS = tuple(sorted((*CONTROL, *REDIRECT), key=len, reverse=True))  # the longest that fits is the one a shell reads
+MERGE_TAKES_VALUE = ("-m", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option", "--into-name")
+MERGE_IS_NOT_ONE = ("--abort", "--continue", "--quit")
+MERGE_ROWS, MERGE_WINDOW, ARGV_WORDS = 4, 900, 200
+OPAQUE = "�"  # stands in a word for a part whose value is only known when the shell runs
+ASSIGNS = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\[[^\]]{0,40}\])?\+?=")
+RESERVED = ("if", "then", "else", "elif", "fi", "do", "done", "case", "esac", "while", "until", "for", "in", "select",
+            "function", "{", "}", "!", "[[", "time", "coproc")
+
+
+def expansion_end(text, position):
+    """Where the `}` of a `${...}` that starts before `position` is, or None when that is not certain. A pair of
+    double quotes inside it is stepped over (`${name:-"default"}`); a single quote, a backtick, a backslash or
+    a command inside makes the end uncertain."""
+    depth, size = 1, len(text)
+    while position < size:
+        char = text[position]
+        if char == '"':
+            close = text.find('"', position + 1)
+            inside = text[position + 1:close] if close != -1 else None
+            if inside is None or any(mark in inside for mark in ("\\", "`", "$(", "${", "'")):
+                return None
+            position = close + 1
             continue
-        rest = tokens[1:]
-        while len(rest) > 1 and rest[0] in ("-R", "--repo"):
-            rest = rest[2:]
-        if [token.strip("()") for token in rest[:2]] == ["pr", "create"]:
+        if char in "'`\\" or text.startswith("$(", position):
+            return None
+        if text.startswith("${", position):
+            depth, position = depth + 1, position + 2
+            continue
+        if char == "}":
+            depth -= 1
+            if depth == 0:
+                return position
+        position += 1
+    return None
+
+
+def arithmetic_end(text, position):
+    """The index after the two brackets that close an arithmetic expansion whose opening ends before `position`,
+    or None when the brackets do not pair up or a quote inside makes that uncertain."""
+    depth = 2
+    while position < len(text):
+        char = text[position]
+        if char in "'\"`\\":
+            return None
+        depth += 1 if char == "(" else -1 if char == ")" else 0
+        position += 1
+        if depth == 0:
+            return position if text[position - 2:position] == "))" else None
+    return None
+
+
+def here_word(text, position):
+    """(the end word of a here-document, the index after it, whether any of it was quoted), read from just after
+    `<<` or `<<-`. Its quotes are taken off, as a shell takes them off. None when there is no word or it is not
+    plain enough to be sure of."""
+    size = len(text)
+    while position < size and text[position] in " \t":
+        position += 1
+    word, quoted = [], False
+    while position < size and text[position] not in " \t\n;&|<>()":
+        char = text[position]
+        if char in "'\"":
+            close = text.find(char, position + 1)
+            if close == -1 or "\n" in text[position:close]:
+                return None
+            word.append(text[position + 1:close])
+            position, quoted = close + 1, True
+        elif char == "\\" and position + 1 < size and text[position + 1] != "\n":
+            word.append(text[position + 1])
+            position, quoted = position + 2, True
+        elif char in "$`\\":
+            return None
+        else:
+            word.append(char)
+            position += 1
+    return ("".join(word), position, quoted) if word else None
+
+
+def shell_lex(text, position, closing, inner, depth=0, began=None):
+    """Read shell text from `position`: (tokens, where it ended, how). A token is ("word", text, lead), where `lead`
+    is the part of the word, from its start, that was written without quotes or backslashes, or ("op", sign).
+    `how` is "end", "stopped" when what follows cannot be read with certainty (what came before stands), or
+    "broken" when the text is not one a shell would run at all. With `closing`, the text is the inside of a
+    substitution and ends at its `)`. The commands of each substitution met on the way are added to `inner`:
+    they run, but they are not words of the command that holds them. `began`, when given, is kept at how many
+    tokens and substitutions there were when the line being read began."""
+    tokens, word, lead, started, plain, size, opened, waiting = [], [], [], False, True, len(text), 0, []
+
+    def flush():
+        nonlocal word, lead, started, plain
+        if started:
+            tokens.append(("word", "".join(word), "".join(lead)))
+        word, lead, started, plain = [], [], False, True
+
+    def finish(how):
+        if how == "end":
+            flush()
+        return tokens, position, how
+
+    def substitution(start):
+        """Read a command substitution from the index after its opening bracket: (where it ends, how)."""
+        sub, end, how = shell_lex(text, start, ")", inner, depth + 1)
+        inner.append(sub)
+        return end, how
+
+    def backticks(start):
+        """Read a backtick substitution from the index after its opening mark: (where it ends, how)."""
+        end = start
+        while end < size and text[end] != "`":
+            end += 2 if text[end] == "\\" else 1
+        if end >= size:
+            return end, "broken"
+        body = text[start:end]
+        if "\\`" in body:
+            return end, "stopped"  # backticks inside backticks: where each ends is not certain
+        sub, _, how = shell_lex(re.sub(r"\\([\\$])", r"\1", body), 0, None, inner, depth + 1)
+        inner.append(sub)
+        return end + 1, how if how != "broken" else "stopped"
+
+    if depth > 12:
+        return finish("stopped")
+    while position < size:
+        char, two = text[position], text[position:position + 2]
+        if char == "\\":
+            if position + 1 < size and text[position + 1] != "\n":  # a backslash before a line feed joins two lines
+                word.append(text[position + 1])
+                started, plain = True, False
+            position += 2
+        elif char == "'":
+            end = text.find("'", position + 1)
+            if end == -1:
+                return finish("broken")
+            word.append(text[position + 1:end])
+            started, plain, position = True, False, end + 1
+        elif two == "$'":  # a string with backslash escapes: its end is certain, its value is not spelled out here
+            end = position + 2
+            while end < size and text[end] != "'":
+                end += 2 if text[end] == "\\" else 1
+            if end >= size:
+                return finish("broken")
+            body = text[position + 2:end]
+            word.append(OPAQUE if "\\" in body else body)
+            started, plain, position = True, False, end + 1
+        elif char == '"' or two == '$"':
+            position += 1 if char == '"' else 2
+            piece = []
+            while position < size and text[position] != '"':
+                here = text[position]
+                if here == "\\" and position + 1 < size:
+                    after = text[position + 1]  # inside double quotes a backslash only quotes these; otherwise it stays
+                    piece.append(after if after in "$`\"\\" else "" if after == "\n" else "\\" + after)
+                    position += 2
+                elif here == "`":
+                    position, how = backticks(position + 1)
+                    if how != "end":
+                        return finish(how)
+                    piece.append(OPAQUE)
+                elif text.startswith("$((", position):
+                    end = arithmetic_end(text, position + 3)
+                    if end is None:
+                        return finish("stopped")
+                    piece.append(OPAQUE)
+                    position = end
+                elif text.startswith("$(", position):
+                    position, how = substitution(position + 2)
+                    if how != "end":
+                        return finish(how)
+                    piece.append(OPAQUE)
+                elif text.startswith("${", position):
+                    end = expansion_end(text, position + 2)
+                    if end is None:
+                        return finish("stopped")
+                    piece.append(OPAQUE)
+                    position = end + 1
+                else:
+                    piece.append(here)
+                    position += 1
+            if position >= size:
+                return finish("broken")
+            word.append("".join(piece))
+            started, plain, position = True, False, position + 1
+        elif char == "`":
+            position, how = backticks(position + 1)
+            if how != "end":
+                return finish(how)
+            word.append(OPAQUE)
+            started, plain = True, False
+        elif text.startswith("$((", position):
+            end = arithmetic_end(text, position + 3)
+            if end is None:
+                return finish("stopped")
+            word.append(OPAQUE)
+            started, plain, position = True, False, end
+        elif two in ("$(", "<(", ">(") or (two == "=(" and not started):
+            position, how = substitution(position + 2)
+            if how != "end":
+                return finish(how)
+            word.append(OPAQUE)
+            started, plain = True, False
+        elif two == "${":
+            end = expansion_end(text, position + 2)
+            if end is None:
+                return finish("stopped")
+            word.append(OPAQUE)
+            started, plain, position = True, False, end + 1
+        elif char == "#" and not started:
+            end = text.find("\n", position)
+            position = size if end == -1 else end
+        elif char == "(" and started:
+            # brackets that touch a word are part of it: an array's values, a pattern's alternatives, a function's
+            # `()`. What is inside is data however it reads; a substitution among it still runs.
+            _, position, how = shell_lex(text, position + 1, ")", inner, depth + 1)
+            if how != "end":
+                return finish(how)
+            word.append(OPAQUE)
+            plain = False
+        elif char == ")" and closing and not opened:
+            if waiting:
+                return finish("stopped")  # a here-document whose body would lie outside the substitution
+            flush()
+            return tokens, position + 1, "end"
+        elif char in " \t":  # only a space and a tab part words: any other blank is a letter to a shell
+            flush()
+            position += 1
+            if closing and tokens and tokens[-1][:2] == ("word", "case"):
+                return tokens, position, "stopped"  # its patterns end in `)`: where the substitution ends is not certain
+        elif char == "\n":
+            flush()
+            tokens.append(("op", "\n"))
+            position += 1
+            for end_word, tabs, quoted in waiting:  # the bodies of this line's here-documents come next: data, each to its end word
+                joined = False  # with a plain end word, a line that ends in a backslash takes the next line into itself
+                while True:
+                    stop = text.find("\n", position)
+                    line = text[position:size if stop == -1 else stop]
+                    position = size if stop == -1 else stop + 1
+                    if ((line.lstrip("\t") if tabs else line) == end_word and not joined) or stop == -1:
+                        break
+                    joined = not quoted and (len(line) - len(line.rstrip("\\"))) % 2 == 1
+            waiting = []
+            if began is not None and not opened:  # a subshell still open: the shell has run nothing of it yet
+                began[:] = [len(tokens), len(inner)]
+        elif text.startswith("((", position) and not started and arithmetic_end(text, position + 2) is not None:
+            flush()  # arithmetic as a command: what is inside is numbers and signs, a `<<` among them is a shift
+            tokens.append(("word", OPAQUE, ""))
+            position = arithmetic_end(text, position + 2)
+        elif char in "()":
+            flush()
+            opened += 1 if char == "(" else -1 if opened else 0
+            tokens.append(("op", char))
+            position += 1
+        elif text.startswith("<<", position) and not text.startswith("<<<", position):
+            flush()
+            tabs = text.startswith("<<-", position)
+            found = here_word(text, position + (3 if tabs else 2))
+            if found is None:
+                return tokens, position, "stopped"
+            waiting.append((found[0], tabs, found[2]))
+            position = found[1]
+        elif char in ";&|<>":
+            flush()
+            sign = next(mark for mark in MARKS if text.startswith(mark, position))
+            tokens.append(("op", sign))
+            position += len(sign)
+        else:
+            word.append(char)
+            if plain:
+                lead.append(char)
+            started, position = True, position + 1
+    return finish("broken" if closing or opened else "end")
+
+
+def shell_tokens(text, cut=False):
+    """(tokens, [the tokens of each substitution]) for a shell text, read as far as it can be read with certainty.
+    `cut` says the text was cut short: then an open quote is where the cut fell, not a fault of the text, and a
+    last word may be half a word.
+
+    Quotes and backslashes are honoured as a shell honours them, so a separator inside a quoted string or after a
+    backslash is part of a word, and a `#` at the start of a word comments out the rest of its line. A command
+    substitution, written with a dollar sign and brackets or with backticks, is read as commands of its own,
+    inside quotes too, where a quote starts afresh. Brackets that touch a word hold data: an array's values, a
+    pattern. The body of a here-document is data up to its end word. Reading stops, and what came before
+    stands, where an end is not certain: a `${...}` with more than a pair of double quotes inside, backticks
+    inside backticks, a `case` inside a substitution. A quote, a substitution or a subshell left open gives
+    nothing of the command it is in, nor of what follows: a shell would run none of that. This is a reader, not
+    a shell: it does not check that `if` has its `fi`, and a text a shell would refuse for such a reason is
+    read as far as it goes."""
+    inner, began = [], [0, 0]
+    tokens, _, how = shell_lex(text, 0, None, inner, 0, began)
+    if how == "broken" and not cut:
+        return tokens[:began[0]], inner[:began[1]]  # a shell runs a text line by line: the lines before this one ran
+    if cut and how == "end" and tokens and tokens[-1][0] == "word" and text[-1:] not in (" ", "\t", "\n"):
+        tokens = tokens[:-1]
+    return tokens, inner
+
+
+def unwrapped(words):
+    """The words of a command without what stands in front of the program: variables set for it, a shell keyword,
+    and a program whose job is to start another (`env`, `timeout 60`, `nohup`). Returns (words, variables set).
+    Only a word written without quotes sets a variable or is a keyword. No words when the wrapper does not run
+    what follows (`command -v`), or when what it would run cannot be told. None in place of the words when a
+    variable is set in front of a keyword: a shell refuses that."""
+    assigned, position, size, plain = [], 0, len(words), True
+    while position < size:
+        text, lead = words[position]
+        if plain and ASSIGNS.match(lead):
+            assigned.append(lead.split("=", 1)[0].rstrip("+").split("[", 1)[0])
+            position += 1
+        elif plain and not assigned and text in SHELL_WORDS and lead == text:
+            position += 1
+        elif text.rsplit("/", 1)[-1] in WRAPPERS:
+            name, position, plain = text.rsplit("/", 1)[-1], position + 1, False  # after it, a word is a program
+            while position < size and (words[position][0].startswith("-") or (name == "env" and "=" in words[position][0])):
+                option = words[position][0]
+                if name == "command" and option in ("-v", "-V"):
+                    return [], assigned
+                if name == "env" and not option.startswith("-"):
+                    assigned.append(option.split("=", 1)[0])
+                position += 2 if option in WRAPPERS[name] else 1
+            if name == "timeout":
+                if position >= size or not re.fullmatch(r"\d+(\.\d+)?[smhd]?", words[position][0]):
+                    return [], assigned
+                position += 1
+        elif plain and text == "builtin" and lead == text:
+            if position + 1 >= size or words[position + 1][0] != "cd":
+                return [], assigned  # it starts nothing but what the shell has built in
+            position += 1
+        else:
+            break
+    if plain and assigned and position < size and words[position][0] in RESERVED and words[position][1] == words[position][0]:
+        return None, assigned
+    return [text for text, _ in words[position:]], assigned
+
+
+def simple_commands(tokens, folder):
+    """[(program, arguments, folder, assigned)] for the simple commands among some tokens. `assigned` holds the
+    variables set in front of the program, and `folder` is where `cd` earlier in the text left the shell."""
+    found, words, saved, skip, piped, line = [], [], [], False, False, 0
+    for token in [*tokens, ("op", "\n")]:
+        if token[0] == "word":
+            if not skip:
+                words.append(token[1:])
+            skip = False
+            continue
+        sign = token[1]
+        if sign in REDIRECT:
+            skip = True  # the file name, or the here-string, after a redirection
+            continue
+        rest, assigned = unwrapped(words)
+        if rest is None or (sign == "(" and assigned and not rest):
+            return found[:line]  # a variable set in front of a compound command: a shell refuses the line, and what follows
+        if sign == "\n" and not saved:
+            line = len(found) + (1 if rest else 0)
+        pipe = sign in ("|", "|&", "&", "&|", "&!")
+        if rest:
+            program, arguments = rest[0].rsplit("/", 1)[-1], rest[1:]
+            found.append((program, arguments, folder, tuple(assigned)))
+            if program == "cd" and not pipe and not piped:
+                plain = len(arguments) == 1 and re.fullmatch(r"[A-Za-z0-9._/@+-]+", arguments[0]) and not arguments[0].startswith("-")
+                folder = os.path.normpath(os.path.join(folder, arguments[0])) if plain and folder is not None else None
+            elif program in ("pushd", "popd"):
+                folder = None
+        words, piped = [], sign in ("|", "|&")
+        if sign == "(":
+            saved.append(folder)
+        elif sign == ")":
+            folder = saved.pop() if saved else None
+    return found
+
+
+def shell_script(program, arguments):
+    """The text a command hands to a shell to run, or None: the script of `bash -c "..."`, which must come among
+    the shell's own options, before any file or `--`; and what `eval` is given."""
+    if program == "eval":
+        return " ".join(arguments) if arguments and not any(OPAQUE in word for word in arguments) else None
+    if program not in SHELLS:
+        return None
+    position = 0
+    while position < len(arguments) and arguments[position][:1] in ("-", "+") and arguments[position] not in ("-", "--"):
+        option = arguments[position]
+        if option in ("--version", "--help") or (not option.startswith("--") and set("snD") & set(option)):
+            return None  # it reads its commands from its input, or only checks or prints
+        if re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", option):
+            script = arguments[position + 1] if position + 1 < len(arguments) else None
+            return script if script is not None and OPAQUE not in script else None
+        position += 2 if option in ("-o", "+o", "-O", "+O", "--rcfile", "--init-file") else 1
+    return None
+
+
+def shell_commands(command, depth=0):
+    """[(program, arguments, folder, assigned)] for the simple commands a shell text runs, or for a command a host
+    gives as a list of words, where nothing in a word is read as shell. `folder` is where `cd` earlier in the
+    text left the shell, relative to where it started: "" for no move, None when it cannot be told (`cd -`, a
+    variable, `pushd`, inside a substitution). A subshell's `cd` ends with the subshell. Words inside a quoted
+    message, a comment, an array or the body of a here-document are never commands, and nothing is read where
+    `shell_tokens` stops. The script of `bash -c "..."` and what `eval` is given are read as shell text.
+    Control flow is not followed: a command in a branch that did not run is read as if it had. A text a shell
+    would refuse gives nothing: a miss is cheap, a false report is not."""
+    limit = COMMAND_LIMIT * 4
+    if isinstance(command, (list, tuple)):
+        if not command or not all(isinstance(word, str) for word in command[:ARGV_WORDS]):
+            return []
+        found = simple_commands([("word", word[:limit], "") for word in command[:ARGV_WORDS]], "")
+    elif isinstance(command, str):
+        tokens, inner = shell_tokens(command[:limit], len(command) > limit)
+        found = simple_commands(tokens, "")
+        for sub in inner:
+            found += simple_commands(sub, None)
+    else:
+        return []
+    for program, arguments, folder, _ in list(found):
+        script = shell_script(program, arguments) if depth < 3 else None
+        if script is None:
+            continue
+        for program, arguments, inside, assigned in shell_commands(script, depth + 1):
+            where = None if folder is None or inside is None else os.path.normpath(os.path.join(folder, inside)) if inside else folder
+            found.append((program, arguments, where, assigned))
+    return found
+
+
+def has_pr_create(command):
+    """Whether a command has the words `gh pr create` in it: in its text, or among the words of a command a host
+    gives as a list. Nothing is read into it. Five adversarial reviews each found shell text that a reader took
+    the wrong way, so what may hold a stop rests on what is there, and the finding says no more than that."""
+    if isinstance(command, (list, tuple)):
+        command = " ".join(word for word in command[:ARGV_WORDS * 5] if isinstance(word, str))
+    return isinstance(command, str) and bool(PR_WORDS.search(command[:COMMAND_SCAN]))
+
+
+def git_words(arguments):
+    """(what follows git's own options, the folder `-C` names or None, whether git is pointed elsewhere). The folder
+    is False when it cannot be told."""
+    rest, target, elsewhere, position = list(arguments[:ARGV_WORDS]), None, False, 0
+    while position < len(rest) and rest[position].startswith("-"):
+        flag = rest[position]
+        position += 1
+        if flag == "-C" and position < len(rest):
+            step = rest[position]
+            plain = re.fullmatch(r"[A-Za-z0-9._/@+ -]+", step) and not step.startswith("-")
+            target = os.path.join(target or "", step) if plain and target is not False else False
+            position += 1
+        elif flag == "-c" and position < len(rest):
+            position += 1
+        elif flag.startswith(("--git-dir", "--work-tree", "--namespace")):
+            elsewhere = True
+            if "=" not in flag and position < len(rest):
+                position += 1
+    return rest[position:], target, elsewhere
+
+
+def merges(command):
+    """[(names, places)] for each `git merge` a command names: the names it merges, and the folders worth looking
+    in, relative to the folder the host reports. A host may report the folder from before a `cd` in the command
+    or from after it, so `cd api && git merge x` gives `api` and `.`. A `git -C` names its folder itself, and
+    then the folder the host reports is never a place. No place at all when where it ran cannot be told: after
+    a `cd` to a variable, or when git is pointed elsewhere by `--git-dir`, `--work-tree` or a variable. An
+    option's value, such as the words of a `-m` message, is never a name, and `--abort`, `--continue` and
+    `--quit` start no merge."""
+    found, moved = [], False
+    for program, arguments, folder, assigned in shell_commands(command):
+        if program in ("export", "declare", "typeset") and any(word.split("=", 1)[0] in GIT_PLACE for word in arguments):
+            moved = True  # from here on, where git looks is the variable's business
+        if program != "git":
+            continue
+        rest, target, elsewhere = git_words(arguments)
+        if rest[:1] != ["merge"]:
+            continue
+        names, options, position = [], rest[1:], 0
+        while position < len(options):
+            word = options[position]
+            if word == "--":
+                names += options[position + 1:]
+                break
+            if word in MERGE_IS_NOT_ONE:
+                names = []
+                break
+            if word in MERGE_TAKES_VALUE or re.fullmatch(r"-[A-Za-z]*[mFsX]", word):
+                position += 2
+                continue
+            if not word.startswith("-"):
+                names.append(word)
+            position += 1
+        names = [name for name in names if OPAQUE not in name]
+        if not names:
+            continue
+        if elsewhere or moved or target is False or folder is None or any(name in GIT_PLACE for name in assigned):
+            places = []
+        elif target is not None:
+            places = ([os.path.join(folder, target)] if folder else []) + [target]
+        else:
+            places = ([folder] if folder else []) + ["."]
+        found.append((names, list(dict.fromkeys(os.path.normpath(place) for place in places))))
+    return found
+
+
+def deletes_branch(command, branch):
+    """Whether a command names `git branch -d` (or `-D`, `--delete`) of this branch."""
+    for program, arguments, *_ in shell_commands(command):
+        rest = git_words(arguments)[0] if program == "git" else []
+        if rest[:1] == ["branch"] and branch in rest[1:] and {"-d", "-D", "--delete"} & set(rest[1:]):
             return True
     return False
 
 
+def names_branch(names, branch):
+    """Whether one of the names a merge was given is this branch: itself, or its copy on `origin`."""
+    return any(name in (branch, "origin/" + branch, "refs/heads/" + branch) for name in names)
+
+
+def common_dir(folder, top=False):
+    """The folder that holds a checkout's repository, shared by all of its worktrees, or None. With `top`, also None
+    unless `folder` is the top of that checkout: asked about a folder that only looks like a repository, git
+    answers for the repository around it."""
+    answer = git(folder, "rev-parse", "--path-format=absolute", "--git-common-dir", *(["--show-toplevel"] if top else []))
+    lines = answer.stdout.decode("utf-8", errors="replace").split("\n") if answer and answer.returncode == 0 else []
+    if not lines or not lines[0] or (top and (len(lines) < 2 or os.path.realpath(lines[1]) != os.path.realpath(folder))):
+        return None
+    return os.path.realpath(lines[0])
+
+
+def reflog_time(selector):
+    stamp = re.fullmatch(r"[^\n]{1,300}@\{(\d{1,12})\}", selector)
+    return int(stamp.group(1)) if stamp else None
+
+
+def reflog_rows(place, ref, count):
+    """The newest `count` entries of a ref's reflog as [(commit, unix time, what git said)], newest first."""
+    log = git(place, "log", "-g", f"-{count}", "--format=%H%x09%gd%x09%gs", "--date=unix", ref)
+    rows = []
+    for row in (log.stdout.decode("utf-8", errors="replace").split("\n") if log and log.returncode == 0 else []):
+        parts = row.split("\t", 2)
+        if len(parts) == 3 and OBJECT_ID.fullmatch(parts[0]):
+            rows.append((parts[0], reflog_time(parts[1]), parts[2]))
+    return rows
+
+
+def merge_records(place):
+    """What git itself recorded about a merge just made in a checkout: one record for the branch the checkout is
+    on, and one for a branch it was on in the last quarter of an hour (`git checkout main && git merge x && git
+    checkout -`). Each is {"common": the repository's common folder, "ref": the branch's ref, "head": its
+    commit, "names": the names given to the merge that last moved it, "how": what git said of that merge,
+    "before": its commit before the merge, "at": when}, and exists only when the newest entry of that branch's
+    own reflog is a merge made in the last quarter of an hour. HEAD's reflog only tells which branches were
+    checked out: it follows checkouts, so a merge in it may have been made on any of them."""
+    answer = git(place, "rev-parse", "--path-format=absolute", "--git-common-dir", "--symbolic-full-name", "HEAD")
+    lines = answer.stdout.decode("utf-8", errors="replace").split("\n") if answer and answer.returncode == 0 else []
+    if len(lines) < 2 or not lines[0]:
+        return []
+    refs, moment = ([lines[1]] if BRANCH_REF.fullmatch(lines[1]) else []), time.time()
+    for _, at, subject in reflog_rows(place, "HEAD", 4):
+        left = re.fullmatch(r"checkout: moving from (\S{1,200}) to \S{1,200}", subject)
+        if left and at is not None and abs(moment - at) <= MERGE_WINDOW and plain_branch(left.group(1)):
+            refs.append("refs/heads/" + left.group(1))
+    found = []
+    for ref in list(dict.fromkeys(refs))[:2]:
+        rows = reflog_rows(place, ref, 2)
+        if len(rows) < 2 or rows[0][1] is None or abs(moment - rows[0][1]) > MERGE_WINDOW or not rows[0][2].startswith("merge "):
+            continue
+        names, _, how = rows[0][2][6:].partition(":")
+        found.append({"common": os.path.realpath(lines[0]), "ref": ref, "head": rows[0][0], "at": rows[0][1],
+                      "names": names.split(), "how": how.strip(), "before": rows[1][0]})
+    return found
+
+
+def merge_brought(place, record, branch, deleted=False):
+    """Whether the merge in `record` is what landed `branch`. While the branch exists: the commit the merge brought
+    in is the one the branch points at, and the branch stood there before the merge. So a tag of the same name
+    that points elsewhere, a branch with no work of its own, and a branch moved onto the merged commit
+    afterwards all fail. When only its copy on `origin` was named, that copy is what must have been brought in,
+    and the branch itself must stand at the same commit: a branch that is ahead of its copy was not taken in.
+    When the branch is gone: only if the command itself deleted it (`deleted`), on the reflog's word that a
+    merge of that name moved the other branch, with no tag of that name that it could have meant instead."""
+    local = "refs/heads/" + branch
+    remote = not {branch, local} & set(record["names"])  # only its copy on `origin` was named
+    ref = "refs/remotes/origin/" + branch if remote else local
+    answer = git(place, "rev-parse", record["head"] + "^@")
+    if answer is None or answer.returncode != 0:
+        return False
+    parents = [line for line in answer.stdout.decode("utf-8", errors="replace").split("\n") if line]
+    joined = len(parents) > 1 and record["before"] in parents  # a merge commit on top of where the other branch stood
+    found = git(place, "rev-parse", "--verify", "--quiet", ref + "^{commit}")
+    if found is None:
+        return False
+    if found.returncode != 0:
+        tag = None if remote or not deleted else git(place, "rev-parse", "--verify", "--quiet", "refs/tags/" + branch)
+        if tag is None or tag.returncode == 0:
+            return False
+        return record["head"] != record["before"] if record["how"].startswith("Fast-forward") else joined
+    tip = found.stdout.decode("utf-8", errors="replace").strip()
+    if remote:
+        own = git(place, "rev-parse", "--verify", "--quiet", local + "^{commit}")
+        if own is None or (own.returncode == 0 and own.stdout.decode("utf-8", errors="replace").strip() != tip):
+            return False
+    rows = reflog_rows(place, ref, 1)
+    since, how = (rows[0][1], rows[0][2]) if rows else (None, "")
+    # The branch must have stood there before the merge. Reflog times are whole seconds, so within the merge's own
+    # second only work on the branch counts, not a pointer set or created by `git branch`.
+    if since is None or since > record["at"] or (since == record["at"] and how.startswith("branch:")):
+        return False
+    if tip == record["head"]:  # a fast-forward: the branch is where the other now stands
+        return tip != record["before"]
+    return joined and tip in parents and tip != record["before"]
+
+
+def merge_place(cwd, places):
+    """The folder a merge ran in: the first of `places` that is a folder. The folder the host reports stands in for
+    one a `cd` went to only when it could be that folder, which is when it ends the way the `cd` target does. So
+    a `cd` that failed, to a folder that does not exist, leaves no place to look in."""
+    here = os.path.normpath(cwd)
+    for position, step in enumerate(places):
+        if step == "." and position:
+            target = os.path.normpath(places[0])
+            named = tuple(part for part in Path(target).parts if part != "..")
+            if here != target if os.path.isabs(target) else Path(here).parts[len(Path(here).parts) - len(named):] != named:
+                continue
+        folder = os.path.normpath(os.path.join(here, step))
+        if os.path.isdir(folder):
+            return folder
+    return None
+
+
 def observe_tool(event, root, items, sync):
-    """Note what this session's own tool call shows happened. Today: a pull request that `gh pr create` printed.
-    The command is the trigger and the printed URL is the proof, so a missing exit status does not matter."""
+    """Note what this session's own tool call shows, and return the keys of what is new.
+
+    A pull request: the command has the words `gh pr create` in it, and its output has a pull request's address
+    alone on a line, which is how `gh` prints the one it made. Both are there to be seen; neither is read into.
+
+    A merge: every one of these holds. The command names a `git merge` of a branch a tracker row names, as the
+    branch itself or its copy on `origin`, and the row is short of `merged`. In the folder that command ran in,
+    the newest entry of a branch's own reflog, which git writes, is a merge of that name made in the last
+    quarter of an hour: the branch the checkout is on, or one it was on a moment ago. That merge brought in the
+    commit the row's branch points at (`merge_brought`). And the checkout belongs to the row's repository (the
+    one `--repo` names, or the ledger root's own when the row names none). Words in a message, a merge git
+    refused or that changed nothing, a tag of the same name, a merge in another repository and a detached HEAD
+    each fail one. A merge is told, never held on: see the note above `SYNC_TAG`."""
+    # What a merge finding rests on is `merge_records` and `merge_brought`: what git wrote, never what the command
+    # or its output said.
     command = event.get("tool_input", {}).get("command") if isinstance(event.get("tool_input"), dict) else None
-    if isinstance(command, list):
-        command = " ".join(str(part) for part in command)
-    if event.get("tool_name") not in ("Bash", "shell", "local_shell", "exec_command") or not isinstance(command, str):
+    if event.get("tool_name") not in ("Bash", "shell", "local_shell", "exec_command") or not isinstance(command, (str, list)):
         return []
-    if not runs_pr_create(command):
-        return []
-    output = tool_text(event.get("tool_response"))
-    urls = PR_URL.findall(output)
-    if not urls or "already exists" in output or not inside_store(root, event.get("cwd")):
-        return []
-    url = urls[-1]
-    if pr_recorded(url, items) or any(entry.get("pr") == url for entry in sync["pending"]):
-        return []
-    sync["pending"] = (sync["pending"] + [{"kind": "pr", "pr": url, "at": now()}])[-SYNC_PENDING_CAP:]
-    return [url]
+    seen = []
+    cwd = event.get("cwd") if isinstance(event.get("cwd"), str) and "\0" not in event.get("cwd") else None
+    if has_pr_create(command):
+        output = tool_text(event.get("tool_response"))
+        urls = PR_LINE.findall(output)
+        if urls and "already exists" not in output and inside_store(root, cwd):
+            url = urls[-1]
+            if not pr_recorded(url, items) and not any(entry.get("pr") == url for entry in sync["pending"]):
+                sync["pending"].append({"kind": "pr", "pr": url, "at": now()})
+                seen.append("pr:" + url)
+    homes = {}
+    for names, places in (merges(command)[:3] if cwd else []):
+        rows = [(ident, row) for ident, row in sorted(items.items())
+                if isinstance(row, dict) and isinstance(row.get("branch"), str) and row.get("state") in MERGE_SHORT
+                and ITEM_ID.fullmatch(str(ident)) and plain_branch(row["branch"]) and names_branch(names, row["branch"])]
+        place = merge_place(cwd, places) if rows else None
+        for record in (merge_records(place) if place else []):
+            landed = {}
+            for ident, row in rows[:MERGE_ROWS]:
+                branch = row["branch"]
+                if any(entry.get("kind") == "merge" and entry.get("row") == ident for entry in sync["pending"]):
+                    continue
+                home = repo_dir(root, row["repo"]) if row.get("repo") else root
+                key = (str(home), bool(row.get("repo")))
+                if home is not None and key not in homes:
+                    homes[key] = common_dir(home, top=key[1])  # a named repository must be a checkout itself
+                if (home is None or homes[key] is None or homes[key] != record["common"]
+                        or record["ref"] == "refs/heads/" + branch or not names_branch(record["names"], branch)):
+                    continue
+                if branch not in landed:
+                    landed[branch] = merge_brought(place, record, branch, deletes_branch(command, branch))
+                if landed[branch]:
+                    sync["pending"].append({"kind": "merge", "row": ident, "branch": branch,
+                                            "into": record["ref"][len("refs/heads/"):], "at": now()})
+                    seen.append(f"merge:{ident}:{branch}")
+    sync["pending"] = sync["pending"][-SYNC_PENDING_CAP:]
+    return seen
 
 
-def sync_facts(task, items, sync):
-    """Proofs from what this session did: each has a key, the fact, and the command that records it."""
+def sync_facts(task, items, sync, seen=()):
+    """What this session's commands show that the tracker does not: each has a key, the fact, and the command that
+    records it. A `proof` may hold a stop; the others are told and listed, and never hold one. A fact whose key
+    is in `seen` was observed by this very event and is said in the present; any other is said as what was
+    recorded when it was seen."""
     doing = sorted(ident for ident, row in items.items() if row["state"] == "doing")
     row = doing[0] if len(doing) == 1 else "<row>"
     hint = "" if len(doing) == 1 else (f" (rows in doing: {', '.join(doing[:6])})" if doing else " (no row is in doing)")
-    return [{"key": "pr:" + entry["pr"], "proof": True,
-             "text": f"Pull request {entry['pr']} was opened in this session; no tracker row records it.",
-             "fix": f"track --task {task} --id {row} --state pr-open --pr {entry['pr']}" + hint}
-            for entry in sync["pending"] if entry.get("kind") == "pr" and isinstance(entry.get("pr"), str)]
+    facts = []
+    for entry in sync["pending"]:
+        if entry.get("kind") == "pr":
+            facts.append({"key": "pr:" + entry["pr"], "proof": True,
+                          "text": "A command of this session has `gh pr create` in it, and its output has pull request "
+                                  + entry["pr"] + " alone on a line; no row of this task's tracker records it.",
+                          "fix": f"track --task {task} --id {row} --state pr-open --pr {entry['pr']}" + hint})
+        elif entry.get("kind") == "merge" and entry.get("row") in items:
+            ident, state = entry["row"], items[entry["row"]]["state"]
+            key = f"merge:{ident}:{entry['branch']}"
+            at = entry.get("at") if isinstance(entry.get("at"), str) and WHEN.fullmatch(entry["at"]) else "earlier"
+            facts.append({"key": key, "proof": False,
+                          "text": merge_text(entry, state, "" if key in seen else " (" + at + ")"),
+                          "fix": f"track --task {task} --id {ident} --state merged"})
+    return facts
 
 
 def status_like(prompt, items):
@@ -1500,37 +2498,122 @@ def status_context(root, task, facts, binding):
 
 
 def pending_activity(root, task):
-    """What hooks saw happen in sessions bound to this task that no tracker row records yet."""
+    """What hooks saw happen in sessions bound to this task that the tracker does not show yet."""
     if load_config(root)["sync_guard"] == "off" or not has_run(root, task):
         return []
     items = run_counts(root, task)[0]
     directory, found = safe_path(root, STORE, "sessions"), {}
     for path in sorted(directory.glob("*.json"))[:500] if directory.is_dir() else []:
         try:
+            if path.stat().st_size > SESSION_BYTES:
+                continue  # the hook writes a few kilobytes: a file this size is not one of its own, and reading 500 would take long
             binding = read_json(path)
         except (OSError, ValueError, LedgerError):
             continue
         sync = binding.get("sync") if isinstance(binding, dict) and binding.get("task") == task else None
         pending = sync.get("pending") if isinstance(sync, dict) else None
         for entry in pending if isinstance(pending, list) else []:
-            if (isinstance(entry, dict) and entry.get("kind") == "pr" and isinstance(entry.get("pr"), str)
-                    and not pr_recorded(entry["pr"], items)):
-                found.setdefault(entry["pr"], str(entry.get("at", "")))
-    return [f"Pull request {url} was opened ({at}); no tracker row records it." for url, at in found.items()]
+            if not isinstance(entry, dict) or not still_pending(entry, items):
+                continue
+            # Another session wrote this entry: only what has the shape a hook writes is repeated.
+            at = entry.get("at") if isinstance(entry.get("at"), str) and WHEN.fullmatch(entry["at"]) else "earlier"
+            if entry.get("kind") == "pr" and isinstance(entry.get("pr"), str) and PR_URL.fullmatch(entry["pr"]):
+                found.setdefault("pr:" + entry["pr"], "A session's command had `gh pr create` in it, and its output had pull "
+                                 "request " + entry["pr"] + " alone on a line (" + at + "); no row of this task's tracker records it.")
+            elif (entry.get("kind") == "merge" and isinstance(entry.get("row"), str) and ITEM_ID.fullmatch(entry["row"])
+                  and isinstance(entry.get("branch"), str) and plain_branch(entry["branch"])):
+                found.setdefault("merge:" + entry["row"], merge_text(entry, items[entry["row"]]["state"], " (" + at + ")"))
+    return list(found.values())
+
+
+def touched_path(event):
+    """The file or folder a tool call worked in: its file argument, the first file of a patch, or the cwd."""
+    tool_input = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
+    cwd = event.get("cwd") if isinstance(event.get("cwd"), str) else ""
+    target = next((tool_input[key] for key in ("file_path", "path", "notebook_path")
+                   if isinstance(tool_input.get(key), str) and tool_input[key]), None)
+    if target is None:
+        command = tool_input.get("command")
+        patch = (re.search(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", command[:20000], re.M)
+                 if isinstance(command, str) else None)
+        target = patch.group(1).strip() if patch else ""
+    return os.path.join(cwd, target) if cwd else (target if os.path.isabs(target) else "")
+
+
+def index_stamp(root, files):
+    """The size and time of the workspace's index files, from one stat each and no read."""
+    parts = []
+    for relative in ("AGENTS.md", *files):
+        try:
+            entry = os.stat(os.path.join(root, relative))
+            parts.append(f"{entry.st_mtime_ns}:{entry.st_size}")
+        except (OSError, ValueError):
+            parts.append("-")
+    return "|".join(parts)
+
+
+ROW_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,60}")
+
+
+def touch_line(root, task, binding, event, items):
+    """One line the first time this session works in a repository the workspace index lists: how its connection
+    card stands, what it depends on and what uses it, and the open tracker rows there. Nothing afterwards.
+
+    The index is read once per session, and again only when one of its files changes, so an ordinary tool call
+    costs a stat per index file and a string comparison. An index that cannot be read is remembered as empty
+    until it changes. Git runs only for a repository not seen before. The line holds names the index lists,
+    counts and fixed phrases, never a card's own words."""
+    if not os.path.isfile(os.path.join(root, "AGENTS.md")):
+        return None
+    known = binding.get("map") if isinstance(binding.get("map"), dict) else {}
+    files = [name for name in known.get("files", []) if isinstance(name, str)][:40] if isinstance(known.get("files"), list) else []
+    if known.get("stamp") != index_stamp(root, files) or not isinstance(known.get("repos"), dict):
+        repos, files = {}, []
+        try:
+            listed = cards_library().index(root)
+            repos = {name: os.path.realpath(repo["dir"]) for name, repo in listed["repos"].items()}
+            files = [os.path.relpath(path, root) for path in listed["files"][1:41]]
+        except Exception:
+            repos, files = {}, []
+        known = binding["map"] = {"stamp": index_stamp(root, files), "repos": repos, "files": files}
+    target = touched_path(event)
+    if not known["repos"] or not target or "\0" in target:
+        return None
+    here = os.path.realpath(target)
+    inside = [name for name, base in known["repos"].items()
+              if isinstance(base, str) and (here == base or here.startswith(base + os.sep))]
+    seen = binding.get("touched") if isinstance(binding.get("touched"), list) else []
+    if not inside:
+        return None
+    name = max(inside, key=lambda item: len(known["repos"][item]))
+    if name in seen:
+        return None
+    binding["touched"] = (seen + [name])[-60:]
+    library = cards_library()
+    with library.budget(0.15):
+        line = library.one_line(root, name)
+    rows = sorted(f"{ident} {row['state']}" + (f" on {row['branch']}" if isinstance(row.get("branch"), str)
+                                               and BRANCH_REF.fullmatch("refs/heads/" + row["branch"]) else "")
+                  for ident, row in items.items()
+                  if isinstance(row, dict) and ROW_ID.fullmatch(str(ident)) and row.get("repo") == name
+                  and row.get("state") in (*OPEN_STATES, "blocked"))
+    parts = ([line + "."] if line else []) + ([f"Open tracker rows in {name}: " + ", ".join(rows[:6]) + "."] if rows else [])
+    return " ".join(parts) or None
 
 
 def sync_reason(task, facts):
     listed = " ".join(f"{number}. {fact['text']}" + (f" Records it: `{fact['fix']}`." if fact["fix"] else "")
                       for number, fact in enumerate(facts, 1))
-    return (f"{SYNC_TAG} for {task}: this session did something the tracker does not show. {listed} "
-            "A pull request that is not part of this run needs nothing more. One reminder per finding from the "
-            "ledger hook: the goal's tier, scope and won't-do list are unchanged.")
+    return (f"{SYNC_TAG} for {task}: this session's commands show something the tracker does not. {listed} "
+            "A pull request that is not part of this run needs nothing more. "
+            "One reminder per finding from the ledger hook: the goal's tier, scope and won't-do list are unchanged.")
 
 
 def sync_guard(task, mode, sync, event, facts, held):
-    """At Stop: hold the stop once for proofs not raised before; a proof that may not hold one becomes a message.
-    `held` is what the keep-going guard decided first. The keys are saved by the caller before the result is
-    printed, so a host that turns the reason into a new prompt (Codex) cannot loop."""
+    """At Stop: hold the stop once for proofs not raised before. Every other new fact, and a proof that may not
+    hold a stop, becomes a message to the user. `held` is what the keep-going guard decided first. The keys are
+    saved by the caller before the result is printed, so a host that turns the reason into a new prompt (Codex)
+    cannot loop."""
     if event.get("permission_mode") == "plan":
         return held
     fresh = [fact for fact in facts if fact["key"] not in sync["blocked"]]
@@ -1542,11 +2625,14 @@ def sync_guard(task, mode, sync, event, facts, held):
         result["reason"] += " Also out of step: " + " ".join(
             fact["text"] + (f" Records it: `{fact['fix']}`." if fact["fix"] else "") for fact in fresh)
         return result
-    if mode == "block" and sync["armed"] and sync["blocks"] < SYNC_SESSION_CAP:
+    proofs = [fact for fact in fresh if fact["proof"]]
+    if proofs and mode == "block" and sync["armed"] and sync["blocks"] < SYNC_SESSION_CAP:
         sync["armed"], sync["blocks"] = False, sync["blocks"] + 1
-        return {**result, "decision": "block", "reason": sync_reason(task, fresh)}
-    result["systemMessage"] = " ".join(filter(None, [result.get("systemMessage"), f"{SYNC_TAG} for {task}: "
-                                                      + " ".join(fact["text"] for fact in fresh)]))
+        result.update({"decision": "block", "reason": sync_reason(task, proofs)})
+        fresh = [fact for fact in fresh if not fact["proof"]]
+    if fresh:
+        result["systemMessage"] = " ".join(filter(None, [result.get("systemMessage"), f"{SYNC_TAG} for {task}: "
+                                                          + " ".join(fact["text"] for fact in fresh)]))
     return result
 
 
@@ -1574,6 +2660,8 @@ def hook(root, host, event):
         return None
     with locked(root, wait=HOOK_LOCK_WAIT):
         binding = read_json(path)
+        if not isinstance(binding.get("tools"), int) or isinstance(binding.get("tools"), bool) or binding["tools"] < 0:
+            binding["tools"] = 0  # a counter, whatever the file holds: it is added to, and repeated in the restore
         task = resolve_task(root, binding["task"])
         goal, gmeta = load_goal(root, task)
         smeta, state = load_state(root, task)
@@ -1588,12 +2676,11 @@ def hook(root, host, event):
             if mode != "off":
                 tracked = has_run(root, task)  # a task without a tracker has no row to record anything in
                 items = run_counts(root, task)[0] if tracked else {}
-                sync["pending"] = [entry for entry in sync["pending"] if tracked and isinstance(entry, dict)
-                                   and not (entry.get("kind") == "pr" and pr_recorded(str(entry.get("pr")), items))]
+                sync["pending"] = [entry for entry in sync["pending"] if tracked and still_pending(entry, items)]
                 seen = observe_tool(event, root, items, sync) if name == "PostToolUse" and active and tracked else []
-                facts = sync_facts(task, items, sync)
+                facts = sync_facts(task, items, sync, seen)
                 if seen:
-                    told = [fact for fact in facts if fact["key"] == "pr:" + seen[-1]]
+                    told = [fact for fact in facts if fact["key"] in seen]
                     result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": " ".join(
                         f"{fact['text']} The command that records it: `{fact['fix']}`." for fact in told)}}
         except Exception:  # fail open, see above
@@ -1606,6 +2693,13 @@ def hook(root, host, event):
                     f"Context Ledger checkpoint due for {task}: {binding['tools']} tool events since checkpoint. "
                     "At the next useful boundary, preserve verified state, user steering, dead ends and the next action with the handoff skill. "
                     "Keep large outputs in files and retrieve narrow ranges." + pending}}
+            try:
+                line = touch_line(root, task, binding, event, items) if mode != "off" else None
+            except Exception:  # fail open: the map is a convenience
+                line = None
+            if line:
+                said = (result or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+                result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": " ".join(filter(None, [said, line]))}}
         elif name in ("SessionStart", "UserPromptSubmit"):
             prompt = str(event.get("prompt") or "") if name == "UserPromptSubmit" else ""
             if name == "UserPromptSubmit":
@@ -1623,7 +2717,7 @@ def hook(root, host, event):
                 parts = []
             # Always restore on compaction/start; avoid repeated full state on every prompt.
             if name == "SessionStart" or binding.get("last_injected") != key:
-                text, _ = render_handoff(root, task)
+                text, _ = render_handoff(root, task, cards_seconds=0 if mode == "off" else 1.0)
                 text += (f"\nSession binding: {host}/{session}. Tool events since checkpoint: {binding.get('tools', 0)}.\n"
                          "Check the newest user message against this saved goal; revise only when the user changes scope.\n")
                 if gmeta["status"] != "active":
@@ -1644,7 +2738,7 @@ def hook(root, host, event):
                 result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": "\n\n".join(parts)}}
         elif name in ("PreCompact", "Stop", "SessionEnd"):
             write_json(path, binding)  # so the handoff below lists what this session has pending
-            text, _ = render_handoff(root, task, name)
+            text, _ = render_handoff(root, task, name, cards_seconds=0)  # cards are read when a session starts
             text += (f"\n## Hook checkpoint coverage\nHost: {host}; event: {name}. "
                      f"Tool events since this session's checkpoint: {binding.get('tools', 0)}.\n"
                      "Any unsaved reasoning or discoveries need reconciliation after recovery.\n")
@@ -1652,6 +2746,7 @@ def hook(root, host, event):
             if name == "PreCompact":
                 archive(root, task, "handoff", text)
                 binding["last_injected"] = None
+                binding.pop("touched", None)  # the summary may drop the line each repository got
                 if host == "claude":
                     result = (f"Preserve the task identity {task}, current user steering and unfinished work. "
                               f"A recovery handoff was written to {STORE}/tasks/{task}/HANDOFF.md. "
@@ -1723,6 +2818,9 @@ def parser():
     tr.add_argument("--state", choices=STATES)
     for name in ("title", "owner", "issue", "pr", "evidence", "note"):
         tr.add_argument("--" + name)
+    tr.add_argument("--repo", help="The repository this item changes: a path under the ledger root, or a name in "
+                                   "the root AGENTS.md index; empty string clears")
+    tr.add_argument("--branch", help="The branch the work is on, such as feat/rate-limit; empty string clears")
     tr.add_argument("--blocked-by", help="Comma-separated item ids this item depends on; empty string clears")
     tr.add_argument("--due", help="YYYY-MM-DD by which the item is verified or dropped (keep or kill); empty clears")
     dc = sub.add_parser("decide", help="Append a decision with its reason")
@@ -1832,7 +2930,7 @@ def main(argv=None):
                         result, _ = render_handoff(root, task, persist=True)
                 elif cmd == "track":
                     result = track(root, task, args.id, args.title, args.state, args.owner, args.issue,
-                                   args.pr, args.evidence, args.note, args.blocked_by, args.due)
+                                   args.pr, args.evidence, args.note, args.blocked_by, args.due, args.repo, args.branch)
                 elif cmd == "decide":
                     result = decide(root, task, args.decision, args.why, args.evidence)
                 elif cmd == "block":
@@ -1853,7 +2951,13 @@ def main(argv=None):
         return 0
     except (LedgerError, OSError, ValueError, KeyError, TypeError) as exc:
         # Hook failures are visible, advisory, and never force a continuation loop.
-        print(f"context-ledger: {exc}", file=sys.stderr)
+        print(f"context-ledger: {str(exc)[:300]}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        # A hook reads files and events of any shape. Whatever it meets, it says one line and never a traceback.
+        if args.command != "hook":
+            raise
+        print(f"context-ledger: {type(exc).__name__}: {str(exc)[:300]}", file=sys.stderr)
         return 1
 
 

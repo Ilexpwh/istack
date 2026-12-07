@@ -34,7 +34,9 @@ istack stands on four well-known packs. They are good; use them alongside this o
 | Grilling in rounds with recommended answers; glossary and gated decision records; separate policies for user- and model-invoked skills; a scope bar for contributions | Matt Pocock's skills |
 | The five-part gate for security findings; demonstrated-impact severity; guidance mode by default; supply-chain classes | [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) |
 | One home repository that routes to many repositories | [The Home Repo Pattern](https://www.aihero.dev/the-home-repo-pattern), AI Hero |
-| AGENTS.md as a table of contents; the repository as the system of record | [Harness engineering](https://openai.com/index/harness-engineering/), OpenAI |
+| AGENTS.md as a table of contents; the repository as the system of record; documents kept true by a script, not by a reminder | [Harness engineering](https://openai.com/index/harness-engineering/), OpenAI |
+| A route-only entry file tested by a cold walk; a card that counts as checked only with a date, a commit and citations; recording what a change does not reach; referrers found before content moves, and nothing deleted; the check for file names that differ only by case (`workspace`) | [icm-architect](https://github.com/RinDig/icm-architect) and the ICM paper ([arXiv:2603.16021](https://arxiv.org/abs/2603.16021)) |
+| A document is stale when the code it describes has changed, and "can't tell" never counts as current (`workspace` connection cards) | agent-skills `documentation-and-adrs` |
 | Context as a curated, finite resource; notes outside the context window | [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic |
 | One document, one mode; headings that carry the point; counts true at the commit (`techreport`) | pstack's [`technical-writing`](https://github.com/cursor/plugins/blob/main/pstack/skills/technical-writing/SKILL.md) |
 | Bird's-eye view, codemap, invariants stated as absences (`systemview`) | [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html), matklad |
