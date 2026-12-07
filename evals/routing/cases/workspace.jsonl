@@ -1,0 +1,7 @@
+{"prompt": "index all the repos in my workspace", "expect": "workspace"}
+{"prompt": "set up a home repo with a root AGENTS.md", "expect": "workspace"}
+{"prompt": "agents keep getting lost across my repos, map them", "expect": "workspace"}
+{"prompt": "remove stale worktrees and merged branches", "not": "workspace"}
+{"prompt": "check my gh account and git email", "not": "workspace"}
+{"prompt": "build the workspace index so agents know which repo holds what", "expect": "workspace"}
+{"prompt": "clean up the workspace after the run, worktrees, branches and stray processes", "not": "workspace"}

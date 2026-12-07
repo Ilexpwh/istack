@@ -359,7 +359,7 @@ def ledger(t):
 
 
 TILES = [("118", "tests pass: ledger engine, guard, installer, miner, report and document checkers"),
-         ("136/136", "prompts reach their skill; 81/81 near-misses don't"),
+         ("137/137", "prompts reach their skill; 82/82 near-misses don't"),
          ("7/7", "checks in a live Claude Code run that fixed a planted bug"),
          ("33/33", "skills pass SkillEvaluator's Tier 1 gate in CI")]
 

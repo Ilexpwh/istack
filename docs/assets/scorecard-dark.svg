@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="172" viewBox="0 0 960 172" role="img" aria-label="Checked, not claimed: 118 tests pass: ledger engine, guard, installer, miner, report and document checkers; 136/136 prompts reach their skill; 81/81 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 33/33 skills pass SkillEvaluator's Tier 1 gate in CI">
-<title>Checked, not claimed: 118 tests pass: ledger engine, guard, installer, miner, report and document checkers; 136/136 prompts reach their skill; 81/81 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 33/33 skills pass SkillEvaluator's Tier 1 gate in CI</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="172" viewBox="0 0 960 172" role="img" aria-label="Checked, not claimed: 118 tests pass: ledger engine, guard, installer, miner, report and document checkers; 137/137 prompts reach their skill; 82/82 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 33/33 skills pass SkillEvaluator's Tier 1 gate in CI">
+<title>Checked, not claimed: 118 tests pass: ledger engine, guard, installer, miner, report and document checkers; 137/137 prompts reach their skill; 82/82 near-misses don't; 7/7 checks in a live Claude Code run that fixed a planted bug; 33/33 skills pass SkillEvaluator's Tier 1 gate in CI</title>
 <style>.d{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}.b{font-family:system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace}text{font-kerning:normal}</style>
 <defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/></filter></defs>
 <rect width="960" height="172" rx="16" fill="#0D1221"/>
@@ -9,9 +9,9 @@
 <text x="24.0" y="119.0" class="b" font-size="13.5" fill="#9AA4BA">guard, installer, miner,</text>
 <text x="24.0" y="138.0" class="b" font-size="13.5" fill="#9AA4BA">report and document checkers</text>
 <rect x="257.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#4FCB8D"/>
-<text x="257.0" y="74.0" class="d" font-size="32" fill="#E7EBF4" font-weight="800">136/136</text>
+<text x="257.0" y="74.0" class="d" font-size="32" fill="#E7EBF4" font-weight="800">137/137</text>
 <text x="257.0" y="100.0" class="b" font-size="13.5" fill="#9AA4BA">prompts reach their skill;</text>
-<text x="257.0" y="119.0" class="b" font-size="13.5" fill="#9AA4BA">81/81 near-misses don't</text>
+<text x="257.0" y="119.0" class="b" font-size="13.5" fill="#9AA4BA">82/82 near-misses don't</text>
 <rect x="490.0" y="24.0" width="213.0" height="3.0" rx="0" fill="#4FCB8D"/>
 <text x="490.0" y="74.0" class="d" font-size="32" fill="#E7EBF4" font-weight="800">7/7</text>
 <text x="490.0" y="100.0" class="b" font-size="13.5" fill="#9AA4BA">checks in a live Claude Code</text>

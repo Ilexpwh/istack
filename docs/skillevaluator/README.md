@@ -56,7 +56,7 @@ SkillSpector, Gitleaks and Bandit reported 39 critical or high occurrences acros
 Tier 2 compared every skill description with every other (embedding similarity, threshold 0.75), run locally with `nomic-embed-text`.
 
 - **18 of istack's 30 skills** have a close counterpart in another pack, most often mattpocock/skills (`diagnose` and `diagnosing-bugs` at 0.88, `grill` and `grill-me` at 0.87, `tdd` and `tdd` at 0.86) and pstack (`architect` at 0.86).
-- **12 have none:** `istack-mode`, `istack-setup`, `intake`, `charter`, `plan-slices`, `ledger`, `report`, `draft-message`, `deploy-safely`, `cleanup`, `home-repo` and `threat-model`. They are the delegation layer that istack exists to add.
+- **12 have none:** `istack-mode`, `istack-setup`, `intake`, `charter`, `plan-slices`, `ledger`, `report`, `draft-message`, `deploy-safely`, `cleanup`, `home-repo` (since renamed `workspace`) and `threat-model`. They are the delegation layer that istack exists to add.
 - Inside istack, 8 of 435 skill pairs are that similar (1.8%), for example `review-change` and `security-check`.
 
 Each skill's closest match: [istack-overlap.csv](istack-overlap.csv).

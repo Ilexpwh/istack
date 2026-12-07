@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking, skill:** `home-repo` is now `workspace` (`/workspace` in Claude Code, `$workspace` in Codex). Its steps are unchanged, and it writes the same root `AGENTS.md`, so nothing on disk needs to move. Upgrading: type the new name.
+
 ## 0.5.0 — 2026-12-05
 
 `/ambitious`: a big goal from idea to a verified, running system, with engine gates that hold the order of work.

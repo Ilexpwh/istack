@@ -1,6 +1,6 @@
 ---
 name: istack-setup
-description: Set up istack on this machine and check its health, covering the private profile, the install, guard and ledger hooks, Python, gh login and git identity, and skill and plugin sprawl. Use when the user says istack-setup, set up istack, install, first run, onboarding, health check, is the hook working, create or update my profile, wrong gh account or git email, why do I have so many skills, too many plugins, or remove duplicate or unused skills. Not for mapping workspace repositories (home-repo) or learning from past sessions (retro).
+description: Set up istack on this machine and check its health, covering the private profile, the install, guard and ledger hooks, Python, gh login and git identity, and skill and plugin sprawl. Use when the user says istack-setup, set up istack, install, first run, onboarding, health check, is the hook working, create or update my profile, wrong gh account or git email, why do I have so many skills, too many plugins, or remove duplicate or unused skills. Not for mapping workspace repositories (workspace) or learning from past sessions (retro).
 disable-model-invocation: true
 argument-hint: "[profile | check | audit]"
 metadata:
@@ -16,7 +16,7 @@ Leave a confirmed private profile, a pass/fail health table for the install, and
 - Something stopped working: hooks are silent, `gh` fails, commits carry the wrong identity.
 - The human re-teaches the same machine facts each session, or has more skills than they can name.
 
-**Not for:** mapping the repositories in a workspace (`../home-repo/SKILL.md`), or learning from past sessions (`../retro/SKILL.md`).
+**Not for:** mapping the repositories in a workspace (`../workspace/SKILL.md`), or learning from past sessions (`../retro/SKILL.md`).
 
 ## Steps
 1. **Create or update the profile.** The path is `$ISTACK_PROFILE`, else `~/.istack/profile.md`; never inside a repository. If only the 0.1 folder `~/.ilex/` exists, move it to `~/.istack/` first. If the profile is missing, copy `assets/profile.example.md` there and `chmod 600` it. Gather what you can read first: `git config --get-regexp '^user\.'`, `gh auth status`, `ssh -T -l git github.com`, `node --version`, `python3 --version`. Then ask one numbered round, one question per section, each with a recommended answer from what you read. Write account names and key file paths, never tokens, passwords or key contents (`secrets-stay-out`). If the profile exists, show only the sections that disagree with what you read. *Done when:* every section holds a fact or `None`, and the human confirmed them.

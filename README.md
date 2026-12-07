@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
   <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-33%2F33%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 33 of 33 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-136%2F136-2B4FC6" alt="routing evals 136 of 136"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-137%2F137-2B4FC6" alt="routing evals 137 of 137"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
@@ -121,7 +121,7 @@ Thirty-three skills by lifecycle phase. Full catalog with descriptions: [docs/sk
 | Report | [`report`](skills/report/SKILL.md) · [`draft-message`](skills/draft-message/SKILL.md) · [`systemview`](skills/systemview/SKILL.md) · [`techreport`](skills/techreport/SKILL.md) |
 | Ledger | [`ledger`](skills/ledger/SKILL.md) · [`handoff`](skills/handoff/SKILL.md) · [`pickup`](skills/pickup/SKILL.md) |
 | Learn | [`retro`](skills/retro/SKILL.md) |
-| Workspace | [`home-repo`](skills/home-repo/SKILL.md) |
+| Workspace | [`workspace`](skills/workspace/SKILL.md) |
 
 Every skill follows one template ([docs/authoring.md](docs/authoring.md)): a trigger-first description, When to use / Not for, steps that each end in *Done when*, a Red flags table drawn from real runs, a Verify checklist, and an exact Reply shape.
 
@@ -208,13 +208,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="118 tests pass; 136 of 136 routing prompts reach their skill and 81 of 81 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="118 tests pass; 137 of 137 routing prompts reach their skill and 82 of 82 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
 | Unit and integration tests | **118 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
-| Routing evals | **136/136** prompts reach the right skill; **81/81** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Routing evals | **137/137** prompts reach the right skill; **82/82** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |

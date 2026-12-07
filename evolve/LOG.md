@@ -2,6 +2,10 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-07: home-repo renamed workspace
+- **Input:** the maintainer's request to rename the `home-repo` skill to `workspace`.
+- **Accepted:** the rename in one change with its callers (the `afk-run` playbook, `istack-setup`, the routing cases, the README and the site); E18 points at the new path. The description leads with the workspace index and keeps "home repo" as the name of the pattern. "Workspace" is a common word, so the lexical routing check now ranks this skill first for a short prompt such as "clean up the workspace"; a new negative case guards the longer form, and no model routes to the skill by description, because it is user-invoked on both hosts.
+
 ## 2026-12-05: ambitious
 - **Input:** the maintainer's request for a slash skill that drives a big goal by itself, with a long example prompt (kept private; paraphrased in E32) and a post on prompts that "feel a little delusional". Read for it: first-hand write-ups of long autonomous builds (Anthropic, Cursor, OpenAI, Geoffrey Huntley, Steve Yegge, Simon Willison, Felix Rieseberg, METR), pstack, agent-skills and the Cursor team kit at pinned commits, the spec-driven methods (spec-kit, Kiro, BMAD, superpowers, GSD, OpenSpec) and document formats, and both hosts' hook and subagent docs. Two independent reviews of the first design.
 - **Accepted:** the `ambitious` skill with a document checker and the `verifier` subagent (E32); enforced edges, parent and child rows, the opt-in keep-going guard and the `- Playbook:` goal line (E33); two hook fixes (E34).

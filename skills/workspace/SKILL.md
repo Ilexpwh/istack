@@ -1,13 +1,13 @@
 ---
-name: home-repo
-description: Build or refresh a home repo for a multi-repository workspace, a route-only root AGENTS.md with one pointer line per repository, and audit each repository's own AGENTS.md for size and shape. Use when the user says home repo, index my repos, map the workspace, list all my repositories, which repo holds X, agents get lost across many repos, the root AGENTS.md or CLAUDE.md is too long or out of date, or clone missing repos. Not for changes inside one repository, or for machine, account and hook checks (istack-setup).
+name: workspace
+description: Build or refresh the index of a multi-repository workspace, a route-only root AGENTS.md with one pointer line per repository (the home repo pattern), and audit each repository's own AGENTS.md for size and shape. Use when the user says workspace index, home repo, index my repos, map the workspace, list all my repositories, which repo holds X, agents get lost across many repos, the root AGENTS.md or CLAUDE.md is too long or out of date, or clone missing repos. Not for changes inside one repository, or for machine, account and hook checks (istack-setup).
 disable-model-invocation: true
 argument-hint: "[workspace path]"
 metadata:
   phase: workspace
 ---
 
-# Home repo
+# Workspace
 
 Produce a route-only workspace index that tells an agent where each repository lives and what to read next, and an audit of every repository's `AGENTS.md`.
 
@@ -58,7 +58,7 @@ Produce a route-only workspace index that tells an agent where each repository l
 
 ## Reply
 ```
-Home repo <root>: <n> repositories (<a> new, <m> missing, <w> worktrees); <k> areas or "no areas".
+Workspace <root>: <n> repositories (<a> new, <m> missing, <w> worktrees); <k> areas or "no areas".
 Index: <path> (<bytes> bytes). Areas: <paths or none>.
 | Repository | AGENTS.md bytes | Verdict | Fix | Status |
 Waiting on you: <numbered push commands per fixed branch; omit if none>.
