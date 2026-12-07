@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+A ledger that stays true: hooks that work in every repository, status answers that read the ledger, and an evidence gate that reads the record.
+
+- **Breaking, ledger:** the evidence gate reads the record. `verified`, and completion in run mode, need a filled Claim, Target, Treatment and Checked at for each verdict, a fenced block with the commands that were run, and every linked local file present. A record holding only a verdict is refused. Upgrading: rewrite thin records from `templates/evidence.md` before reusing them; this includes records a goal's completion names.
+- Fix, ledger hooks: the hook went silent once the agent changed into a nested repository or a worktree, because it looked for its store from the working directory and stopped at the first `.git`. It now uses the store the session is bound to. A restore longer than the host's cap arrived as a short preview; it is now fitted into 9,000 characters and says what it left out. Hooks wait half a second for the lock instead of dropping the event, and git calls from a hook share a four-second budget.
+- Ledger hooks: a prompt that asks where things stand gets the tracker rows as stored, the age of the records and what is not yet recorded. After a compaction the restore says the summary's state claims are unverified. On Stop, the hook holds the stop once for something it saw happen itself: a pull request this session's `gh pr create` printed that no tracker row records. One hold per finding and per human prompt, 20 per session, off in plan mode. It does not read the agent's reply: comparing the reply with the tracker by patterns was built three ways and cut after three adversarial reviews, each of which found it holding truthful replies (`.out-of-scope/reply-check-by-pattern.md`). `"sync_guard"` in `config.json` or `ISTACK_SYNC_GUARD` sets `block` (default), `warn` or `off`. Codex users re-trust the hook script.
+- Ledger: `doctor` lists `out_of_step`, and `HANDOFF.md` gains "Unrecorded activity" and says `Dirty: unknown` when git does not answer. A bold `**Verdict:**` label is read as a verdict line; a verdict inside a code block is not. `bind` on an already-bound session keeps the guards' counters. The checkpoint reminder (`stop_guard`) is tagged `istack checkpoint`.
+- Validator: runs the wired ledger hook from inside a nested repository for both hosts.
 - **Breaking, skill:** `home-repo` is now `workspace` (`/workspace` in Claude Code, `$workspace` in Codex). Its steps are unchanged, and it writes the same root `AGENTS.md`, so nothing on disk needs to move. Upgrading: type the new name.
 
 ## 0.5.0 — 2026-12-05

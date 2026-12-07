@@ -254,6 +254,23 @@ def check_hooks():
                             problem("Codex PreCompact must be silent")
             if not (project / ledger.STORE / "tasks/fixture/HANDOFF.md").is_file():
                 problem("PreCompact did not write HANDOFF.md")
+            # A hook's cwd follows cd: the wired command must still find the session's store from a nested repository.
+            nested = project / ("nested-" + host)
+            nested.mkdir()
+            subprocess.run(["git", "-C", str(nested), "init", "-q"], check=True, capture_output=True)
+            session = ledger.session_path(project, host, host + "-fixture")
+            before = ledger.read_json(session).get("tools", 0)
+            payload = {"hook_event_name": "PostToolUse", "session_id": host + "-fixture", "cwd": str(nested),
+                       "tool_name": "Read", "tool_input": {"file_path": str(nested / "README.md")}}
+            env = dict(os.environ, PLUGIN_ROOT=str(ROOT), CLAUDE_PLUGIN_ROOT=str(ROOT))
+            env.pop("CLAUDE_PROJECT_DIR", None)
+            handler = wiring["PostToolUse"][0]["hooks"][0]
+            # nosec B602: the plugin's own hook command again, run from the nested folder
+            subprocess.run(handler["command"], shell=True, executable="/bin/sh", cwd=nested,  # nosec B602
+                           input=json.dumps(payload), text=True, capture_output=True, timeout=handler["timeout"], env=env)
+            runs += 1
+            if ledger.read_json(session).get("tools", 0) != before + 1:
+                problem(f"{host}: the ledger hook did not find its store from inside a nested repository")
         return runs
 
 

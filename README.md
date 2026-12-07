@@ -177,10 +177,10 @@ See a real (synthetic) one in [examples/afk-run](examples/afk-run/).
 
 | Hook | Does |
 |---|---|
-| Ledger | Restores the goal, state and run section at session start and after compaction; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. When a goal carries `- Keep going: N`, it keeps the agent on open tracker rows, within that cap. |
+| Ledger | Restores the goal, state and run section at session start and after compaction, from wherever the agent has `cd`'d to; checkpoint reminders; writes `HANDOFF.md` before compaction and at stop. Answers a status question with the tracker rows as stored. Holds a stop once when a pull request it saw this session open is in no tracker row. When a goal carries `- Keep going: N`, it keeps the agent on open tracker rows, within that cap. |
 | Guard | Stops a prompt that contains a secret before it reaches the model. Denies `git reset --hard`, force-push, `git clean -f`, bare `git stash` and literal secrets in shell commands. |
 
-`ISTACK_GUARD=off` turns the guard off; `ISTACK_GUARD_SECRETS=warn` downgrades prompt blocking to a warning. Details: [docs/compatibility.md](docs/compatibility.md).
+`ISTACK_GUARD=off` turns the guard off; `ISTACK_GUARD_SECRETS=warn` downgrades prompt blocking to a warning; `ISTACK_SYNC_GUARD=warn` or `off` stops the ledger hook holding a stop. Details: [docs/compatibility.md](docs/compatibility.md).
 
 ## Compatibility
 
@@ -208,12 +208,12 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="118 tests pass; 137 of 137 routing prompts reach their skill and 82 of 82 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="158 tests pass; 137 of 137 routing prompts reach their skill and 82 of 82 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **118 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
+| Unit and integration tests | **158 pass** (ledger engine, run mode, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
 | Routing evals | **137/137** prompts reach the right skill; **82/82** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |

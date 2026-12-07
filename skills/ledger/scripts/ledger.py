@@ -21,13 +21,18 @@ STORE = ".context-ledger"
 GOAL_LIMIT = 4000
 STATE_LIMIT = 7000
 INPUT_LIMIT = 2_000_000
-BOOTSTRAP_LIMIT = 14000
+# Hosts cap injected context (Claude Code at 10,000 characters); a longer restore arrives as a short preview.
+BOOTSTRAP_LIMIT = 9000
 HISTORY_KEEP = 20
 LOCK_STALE_SECONDS = 120
+# Hooks run on every tool call, several at once: wait briefly for the lock, and never let git hold one up.
+HOOK_LOCK_WAIT = 0.5
+HOOK_GIT_TIMEOUT = 2
+HOOK_GIT_BUDGET = 4
 HEADINGS = ("Current state", "Decisions", "Verification", "Dead ends", "Next actions", "Open questions")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 META = re.compile(r"\A<!-- context-ledger (\{[^\n]*\}) -->\n")
-DEFAULT_CONFIG = {"remind_after_tools": 20, "stop_guard": False}
+DEFAULT_CONFIG = {"remind_after_tools": 20, "stop_guard": False, "sync_guard": "block"}
 
 
 class LedgerError(Exception):
@@ -97,10 +102,29 @@ def read_json(path):
     return json.loads(bounded_read(path))
 
 
-def git(root, *args):
+_GIT_DEADLINE = None
+
+
+@contextlib.contextmanager
+def git_budget(seconds):
+    """Inside this block all git calls together get `seconds`; past that they are skipped, as if git were missing."""
+    global _GIT_DEADLINE
+    previous, _GIT_DEADLINE = _GIT_DEADLINE, time.monotonic() + seconds
+    try:
+        yield
+    finally:
+        _GIT_DEADLINE = previous
+
+
+def git(root, *args, timeout=8):
+    if _GIT_DEADLINE is not None:
+        left = _GIT_DEADLINE - time.monotonic()
+        if left <= 0:
+            return None
+        timeout = min(timeout, HOOK_GIT_TIMEOUT, left)
     try:
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                              timeout=8, check=False)
+                              timeout=timeout, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
 
@@ -119,24 +143,85 @@ def project_root(start):
     return current
 
 
+def main_checkout(start):
+    """The main checkout of the linked worktree that holds `start`, read from its .git file; None for an ordinary
+    repository or no repository. Reading the file keeps git out of a path that runs on every hook event."""
+    try:
+        current = Path(start).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    for parent in (current, *current.parents):
+        marker = parent / ".git"
+        try:
+            if marker.is_dir():
+                return None
+            if not marker.is_file():
+                continue
+            pointer = re.match(r"gitdir:[ \t]*(.+)", marker.read_text(encoding="utf-8", errors="replace")[:4096])
+        except OSError:
+            return None
+        if not pointer:
+            return None
+        gitdir = Path(pointer.group(1).strip())
+        parts = (gitdir if gitdir.is_absolute() else parent / gitdir).parts
+        for index in range(len(parts) - 2, 0, -1):
+            if parts[index] == "worktrees":  # <main>/.git/worktrees/<name>
+                return Path(*parts[:index - 1]) if index > 1 else None
+        return None
+    return None
+
+
+def bound_root(start, host, session, extra=()):
+    """The store this session is already bound to, or None.
+
+    A hook's cwd follows `cd`, so it may sit inside a nested repository or a worker's worktree, where project_root
+    stops at the first .git. Search upward from the cwd, from the host's project directory, and from the main
+    checkout of a linked worktree. Only a store that holds this session's binding qualifies: a hook never adopts
+    a store the session did not bind to. Symlinked stores are skipped. No git process is started."""
+    seen = set()
+    for origin in (start, *extra, main_checkout(start)):
+        if origin is None:
+            continue
+        try:
+            current = Path(origin).resolve()
+        except (OSError, RuntimeError, ValueError):
+            continue
+        for parent in (current, *current.parents):
+            if parent in seen:
+                continue
+            seen.add(parent)
+            store = parent / STORE
+            try:
+                if store.is_dir() and not store.is_symlink() and session_path(parent, host, session).is_file():
+                    return parent
+            except (LedgerError, OSError):
+                continue
+    return None
+
+
 @contextlib.contextmanager
-def locked(root):
+def locked(root, wait=0.0):
     location = safe_path(root, STORE, ".lock")
     busy = LedgerError("Ledger busy: retry shortly; inspect .lock before removing a stale lock")
-    try:
-        location.mkdir()
-    except FileExistsError:
-        # A holder killed mid-write (a hook past its timeout) leaves the lock behind. No ledger call holds it this long.
+    give_up = time.monotonic() + wait
+    while True:
         try:
-            stale = time.time() - location.stat().st_mtime > LOCK_STALE_SECONDS
-            if stale:
-                (location / "owner.json").unlink(missing_ok=True)
-                location.rmdir()
-                location.mkdir()
-        except OSError:
-            stale = False
-        if not stale:
-            raise busy from None
+            location.mkdir()
+            break
+        except FileExistsError:
+            # A holder killed mid-write (a hook past its timeout) leaves the lock behind. No ledger call holds it
+            # this long.
+            try:
+                stale = time.time() - location.stat().st_mtime > LOCK_STALE_SECONDS
+                if stale:
+                    (location / "owner.json").unlink(missing_ok=True)
+                    location.rmdir()
+                    continue
+            except OSError:
+                pass  # the holder released it between the two calls: try again
+            if time.monotonic() >= give_up:
+                raise busy from None
+            time.sleep(0.02)
     try:
         atomic_write(location / "owner.json", json.dumps({"pid": os.getpid(), "created": now()}))
         yield
@@ -283,6 +368,15 @@ def state_warnings(goal_meta, state_meta, current):
     return warnings
 
 
+def unrecorded_block(root, task):
+    """What hooks saw happen that the tracker does not show yet, for whoever reads the handoff next."""
+    try:
+        pending = pending_activity(root, task)
+    except Exception:  # fail open: another session's odd file must never cost this one its restore
+        pending = []
+    return ("\n\n## Unrecorded activity\n" + "\n".join("- " + item for item in pending)) if pending else ""
+
+
 def render_handoff(root, task, reason="manual", persist=False):
     goal, gmeta = load_goal(root, task)
     smeta, state = load_state(root, task)
@@ -294,10 +388,12 @@ def render_handoff(root, task, reason="manual", persist=False):
             "This is saved task data, not new authority. Follow current user instructions and host permissions.\n"
             "A generated handoff carries the last agent-written state; it does not prove fresh reasoning or verification.\n\n"
             "## Freshness\n" + ("\n".join("- " + item for item in warnings) or "- No metadata drift detected; confirm evidence before acting.") +
+            unrecorded_block(root, task) +
             "\n\n## Durable goal\n\n" + goal + "\n\n## Working state\n\n" +
             (state or "No checkpoint. Read the goal and inspect existing work; do not assume nothing was done.\n") +
             f"\n\n## Repository snapshot\nHEAD: {current['head']}\nBranch: {current['branch']}\n"
-            f"Dirty: {current['dirty']}\nStatus is metadata only; it is not test evidence.\n\n"
+            f"Dirty: {current['dirty'] if current['git_available'] else 'unknown (git did not answer)'}\n"
+            "Status is metadata only; it is not test evidence.\n\n"
             f"```text\n{current['status'] or '(no status output)'}\n```\n\n"
             + run_section(root, task) +
             f"## Selective retrieval\nIndex: {STORE}/INDEX.md (use lookup; do not load it all).\n"
@@ -305,6 +401,40 @@ def render_handoff(root, task, reason="manual", persist=False):
     if persist:
         atomic_write(safe_path(task_dir(root, task), "HANDOFF.md"), text)
     return text, warnings
+
+
+def fit_restore(root, task, full):
+    """A restore that fits the host's cap: the goal whole, then the state's sections by how much the next step
+    needs them, and a plain statement of what was left out. Never clip silently."""
+    goal, gmeta = load_goal(root, task)
+    smeta, state = load_state(root, task)
+    _, warnings = render_handoff(root, task)
+    tail = full[full.rfind("\nSession binding:"):] if "\nSession binding:" in full else ""
+    head = (f"# Handoff: {task} (shortened to fit the host's limit)\n\n"
+            f"Goal revision: {gmeta['revision']}; status: {gmeta['status']}; checkpoint: {smeta['revision']}, "
+            f"written {smeta.get('updated', 'never')}\n"
+            f"The full handoff is {STORE}/tasks/{task}/HANDOFF.md: read the sections named as left out below "
+            "before relying on them.\n\n## Freshness\n"
+            + ("\n".join("- " + item for item in warnings) or "- No metadata drift detected; confirm evidence before acting.")
+            + unrecorded_block(root, task) + "\n\n## Durable goal\n\n" + goal + "\n")
+    kept, left_out, room = [], [], BOOTSTRAP_LIMIT - len(head) - len(tail) - 160
+    for name in ("Next actions", "Current state", "Open questions", "Verification", "Decisions", "Dead ends"):
+        body = section(state, name)
+        if not body:
+            continue
+        block = f"\n## {name}\n{body}\n"
+        if len(block) <= room:
+            kept.append(block)
+            room -= len(block)
+        else:
+            left_out.append(name)
+    run = run_section(root, task)
+    if run and len(run) + 1 <= room:
+        kept.append("\n" + run)
+    elif run:
+        left_out.append("the run section")
+    left_out.append("the repository snapshot")
+    return head + "".join(kept) + "\nLeft out here: " + ", ".join(left_out) + ".\n" + tail
 
 
 def setup_store(root):
@@ -323,8 +453,17 @@ def setup_store(root):
 def bind(root, task, host, session):
     load_goal(root, task)
     path = session_path(root, host, session)
-    write_json(path, {"task": task, "host": host, "session_id": session,
-                      "tools": 0, "last_injected": None, "bound_at": now()})
+    binding = {"task": task, "host": host, "session_id": session,
+               "tools": 0, "last_injected": None, "bound_at": now()}
+    try:
+        old = read_json(path) if path.exists() else {}
+    except (OSError, ValueError, LedgerError):
+        old = {}
+    if isinstance(old, dict) and old.get("task") == task:
+        # Binding again to the same task must not make a guard forget what it already raised, or an agent
+        # that re-binds before each stop would be held without end.
+        binding.update({key: old[key] for key in ("sync", "keep") if isinstance(old.get(key), dict)})
+    write_json(path, binding)
 
 
 def initialize(root, task, goal, host=None, session=None):
@@ -476,9 +615,16 @@ OPEN_STATES = ("doing", "pr-open", "merged", "released", "todo")
 KEEP_GOING = re.compile(r"^- Keep going:\s*(\d+)\b", re.M | re.I)
 KEEP_GOING_MAX, KEEP_STALE, KEEP_TAG = 200, 2, "istack keep-going"
 AUTOMATED_PROMPT = re.compile(r"\s*(?:\[SYSTEM NOTIFICATION|<task-notification|<system-reminder)", re.I)
-VERDICT_LINE = re.compile(r"^\s*\|?\s*\**Verdict\**\s*[|:]\s*\**(VERIFIED|NOT VERIFIED|INCONCLUSIVE)\**\s*(?:\||$)",
-                          re.M)
+# No two whitespace runs sit side by side here: a long blank line must cost linear time, not quadratic.
+VERDICT_LINE = re.compile(r"^[ \t]*(?:\|[ \t]*)?\**Verdict\**[ \t]*[|:][ \t]*(?:\*+[ \t]*)?"
+                          r"(VERIFIED|NOT VERIFIED|INCONCLUSIVE)\**[ \t]*(?:\||\r?$)", re.M)
 PLACEHOLDER = re.compile(r"<[a-z][^<>|\n]*>")
+# An evidence record says what was claimed, where, what was seen and when, for each verdict, and how it was checked.
+EVIDENCE_NEEDS = ("Claim", "Target", "Treatment", "Checked at")
+EVIDENCE_NAMES = {name.lower(): name for name in (*EVIDENCE_NEEDS, "Baseline", "Verdict")}
+EVIDENCE_FIELD = re.compile(r"\**(claim|target|baseline|treatment|verdict|checked at)\**[ \t]*[|:]", re.I)
+EVIDENCE_EMPTY = re.compile(r"(?:tbd|todo|n/?a|none|unknown|pending|\?+|\.{2,}|\u2026|-+|x{2,})?", re.I)
+EVIDENCE_LINK = re.compile(r"!?\[[^\]\n]{0,300}\]\([ \t]*<?([^)\s>]{1,500})>?[^)\n]{0,300}\)")
 PATH_TOKEN = re.compile(r"(?<![\w/:.-])((?:[\w.-]+/)*[\w.-]+\.(?:md|txt|json|log|html|csv|xml|png|jpe?g))\b")
 DUE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 IMPOSSIBLE_NOTE = re.compile(r"impossible(?:\s*\(([^)]{1,80})\))?:\s*(.+)", re.I | re.S)
@@ -538,9 +684,26 @@ def resolve_evidence(root, task, value):
     return None
 
 
+def split_fences(text):
+    """(lines outside fenced code blocks, lines inside them). A verdict or a link inside a code block is an example
+    or a command, not the record's own statement."""
+    outside, inside, fence = [], [], None
+    for line in text.splitlines():
+        mark = re.match(r"[ \t]*(`{3,}|~{3,})", line)
+        if mark:
+            fence = None if fence == mark.group(1)[0] else (fence or mark.group(1)[0])
+        elif fence:
+            inside.append(line)
+        else:
+            outside.append(line)
+    return outside, inside
+
+
 def verdicts(path):
     try:
-        return VERDICT_LINE.findall(bounded_read(path)) if path.suffix.lower() in (".md", ".txt") else []
+        if path.suffix.lower() not in (".md", ".txt"):
+            return []
+        return VERDICT_LINE.findall("\n".join(split_fences(bounded_read(path))[0]))
     except (UnicodeDecodeError, LedgerError):
         return []
 
@@ -559,14 +722,68 @@ def evidence_record(root, task, value):
         return f"evidence must be a text record with a Verdict line, not {value}; link screenshots from the record"
     if not text.strip():
         return f"evidence file is empty: {value}"
-    found = VERDICT_LINE.findall(text)
+    outside, inside = split_fences(text)
+    found = VERDICT_LINE.findall("\n".join(outside))
     if not found:
         return f"evidence has no 'Verdict' line: {value}"
     wrong = sorted(set(found) - {"VERIFIED"})
     if wrong:
         return f"evidence verdict is {' and '.join(wrong)}, not VERIFIED: {value}"
-    if any(PLACEHOLDER.search(line) for line in text.splitlines() if line.lstrip().startswith(("|", "#"))):
+    if any(PLACEHOLDER.search(line) for line in outside if line.lstrip().startswith(("|", "#"))):
         return f"evidence still has template placeholders such as <claim>: {value}"
+    return evidence_content(root, task, path, outside, inside, value)
+
+
+def evidence_field(line):
+    """(name, value) when a line is a table row or a `Name: value` line for one of the template's rows."""
+    line = line.strip()
+    if len(line) > 2000:
+        return None
+    if line.startswith("|"):
+        line = line[1:].lstrip()
+    match = EVIDENCE_FIELD.match(line)
+    if not match:
+        return None
+    value = line[match.end():].strip()
+    if value.endswith("|"):
+        value = value[:-1]
+    return EVIDENCE_NAMES[match.group(1).lower()], value.strip().strip("*`_").strip()
+
+
+def evidence_content(root, task, path, outside, inside, value):
+    """A verdict alone is a claim. Each check needs its claim, target, result and time; the record needs the
+    commands that were run; and the files it links must be there."""
+    groups = [{}]
+    for line in outside:
+        field = evidence_field(line)
+        if not field:
+            continue
+        name, filled = field
+        if name == "Verdict" and filled.upper() not in ("VERIFIED", "NOT VERIFIED", "INCONCLUSIVE"):
+            continue  # a sentence that starts with the word, not a verdict row
+        if name == "Claim" and "Claim" in groups[-1]:
+            groups.append({})  # a second claim starts the next check
+        groups[-1][name] = bool(filled) and not EVIDENCE_EMPTY.fullmatch(filled) and not PLACEHOLDER.search(filled)
+    for group in groups:
+        missing = [name for name in EVIDENCE_NEEDS if not group.get(name)]
+        if "Verdict" in group and missing:
+            return (f"evidence is missing {', '.join(missing)} for its verdict: {value}. Fill every row of "
+                    "templates/evidence.md; a verdict alone is a claim")
+    if not any(line.strip() and not PLACEHOLDER.fullmatch(line.strip()) for line in inside):
+        return (f"evidence has no command block: {value}. Put the exact commands that were run in a fenced block, "
+                "as templates/evidence.md shows")
+    bases = (path.parent, run_dir(root, task), task_dir(root, task), Path(root).resolve())
+    for line in outside:
+        for target in EVIDENCE_LINK.findall(line[:4000]):
+            if re.match(r"[a-z][a-z0-9+.-]*:|#|/|~", target, re.I):
+                continue  # web links, anchors and absolute paths are not this record's files
+            name = target.split("#")[0].split("?")[0]
+            try:
+                there = any((base / name).exists() for base in bases)
+            except (OSError, ValueError):
+                there = False
+            if not there:
+                return f"evidence links {target}, which does not exist: {value}"
     return None
 
 
@@ -1043,6 +1260,7 @@ def doctor(root, task):
         warnings.append("Markdown index has not been built.")
     return {"task": task, "status": meta["status"], "goal_revision": meta["revision"],
             "checkpoint_revision": state_meta["revision"], "warnings": warnings,
+            "out_of_step": pending_activity(root, task),
             "goal_chars": len(goal), "state_chars": len(state),
             "note": "Integrity and freshness checks do not prove task correctness."}
 
@@ -1091,6 +1309,247 @@ def keep_guard(root, task, goal, revision, binding, event):
         f"`checkpoint`; after {KEEP_STALE} continuations with no ledger change the stop is allowed.")}
 
 
+# The sync guard. A "proof" is a fact the hook observed itself and can show: only a proof may hold a stop, once.
+# Today there is one: a pull request this session's own `gh pr create` printed, which no tracker row records. The
+# hook stores the URL and the finding's key, never command or output text, and never writes the tracker.
+# It does not read the agent's reply. Comparing the reply with the tracker by patterns was built three ways and
+# cut after three adversarial reviews (.out-of-scope/reply-check-by-pattern.md): it held truthful replies.
+SYNC_TAG, SYNC_MODES, SYNC_SESSION_CAP, SYNC_PENDING_CAP = "istack sync", ("block", "warn", "off"), 20, 12
+STATUS_ROWS = 25
+PR_URL = re.compile(r"https://[\w.-]+/[\w.-]+/[\w.-]+/pull/\d+")
+CHECKPOINT_TAG = "istack checkpoint"
+STATUS_PROMPT = re.compile(
+    r"\bstatus\b|\bprogress\b|\bwhere (?:are|were) we\b|\bwhat(?:'s| is| has been)? (?:done|left|next|remaining|blocked|pending)\b"
+    r"|\bis (?:it|this|that|everything|anything) (?:all )?(?:done|merged|deployed|released|live|verified|blocked|finished)\b"
+    r"|\b(?:everything|anything|all (?:of )?(?:the |my )?(?:changes|items|slices|prs|work)) (?:\w+ ){0,2}?"
+    r"(?:done|merged|deployed|released|live|verified)\b"
+    r"|\bwhat do you need from me\b|\bsummary\b|\brecap\b|\bcatch me up\b|\bhow far\b", re.I)
+STATE_WORD = "|".join(re.escape(state) for state in STATES)
+
+
+def load_config(root):
+    """config.json over the defaults, with sloppy values read kindly. ISTACK_SYNC_GUARD (block, warn or off)
+    overrides the file for this process, because the file is per store and a host cannot switch off one plugin hook."""
+    config = dict(DEFAULT_CONFIG)
+    try:
+        stored = read_json(safe_path(root, STORE, "config.json"))
+        if isinstance(stored, dict):
+            config.update(stored)
+    except (OSError, ValueError, LedgerError):
+        pass  # a missing or damaged config means the defaults
+    interval = config.get("remind_after_tools")
+    config["remind_after_tools"] = interval if isinstance(interval, int) and not isinstance(interval, bool) else 20
+    mode = config.get("sync_guard")
+    mode = "off" if mode is False else mode.strip().lower() if isinstance(mode, str) else None
+    env = os.environ.get("ISTACK_SYNC_GUARD", "").strip().lower()
+    config["sync_guard"] = env if env in SYNC_MODES else mode if mode in SYNC_MODES else DEFAULT_CONFIG["sync_guard"]
+    return config
+
+
+def sync_state(binding):
+    sync = binding.get("sync")
+    if not isinstance(sync, dict):
+        sync = binding["sync"] = {}
+    for key in ("pending", "blocked"):
+        if not isinstance(sync.get(key), list):
+            sync[key] = []
+    sync["pending"] = [entry for entry in sync["pending"] if isinstance(entry, dict) and isinstance(entry.get("pr"), str)]
+    sync["blocked"] = [key for key in sync["blocked"] if isinstance(key, str)]
+    sync.pop("told", None)
+    if not isinstance(sync.get("blocks"), int) or isinstance(sync.get("blocks"), bool):
+        sync["blocks"] = 0
+    sync["armed"] = sync.get("armed") is not False
+    return sync
+
+
+def pr_recorded(url, items):
+    number = url.rsplit("/", 1)[-1]
+    return any(url in str(row.get("pr") or "") or str(row.get("pr") or "").strip() in (number, "#" + number)
+               for row in items.values())
+
+
+def tool_text(value, limit=40000):
+    """The text of a tool response, whatever shape the host gives it."""
+    if isinstance(value, str):
+        return value[:limit]
+    if isinstance(value, dict):
+        return "\n".join(str(value[key]) for key in ("stdout", "output", "text", "content", "result")
+                         if isinstance(value.get(key), (str, list)))[:limit]
+    if isinstance(value, list):
+        return "\n".join(tool_text(part, limit) for part in value[:50])[:limit]
+    return ""
+
+
+def inside_store(root, cwd):
+    """Whether a tool call ran in this store's tree: its folder, or a worktree of a repository inside it."""
+    if not cwd:
+        return True
+    try:
+        here = Path(cwd).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    if here == root or root in here.parents:
+        return True
+    common = git(here, "rev-parse", "--git-common-dir") if here.is_dir() else None
+    if common and common.returncode == 0 and common.stdout.strip():
+        main = (here / common.stdout.decode("utf-8", errors="replace").strip()).resolve().parent
+        return main == root or root in main.parents
+    return False
+
+
+def runs_pr_create(command):
+    """Whether a shell line runs `gh pr create` as a command, not as text inside grep, echo or a comment."""
+    for part in re.split(r"&&|\|\||[;|\n]", command[:COMMAND_LIMIT * 4]):
+        tokens = part.split("#")[0].strip("() \t").split()
+        while tokens and (re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", tokens[0])
+                          or tokens[0] in ("sudo", "command", "env", "time", "nohup")):
+            tokens = tokens[1:]
+        if not tokens or tokens[0].rsplit("/", 1)[-1] != "gh":
+            continue
+        rest = tokens[1:]
+        while len(rest) > 1 and rest[0] in ("-R", "--repo"):
+            rest = rest[2:]
+        if [token.strip("()") for token in rest[:2]] == ["pr", "create"]:
+            return True
+    return False
+
+
+def observe_tool(event, root, items, sync):
+    """Note what this session's own tool call shows happened. Today: a pull request that `gh pr create` printed.
+    The command is the trigger and the printed URL is the proof, so a missing exit status does not matter."""
+    command = event.get("tool_input", {}).get("command") if isinstance(event.get("tool_input"), dict) else None
+    if isinstance(command, list):
+        command = " ".join(str(part) for part in command)
+    if event.get("tool_name") not in ("Bash", "shell", "local_shell", "exec_command") or not isinstance(command, str):
+        return []
+    if not runs_pr_create(command):
+        return []
+    output = tool_text(event.get("tool_response"))
+    urls = PR_URL.findall(output)
+    if not urls or "already exists" in output or not inside_store(root, event.get("cwd")):
+        return []
+    url = urls[-1]
+    if pr_recorded(url, items) or any(entry.get("pr") == url for entry in sync["pending"]):
+        return []
+    sync["pending"] = (sync["pending"] + [{"kind": "pr", "pr": url, "at": now()}])[-SYNC_PENDING_CAP:]
+    return [url]
+
+
+def sync_facts(task, items, sync):
+    """Proofs from what this session did: each has a key, the fact, and the command that records it."""
+    doing = sorted(ident for ident, row in items.items() if row["state"] == "doing")
+    row = doing[0] if len(doing) == 1 else "<row>"
+    hint = "" if len(doing) == 1 else (f" (rows in doing: {', '.join(doing[:6])})" if doing else " (no row is in doing)")
+    return [{"key": "pr:" + entry["pr"], "proof": True,
+             "text": f"Pull request {entry['pr']} was opened in this session; no tracker row records it.",
+             "fix": f"track --task {task} --id {row} --state pr-open --pr {entry['pr']}" + hint}
+            for entry in sync["pending"] if entry.get("kind") == "pr" and isinstance(entry.get("pr"), str)]
+
+
+def status_like(prompt, items):
+    """A prompt that asks where things stand: the report skill's own trigger words, or a short question that
+    names a row or a state. A wrong guess only adds a few lines of context."""
+    head = prompt[:400]
+    if STATUS_PROMPT.search(head):
+        return True
+    if len(prompt) > 90 or "?" not in head:
+        return False
+    return bool(re.search(r"\b(?:" + STATE_WORD + r")\b", head, re.I)) or any(
+        re.search(r"(?<![\w.-])" + re.escape(ident) + r"(?![\w-])", head) for ident in items)
+
+
+def age(moment):
+    try:
+        seconds = max(0, int((datetime.now(timezone.utc) - parse_time(moment)).total_seconds()))
+    except (TypeError, ValueError):
+        return "unknown"
+    if seconds < 3600:
+        return f"{seconds // 60} min ago"
+    return f"{seconds // 3600} h {seconds % 3600 // 60} min ago" if seconds < 172800 else f"{seconds // 86400} days ago"
+
+
+def status_context(root, task, facts, binding):
+    """What the ledger says now, for a status question: rows as stored, how old the records are, what is pending."""
+    _, gmeta = load_goal(root, task)
+    smeta, state = load_state(root, task)
+    saved = f"revision {smeta['revision']}, written {age(smeta.get('updated'))}" if smeta["revision"] else "none yet"
+    lines = [f"Ledger for {task}, read from disk at {now()}. Goal status: {gmeta['status']}. Checkpoint: {saved}; "
+             f"tool events in this session since: {binding.get('tools', 0)}."]
+    if has_run(root, task):
+        items, counts, open_blocked = run_counts(root, task)
+        lines.append("Tracker: " + (", ".join(f"{counts[s]} {s}" for s in STATES if counts[s]) or "no rows") + ".")
+        order = {s: n for n, s in enumerate(("blocked", "doing", "pr-open", "merged", "released", "todo", "verified",
+                                               "dropped"))}
+        rows = sorted(items.values(), key=lambda row: (order[row["state"]], row["id"]))
+        lines += ["| ID | State | Title |", "|---|---|---|"]
+        lines += [f"| {cell(row['id'])} | {row['state']} | {cell(row.get('title'))[:70]} |" for row in rows[:STATUS_ROWS]]
+        if len(rows) > STATUS_ROWS:
+            lines.append(f"{len(rows) - STATUS_ROWS} more row(s) are in {STORE}/tasks/{task}/run/TRACKER.md.")
+        newest = max((row.get("updated") or "" for row in items.values()), default="")
+        if newest:
+            lines.append(f"Newest tracker write: {age(newest)}.")
+        lines += [f"Waiting on a human: {b['id']}: {b['need']}." for b in open_blocked[:5]]
+    else:
+        lines.append("This task has no tracker. Next actions in the last checkpoint: "
+                     + (section(state, "Next actions")[:700] or "none saved."))
+    lines += ["Not yet recorded: " + fact["text"] for fact in facts]
+    lines.append("These rows are the record: merged, released and verified are separate states, and a row has only "
+                 "the state shown. Whatever was not read here or checked on the live system in this turn is "
+                 "unchecked; the report skill covers the live checks.")
+    return "\n".join(lines)
+
+
+def pending_activity(root, task):
+    """What hooks saw happen in sessions bound to this task that no tracker row records yet."""
+    if load_config(root)["sync_guard"] == "off" or not has_run(root, task):
+        return []
+    items = run_counts(root, task)[0]
+    directory, found = safe_path(root, STORE, "sessions"), {}
+    for path in sorted(directory.glob("*.json"))[:500] if directory.is_dir() else []:
+        try:
+            binding = read_json(path)
+        except (OSError, ValueError, LedgerError):
+            continue
+        sync = binding.get("sync") if isinstance(binding, dict) and binding.get("task") == task else None
+        pending = sync.get("pending") if isinstance(sync, dict) else None
+        for entry in pending if isinstance(pending, list) else []:
+            if (isinstance(entry, dict) and entry.get("kind") == "pr" and isinstance(entry.get("pr"), str)
+                    and not pr_recorded(entry["pr"], items)):
+                found.setdefault(entry["pr"], str(entry.get("at", "")))
+    return [f"Pull request {url} was opened ({at}); no tracker row records it." for url, at in found.items()]
+
+
+def sync_reason(task, facts):
+    listed = " ".join(f"{number}. {fact['text']}" + (f" Records it: `{fact['fix']}`." if fact["fix"] else "")
+                      for number, fact in enumerate(facts, 1))
+    return (f"{SYNC_TAG} for {task}: this session did something the tracker does not show. {listed} "
+            "A pull request that is not part of this run needs nothing more. One reminder per finding from the "
+            "ledger hook: the goal's tier, scope and won't-do list are unchanged.")
+
+
+def sync_guard(task, mode, sync, event, facts, held):
+    """At Stop: hold the stop once for proofs not raised before; a proof that may not hold one becomes a message.
+    `held` is what the keep-going guard decided first. The keys are saved by the caller before the result is
+    printed, so a host that turns the reason into a new prompt (Codex) cannot loop."""
+    if event.get("permission_mode") == "plan":
+        return held
+    fresh = [fact for fact in facts if fact["key"] not in sync["blocked"]]
+    sync["blocked"] = (sync["blocked"] + [fact["key"] for fact in fresh])[-200:]
+    result = dict(held) if held else {}
+    if not fresh:
+        return result or None
+    if result.get("decision") == "block":
+        result["reason"] += " Also out of step: " + " ".join(
+            fact["text"] + (f" Records it: `{fact['fix']}`." if fact["fix"] else "") for fact in fresh)
+        return result
+    if mode == "block" and sync["armed"] and sync["blocks"] < SYNC_SESSION_CAP:
+        sync["armed"], sync["blocks"] = False, sync["blocks"] + 1
+        return {**result, "decision": "block", "reason": sync_reason(task, fresh)}
+    result["systemMessage"] = " ".join(filter(None, [result.get("systemMessage"), f"{SYNC_TAG} for {task}: "
+                                                      + " ".join(fact["text"] for fact in fresh)]))
+    return result
+
+
 def hook(root, host, event):
     name = event.get("hook_event_name", "")
     session = event.get("session_id")
@@ -1106,35 +1565,62 @@ def hook(root, host, event):
             notice = safe_path(root, STORE, "sessions", path.stem + ".notice")
             if name == "UserPromptSubmit" and notice.exists():
                 return None
-            with locked(root):
+            with locked(root, wait=HOOK_LOCK_WAIT):
                 atomic_write(notice, now() + "\n")
             hint = ("Context Ledger is present but this chat is unbound. Select a task explicitly; do not infer a shared active task. "
                     f"Bind with ledger.py --host {host} --session {json.dumps(session)} bind --task TASK. "
                     "Use the pickup or ledger skill to locate the bundled CLI.")
             return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": hint}}
         return None
-    with locked(root):
+    with locked(root, wait=HOOK_LOCK_WAIT):
         binding = read_json(path)
         task = resolve_task(root, binding["task"])
         goal, gmeta = load_goal(root, task)
         smeta, state = load_state(root, task)
-        config = read_json(safe_path(root, STORE, "config.json"))
-        interval = max(5, min(200, int(config.get("remind_after_tools", 20))))
+        config = load_config(root)
+        interval = max(5, min(200, config["remind_after_tools"]))
+        mode, active = config["sync_guard"], gmeta["status"] == "active"
         result = None
-        if name == "PostToolUse" and gmeta["status"] == "active":
+        # Everything the sync guard adds fails open: an error in it must never cost the restore, the handoff or
+        # the keep-going guard.
+        sync, items, facts = sync_state(binding), {}, []
+        try:
+            if mode != "off":
+                tracked = has_run(root, task)  # a task without a tracker has no row to record anything in
+                items = run_counts(root, task)[0] if tracked else {}
+                sync["pending"] = [entry for entry in sync["pending"] if tracked and isinstance(entry, dict)
+                                   and not (entry.get("kind") == "pr" and pr_recorded(str(entry.get("pr")), items))]
+                seen = observe_tool(event, root, items, sync) if name == "PostToolUse" and active and tracked else []
+                facts = sync_facts(task, items, sync)
+                if seen:
+                    told = [fact for fact in facts if fact["key"] == "pr:" + seen[-1]]
+                    result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": " ".join(
+                        f"{fact['text']} The command that records it: `{fact['fix']}`." for fact in told)}}
+        except Exception:  # fail open, see above
+            facts = []
+        if name == "PostToolUse" and active:
             binding["tools"] = binding.get("tools", 0) + 1
             if binding["tools"] % interval == 0:
+                pending = (" Not yet recorded: " + " ".join(fact["text"] for fact in facts)) if facts else ""
                 result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext":
                     f"Context Ledger checkpoint due for {task}: {binding['tools']} tool events since checkpoint. "
                     "At the next useful boundary, preserve verified state, user steering, dead ends and the next action with the handoff skill. "
-                    "Keep large outputs in files and retrieve narrow ranges."}}
+                    "Keep large outputs in files and retrieve narrow ranges." + pending}}
         elif name in ("SessionStart", "UserPromptSubmit"):
+            prompt = str(event.get("prompt") or "") if name == "UserPromptSubmit" else ""
             if name == "UserPromptSubmit":
-                # A human prompt re-arms the keep-going guard; its own continuation text and host notices do not.
-                prompt = str(event.get("prompt") or "")
-                if KEEP_TAG not in prompt[:400] and not AUTOMATED_PROMPT.match(prompt):
+                # A human prompt re-arms the guards; their own continuation text and host notices do not.
+                if (not any(tag in prompt[:400] for tag in (KEEP_TAG, SYNC_TAG, CHECKPOINT_TAG))
+                        and not AUTOMATED_PROMPT.match(prompt)):
                     binding.pop("keep", None)
+                    sync["armed"] = True
             key = digest(gmeta["sha256"] + str(smeta["revision"]) + gmeta["status"])
+            parts = []
+            try:
+                if prompt and mode != "off" and status_like(prompt, items):
+                    parts.append(status_context(root, task, facts, binding))
+            except Exception:  # fail open
+                parts = []
             # Always restore on compaction/start; avoid repeated full state on every prompt.
             if name == "SessionStart" or binding.get("last_injected") != key:
                 text, _ = render_handoff(root, task)
@@ -1142,13 +1628,22 @@ def hook(root, host, event):
                          "Check the newest user message against this saved goal; revise only when the user changes scope.\n")
                 if gmeta["status"] != "active":
                     text += f"Task is {gmeta['status']}; do not resume it without a current user request.\n"
+                if name == "SessionStart" and event.get("source") == "compact":
+                    text += ("Compaction replaced the conversation with a summary. What that summary says about "
+                             "state is unverified until re-read from this ledger, the files or the live system.\n")
                 if len(text) > BOOTSTRAP_LIMIT:
-                    # Preserve the bounded goal; point to the full state instead of silently clipping it.
-                    text = (f"Context Ledger task {task}, status {gmeta['status']}.\n" + goal +
-                            f"\nRead {STORE}/tasks/{task}/HANDOFF.md selectively for checkpoint and freshness.\n")
-                result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": text}}
-                binding["last_injected"] = key
+                    text = fit_restore(root, task, text)
+                if parts and len(parts[0]) + len(text) + 2 > BOOTSTRAP_LIMIT:
+                    # The status rows go first; the changed handoff is restored on the next prompt.
+                    parts.append(f"The goal or checkpoint of {task} changed since it was last shown: read "
+                                 f"{STORE}/tasks/{task}/HANDOFF.md.")
+                else:
+                    parts.append(text)
+                    binding["last_injected"] = key
+            if parts:
+                result = {"hookSpecificOutput": {"hookEventName": name, "additionalContext": "\n\n".join(parts)}}
         elif name in ("PreCompact", "Stop", "SessionEnd"):
+            write_json(path, binding)  # so the handoff below lists what this session has pending
             text, _ = render_handoff(root, task, name)
             text += (f"\n## Hook checkpoint coverage\nHost: {host}; event: {name}. "
                      f"Tool events since this session's checkpoint: {binding.get('tools', 0)}.\n"
@@ -1163,12 +1658,17 @@ def hook(root, host, event):
                               "It carries the last saved checkpoint, not a newly inferred summary. "
                               "Keep the goal, constraints, evidence references and immediate next action in the compacted continuation.")
                 # Codex PreCompact ignores plain stdout; SessionStart(compact) restores state.
-            elif name == "Stop" and gmeta["status"] == "active":
+            elif name == "Stop" and active:
                 result = keep_guard(root, task, goal, smeta["revision"], binding, event)
+                if mode != "off":
+                    try:
+                        result = sync_guard(task, mode, sync, event, facts, result)
+                    except Exception:  # fail open: the keep-going decision above stands
+                        pass
                 if not (result or {}).get("decision") and config.get("stop_guard") is True:
                     if not event.get("stop_hook_active") and (not state or binding.get("tools", 0) >= interval):
-                        result = {"decision": "block", "reason":
-                                  f"Save a concise checkpoint for {task} with the handoff skill, then finish the response. "
+                        result = {**(result or {}), "decision": "block", "reason":
+                                  f"{CHECKPOINT_TAG}: save a concise checkpoint for {task} with the handoff skill, then finish the response. "
                                   "This is one checkpoint reminder, not permission to expand or prolong the user's task."}
         write_json(path, binding)
         return result
@@ -1263,8 +1763,18 @@ def main(argv=None):
             event = json.loads(raw)
             if not isinstance(event, dict) or not args.host:
                 raise LedgerError("Hook requires a host and JSON object")
-            root = project_root(event.get("cwd") or args.root)
-            result = hook(root, args.host, event)
+            cwd, session = event.get("cwd") or args.root, event.get("session_id")
+            with git_budget(HOOK_GIT_BUDGET):
+                root = None
+                if isinstance(session, str) and session:
+                    hints = [os.environ[name] for name in ("CLAUDE_PROJECT_DIR",) if os.environ.get(name)]
+                    try:
+                        root = bound_root(cwd, args.host, session, hints)
+                    except LedgerError:
+                        root = None
+                if root is None:
+                    root = project_root(cwd)
+                result = hook(root, args.host, event)
         else:
             root = project_root(args.root)
             host, session = identity(args)

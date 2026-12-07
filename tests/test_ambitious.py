@@ -164,7 +164,8 @@ Smoke, relevance and crash checks run from make.
 """
 ADR = "# 0001. Use SQLite\n\nStatus: accepted\n\n## Context\nOne user.\n\n## Decision\nSQLite.\n\n## Consequences\nNo server.\n"
 GOAL = f"# Goal\n## Objective\nBookmark search.\n## Constraints\n- Tier T1.\n- Playbook: ambitious\n## Acceptance criteria\n{ACS}"
-VERIFIED = "| Claim | {claim} |\n| Verdict | VERIFIED |\n"
+VERIFIED = ("| Claim | {claim} |\n| Target | local, commit 1a2b3c4 |\n| Treatment | passed 3 of 3 runs |\n"
+            "| Verdict | VERIFIED |\n| Checked at | 2026-12-07 10:15 UTC |\n\n```\nmake smoke\n```\n")
 
 
 def run(*args):

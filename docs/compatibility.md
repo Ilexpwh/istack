@@ -14,13 +14,13 @@ Compatibility baseline checked on 2026-12-01. The implementation targets the doc
 
 | Event | Handler | What it does |
 | --- | --- | --- |
-| SessionStart, UserPromptSubmit | ledger | Restores the bound task's goal, state and run section after start or compaction; injects changes once. |
-| PostToolUse | ledger | Reminds the agent to checkpoint every N tool calls (default 20). |
-| PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state. On Stop, when the goal carries `- Keep going: N`, tells the agent to continue while tracker rows are open (bounded; see the ledger's command reference). |
+| SessionStart, UserPromptSubmit | ledger | Restores the bound task's goal, state and run section after start or compaction, inside 9,000 characters; injects changes once. When a prompt asks where things stand, adds the tracker rows as stored and what is not yet recorded. |
+| PostToolUse | ledger | Reminds the agent to checkpoint every N tool calls (default 20) and names what is not yet recorded. When this session's `gh pr create` prints a pull request no tracker row records, says so with the command that records it (tasks with a tracker only). |
+| PreCompact, Stop, SessionEnd | ledger | Regenerates HANDOFF.md from the last saved state, with an "Unrecorded activity" section. On Stop, holds the stop once when a pull request it saw this session open is in no tracker row (`sync_guard`; see the ledger's command reference). The reply is not read. When the goal carries `- Keep going: N`, tells the agent to continue while tracker rows are open (bounded). |
 | UserPromptSubmit | guard | Blocks a prompt that contains a secret (set `ISTACK_GUARD_SECRETS=warn` to warn instead). |
 | PreToolUse (Bash) | guard | Denies `git reset --hard`, force-push (not `--force-with-lease`), `git clean -f`, bare `git stash`, `git checkout/restore .`, and literal secrets in commands. |
 
-`ISTACK_GUARD=off` disables the guard. The guard fails open: if it crashes it prints an error and allows the action, so a bug never locks you out of a session.
+`ISTACK_GUARD=off` disables the guard. `ISTACK_SYNC_GUARD=warn` or `off`, or `"sync_guard"` in `.context-ledger/config.json`, stops the ledger hook holding a stop; `off` also drops the status rows. The guard fails open: if it crashes it prints an error and allows the action, so a bug never locks you out of a session.
 
 The host versions used during development are recorded in [VALIDATION.md](../VALIDATION.md). Full interactive model behavior is separate from manifest/protocol validation; no coding-accuracy claim follows from those checks.
 
@@ -29,6 +29,8 @@ The host versions used during development are recorded in [VALIDATION.md](../VAL
 Codex PreCompact ignores plain stdout. The Codex adapter writes the local handoff silently; `SessionStart(source=compact)` injects it before the continuation. Claude PreCompact command stdout becomes compaction guidance, so the Claude adapter also emits short instructions. Neither adapter attempts to make the hook itself run a new model call. [Codex](https://learn.chatgpt.com/docs/hooks), [Claude](https://code.claude.com/docs/en/hooks#precompact)
 
 ## Hooks do not fire
+
+A ledger hook finds its store from the session's binding, so it keeps working after the agent changes into a nested repository or a worktree (before 0.6.0 it went silent there). A session that was never bound gets the one-time hint only at the store's own root.
 
 Confirm that the host loaded the plugin or project hook file, Python 3 is available, and the project has an initialized store. In Codex, review the actual hook definitions in `/hooks` or Settings → Hooks; changed bundled scripts require renewed trust. Managed host policy can disable non-managed hooks. The installer never bypasses host trust.
 

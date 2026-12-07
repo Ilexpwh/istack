@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,26 @@ None.
 """
 
 
+RECORD = """# Evidence: W1, the limiter returns 429
+
+| Field | Value |
+|---|---|
+| Claim | on staging, 20 of 20 requests over the limit return 429 |
+| Target | staging, serving build 1a2b3c4 |
+| Baseline | 0 of 20 returned 429 before the change |
+| Treatment | 20 of 20 returned 429 |
+| Verdict | VERIFIED |
+| Checked at | 2026-12-07 10:15 UTC |
+
+## Commands
+```
+for n in $(seq 20); do curl -s -o /dev/null -w '%{http_code} ' "$STAGING/limited"; done
+```
+
+## Notes
+None.
+"""
+
 class RunModeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="run tests ")
@@ -46,8 +67,8 @@ class RunModeTests(unittest.TestCase):
     def run_dir(self):
         return self.root / ledger.STORE / "tasks/ratelimit/run"
 
-    def evidence(self, name="ok.md"):
-        (self.run_dir() / "evidence" / name).write_text("| Verdict | VERIFIED |\n")
+    def evidence(self, name="ok.md", text=None):
+        (self.run_dir() / "evidence" / name).write_text(RECORD if text is None else text)
         return "evidence/" + name
 
     def test_new_item_needs_title_and_defaults_to_todo(self):
@@ -66,10 +87,73 @@ class RunModeTests(unittest.TestCase):
             ledger.track(self.root, "ratelimit", "W1", state="verified")
         with self.assertRaisesRegex(ledger.LedgerError, "Evidence not found"):
             ledger.track(self.root, "ratelimit", "W1", state="verified", evidence="evidence/missing.md")
-        (self.run_dir() / "evidence/w1.md").write_text("Verdict: VERIFIED\n")
-        item = ledger.track(self.root, "ratelimit", "W1", state="verified", evidence="evidence/w1.md")
+        item = ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence("w1.md"))
         self.assertEqual(item["state"], "verified")
         self.assertEqual([h["to"] for h in item["history"]], ["doing", "pr-open", "verified"])
+
+    def test_verified_reads_what_the_record_holds(self):
+        """A verdict alone is a claim. The record must say what was claimed, where, what was seen, when and how."""
+        ledger.track(self.root, "ratelimit", "W1", title="Limiter")
+        folder = self.run_dir() / "evidence"
+        second = RECORD.split("## Commands")[0].replace("# Evidence: W1, the limiter returns 429", "")
+        cases = {
+            "thin.md": ("| Verdict | VERIFIED |\n", "missing Claim, Target, Treatment, Checked at"),
+            "thin-line.md": ("Verdict: VERIFIED\n", "missing Claim, Target, Treatment, Checked at"),
+            "no-target.md": (RECORD.replace("| Target | staging, serving build 1a2b3c4 |\n", ""), "missing Target"),
+            "empty-result.md": (RECORD.replace("20 of 20 returned 429 |\n| Verdict", " |\n| Verdict"), "missing Treatment"),
+            "no-time.md": (RECORD.replace("| Checked at | 2026-12-07 10:15 UTC |\n", ""), "missing Checked at"),
+            "no-commands.md": (RECORD.split("## Commands")[0], "no command block"),
+            "blank-commands.md": (RECORD.split("```")[0] + "```\n\n```\n", "no command block"),
+            "slot-commands.md": (RECORD.split("```")[0] + "```\n<exact commands, secrets redacted>\n```\n",
+                                 "no command block"),
+            "two-tables.md": (RECORD + second.replace("| Treatment | 20 of 20 returned 429 |\n", ""),
+                              "missing Treatment"),
+            "dead-link.md": (RECORD + "\nScreenshot: [after](after.png)\n", "links after.png, which does not exist"),
+        }
+        for name, (text, message) in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(ledger.LedgerError, message):
+                ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence(name, text))
+        self.assertEqual(ledger.track(self.root, "ratelimit", "W1")["state"], "todo")
+        (folder / "after.png").write_bytes(b"\x89PNG")
+        linked = RECORD + "\nScreenshot: [after](after.png). Run: [CI](https://example.com/ci/7). See [notes](#notes).\n"
+        self.assertIsNone(ledger.evidence_record(self.root, "ratelimit", self.evidence("linked.md", linked)))
+        self.assertIsNone(ledger.evidence_record(self.root, "ratelimit", self.evidence("two.md", RECORD + second)))
+        plain = ("Claim: 20 of 20 requests over the limit return 429\nTarget: staging at 1a2b3c4\n"
+                 "Treatment: 20 of 20\n**Verdict:** VERIFIED\nChecked at: 2026-12-07 10:15 UTC\n\n~~~\nmake probe\n~~~\n")
+        item = ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence("plain.md", plain))
+        self.assertEqual(item["state"], "verified")
+
+    def test_evidence_review_findings(self):
+        """From the adversarial review: verdicts in code do not count, vague fields are empty, honest links pass."""
+        ledger.track(self.root, "ratelimit", "W1", title="Limiter")
+        refused = {
+            "fenced.md": ("```\n| Verdict | VERIFIED |\n```\n", "no 'Verdict' line"),
+            "fenced-all.md": ("~~~\n" + RECORD + "\n~~~\n", "no 'Verdict' line"),
+            "tbd.md": (RECORD.replace("staging, serving build 1a2b3c4", "TBD"), "missing Target"),
+            "na.md": (RECORD.replace("20 of 20 returned 429 |\n| Verdict", "n/a |\n| Verdict"), "missing Treatment"),
+            "dots.md": (RECORD.replace("2026-12-07 10:15 UTC", "..."), "missing Checked at"),
+            "query.md": (RECORD.replace("on staging, 20 of 20 requests over the limit return 429", "?"), "missing Claim"),
+        }
+        for name, (text, message) in refused.items():
+            with self.subTest(name), self.assertRaisesRegex(ledger.LedgerError, message):
+                ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence(name, text))
+        (self.root / "tests").mkdir()
+        (self.root / "tests/test_limiter.py").write_text("# the regression test\n")
+        honest = {
+            "repo-link.md": RECORD + "\nRegression test: [test](tests/test_limiter.py).\n",
+            "up-link.md": RECORD + "\nRegression test: [test](../../../../../tests/test_limiter.py).\n",
+            "call-in-code.md": RECORD.replace("for n in", "handlers[0](req)\nfor n in"),
+            "note.md": RECORD.replace("None.", "Verdict: holds for the local target only, so staging is a separate item."),
+            "bold.md": RECORD.replace("| Verdict | VERIFIED |", "| **Verdict** | **VERIFIED** |"),
+            "crlf.md": RECORD.replace("\n", "\r\n"),
+        }
+        for name, text in honest.items():
+            with self.subTest(name):
+                self.assertIsNone(ledger.evidence_record(self.root, "ratelimit", self.evidence(name, text)))
+        started = time.monotonic()
+        slow = RECORD.replace("| Claim |", "|" + " " * 6000 + "Claim" + " " * 6000 + "|")
+        ledger.evidence_record(self.root, "ratelimit", self.evidence("spaces.md", slow + ("\n" + " " * 4000) * 50))
+        self.assertLess(time.monotonic() - started, 1.0)
 
     def test_backward_and_blocked_need_a_note(self):
         ledger.track(self.root, "ratelimit", "W1", title="Limiter", state="merged")
@@ -103,7 +187,8 @@ class RunModeTests(unittest.TestCase):
                   .replace('<before: command and result, or "none">', "none, new endpoint")
                   .replace("<after: command and result>", "probe.sh: 20 of 20 got 429")
                   .replace("VERIFIED / NOT VERIFIED / INCONCLUSIVE", "VERIFIED")
-                  .replace("<timestamp, time zone>", "2026-12-04 10:00 UTC"))
+                  .replace("<timestamp, time zone>", "2026-12-04 10:00 UTC")
+                  .replace("<exact commands, secrets redacted>", "./probe.sh \"$STAGING\""))
         (evidence / "w1.md").write_text(filled)
         item = ledger.track(self.root, "ratelimit", "W1", state="verified", evidence="evidence/w1.md")
         self.assertEqual(item["state"], "verified")
@@ -214,8 +299,7 @@ class RunModeTests(unittest.TestCase):
         evidence = {"AC1": {"result": "pass", "evidence": "run/evidence/w1.md"}}
         with self.assertRaisesRegex(ledger.LedgerError, "not finished: W1"):
             ledger.set_status(self.root, "ratelimit", "complete", "", evidence)
-        (self.run_dir() / "evidence/w1.md").write_text("| Verdict | VERIFIED |\n")
-        ledger.track(self.root, "ratelimit", "W1", state="verified", evidence="evidence/w1.md")
+        ledger.track(self.root, "ratelimit", "W1", state="verified", evidence=self.evidence("w1.md"))
         with self.assertRaisesRegex(ledger.LedgerError, "AC1: completion in run mode .*Evidence not found"):
             ledger.set_status(self.root, "ratelimit", "complete", "",
                               {"AC1": {"result": "pass", "evidence": "run/evidence/missing.md"}})
