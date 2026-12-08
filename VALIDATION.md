@@ -89,7 +89,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | Release checks for 0.7.0 | Tests, `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass on the development machine; SkillEvaluator Tier 1 passes locally on all 33 skills at the commit CI pins. CI then failed on the release commit: each of the three test jobs that ran failed on one test (the fourth never got a runner). One test made its assertions only on a disk that keeps `agents.md` and `AGENTS.md` apart, and there it still expected what `check` did before the first review. The other took `LC_ALL` to be unset, which it is not on the macOS runner. The code under test was right both times. Each failure was reproduced from the pushed commit, on a case-sensitive volume and with `LC_ALL` set, and the tests were corrected in the commit after it; the suite then passed there twice, once with the macOS runner's locale, and each of 12 guards behind the two tests was removed in turn and caught, three of them on the case-sensitive volume. The failing commit carries no tag: the tag waits for CI |
 | Not run | A real workspace: the map was built and walked on fixtures only. A live session on Claude Code or Codex to watch the hook lines and the held stop (the hook contract is tested with synthetic events and through the real command line; a live run spends tokens and waits for the maintainer). The behaviour eval |
 
-## Unreleased: a verification kit (2026-12-08)
+## 0.8.0: a verification kit (2026-12-08)
 
 | Check | Result |
 | --- | --- |
@@ -100,6 +100,7 @@ Date: 2026-12-02. Version: 0.2.0 (renamed from ilex-stack; checks rerun). Enviro
 | What the findings were worth | About 22 of the 54 would have reached an ordinary user, 12 were real only in rare setups, and 20 were not defects in practice (tampering the kit does not claim to stop, edges of the command line, claims written as absolutes). The count per pass did not fall, and the maintainer stopped the reviews after the fourth |
 | Mutation checks | Each guard the reviews added was removed in turn and its test run: 21, 17, 34 and 11 for the first three passes, and 25 of 25 for the fourth |
 | The reviewers' own scripts | Each pass's scripts were rerun against the fixes; the fourth pass's show the fixed behaviour for every finding they reproduce |
+| Release checks for 0.8.0 | On the development machine the 361 tests pass as run here and as CI runs them (with `LC_ALL` set and bytecode written); the kit's tests also pass on Python 3.14, and the seven that depend on the disk pass on a case-sensitive volume; `package.py --check`, `validate.py`, routing evals and `claude plugin validate` on both manifests pass; SkillEvaluator Tier 1 passes locally on all 34 skills at the commit CI pins |
 | Not run | A model following `/verify-kit` under grading: the two behaviour fixtures (`kit-create`, `kit-audit`) and three pressure cases are not written, because running them spends tokens and waits for the maintainer. A kit on a real product. A live session on either host. A fresh review of the fourth pass's fixes: the maintainer stopped the reviews there, so those changes rest on their tests, the mutation check and the rerun scripts |
 
 ## Not yet checked

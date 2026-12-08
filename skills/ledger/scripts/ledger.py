@@ -18,7 +18,7 @@ import tempfile
 import time
 from datetime import date, datetime, timezone
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 STORE = ".context-ledger"
 GOAL_LIMIT = 4000
 STATE_LIMIT = 7000

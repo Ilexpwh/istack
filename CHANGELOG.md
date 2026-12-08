@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-08
 
 A verification kit: a committed folder that tells the next agent how to run and drive a product, with a map of user journeys that knows which of them the code has moved under.
 
