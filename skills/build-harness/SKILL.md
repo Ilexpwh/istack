@@ -17,7 +17,7 @@ A small, rerunnable script that drives a terminal app, a browser UI or a service
 **Not for:** unit tests (`tdd`), or the verdict itself (`prove-it-live` runs the harness and records the result).
 
 ## Steps
-1. **Reuse what the repo has.** Look for e2e or smoke folders, Playwright or Cypress config, `expect` scripts, pty helpers, demo recorders, HTTP request collections, `Makefile` targets, and CI jobs that start the app. *Done when:* you named the harness you will extend, or listed where you looked and found none.
+1. **Reuse what the repo has.** A verification kit comes first: with a `Verification kit:` line in `AGENTS.md`, read `.verify/README.md` and extend its Helpers. Then look for e2e or smoke folders, Playwright or Cypress config, `expect` scripts, pty helpers, demo recorders, HTTP request collections, `Makefile` targets, and CI jobs that start the app. *Done when:* you named the harness you will extend, or listed where you looked and found none.
 2. **Pick the driver for the surface.**
 
    | Surface | Driver |
@@ -33,7 +33,7 @@ A small, rerunnable script that drives a terminal app, a browser UI or a service
 5. **Wait on patterns, not sleeps.** Poll for the expected prompt, selector, log line or status with a deadline (say 30 s), and on timeout fail with the last snapshot attached. If a fixed sleep is unavoidable, write the reason beside it. *Done when:* the harness has no bare sleep without a written reason.
 6. **Save artifacts per run.** Write transcripts, screenshots, response bodies, console and network logs to one folder per run (in run mode, the ledger's `run/evidence/<id>-harness/`). Redact tokens and personal data. *Done when:* a failed run leaves enough to see why without running it again.
 7. **Show it can fail.** Run it against the broken state, or with one expectation deliberately wrong, and watch it fail. Then run it against the fixed state three times. *Done when:* red once, green three times in a row.
-8. **Clean up.** Kill tmux sessions, browsers, debug ports, dev servers and temp profiles you started. Check with `tmux ls`, `pgrep -fl <name>` and `lsof -i :<port>` (`clean-shared-hosts`). Commit the harness to the repo only if it is reusable and the tier allows; otherwise record its path in the evidence. *Done when:* nothing you started is still running.
+8. **Clean up.** Kill tmux sessions, browsers, debug ports, dev servers and temp profiles you started. Check with `tmux ls`, `pgrep -fl <name>` and `lsof -i :<port>` (`clean-shared-hosts`). Commit the harness to the repo only if it is reusable and the tier allows: where there is a kit, in `.verify/helpers/`, executable and named under its Helpers (`../verify-kit/references/contract.md`). Otherwise record its path in the evidence. *Done when:* nothing you started is still running.
 
 ## Red flags
 | If you're thinking | Do this instead |

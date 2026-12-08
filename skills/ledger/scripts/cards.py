@@ -80,6 +80,12 @@ EXAMPLE = re.compile(r"example|sample|template|dist|default", re.I)
 SECRET_DATA = re.compile(r"(^|/)[^/]*(secret|credential)[^/]*?(\.(json|ya?ml|toml|txt|ini|properties|cfg|conf|env|xml))?$", re.I)
 CODE_FILE = re.compile(r"\.(py|js|jsx|ts|tsx|mjs|cjs|go|rs|java|kt|rb|php|cs|swift|scala|ex|exs|c|h|cc|cpp|hpp|sh|sql|tf|hcl)$", re.I)
 # What must not sit in a file that may be shared: where things run, who to write to, anything secret-shaped.
+# What a credential looks like whatever stands around it. A line that sets `token=$NOTES_TOKEN` names a variable and
+# holds none of these; the rule about such lines is the last one in PRIVATE and is for cards alone.
+TOKEN_SHAPES = (r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{20,}|"
+                r"\bsk-[A-Za-z0-9_-]{24,}|\bsk_(?:live|test)_[A-Za-z0-9]{16,}|\bxox[abprs]-[A-Za-z0-9-]{10,}|"
+                r"\bglpat-[A-Za-z0-9_-]{16,}|\bAIza[0-9A-Za-z_-]{30,}|"
+                r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]{0,40}PRIVATE KEY")
 PRIVATE = (("a URL", re.compile(r"[a-z][a-z0-9+.-]{0,20}://\S", re.I)),
            ("an email address", re.compile(r"[\w.+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}\b")),
            ("an IP address", re.compile(r"(?<![\w.=-])(?:\d{1,3}\.){3}\d{1,3}(?![\w-]|\.\d)|"
@@ -88,12 +94,7 @@ PRIVATE = (("a URL", re.compile(r"[a-z][a-z0-9+.-]{0,20}://\S", re.I)),
                                         r"(?<![\w:])(?=[0-9A-Fa-f:]{0,39}\d)(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}:){0,5}"
                                         r"[0-9A-Fa-f]{1,4}(?![\w:])")),
            ("a host and port", re.compile(r"\b(?:(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}|localhost):\d{2,5}\b", re.I)),
-           ("a secret-shaped string", re.compile(
-               r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{20,}|"
-               r"\bsk-[A-Za-z0-9_-]{24,}|\bsk_(?:live|test)_[A-Za-z0-9]{16,}|\bxox[abprs]-[A-Za-z0-9-]{10,}|"
-               r"\bglpat-[A-Za-z0-9_-]{16,}|\bAIza[0-9A-Za-z_-]{30,}|"
-               r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]{0,40}PRIVATE KEY|"
-               r"(?i:\b(?:password|passwd|secret|token|api[_-]?key)=\S{6,})")))
+           ("a secret-shaped string", re.compile(TOKEN_SHAPES + r"|(?i:\b(?:password|passwd|secret|token|api[_-]?key)=\S{6,})")))
 
 
 # The variables that point git at a repository. They are dropped, so an answer is about the folder asked for.

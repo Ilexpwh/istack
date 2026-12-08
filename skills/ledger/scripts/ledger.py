@@ -2950,6 +2950,8 @@ def main(argv=None):
             print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (LedgerError, OSError, ValueError, KeyError, TypeError) as exc:
+        if isinstance(exc, BrokenPipeError):  # the reader went away: `entry` deals with that
+            raise
         # Hook failures are visible, advisory, and never force a continuation loop.
         print(f"context-ledger: {str(exc)[:300]}", file=sys.stderr)
         return 1
@@ -2961,5 +2963,24 @@ def main(argv=None):
         return 1
 
 
+def entry():
+    """The command line. A reader that goes away before everything is printed (`| head`) is not this command's
+    failure: nothing is said of it when Python exits, and the exit code stays the command's own."""
+    code = 1
+    try:
+        try:
+            code = main()
+        except SystemExit as stop:  # how argparse leaves after --help, --version or a usage error
+            code = stop.code
+        if sys.stdout is not None:
+            sys.stdout.flush()
+    except BrokenPipeError:
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
+    return code
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(entry())

@@ -146,7 +146,7 @@ def hero(t):
                                        ("Done means seen working.", "verified")]):
         s.text(x, 210 + i * 35, line, 27, "display", color, weight=600, maxw=450)
     facts = []
-    for n, label in [("33", "skills"), ("13", "playbooks"), ("12", "principles"), ("2", "hooks")]:
+    for n, label in [("34", "skills"), ("13", "playbooks"), ("12", "principles"), ("2", "hooks")]:
         facts += [(n, 13.5, "mono", "ink", 700), (f" {label}   ", 13.5, "mono", "muted", None)]
     s.runs(x, 334, facts, maxw=450)
 
@@ -358,10 +358,10 @@ def ledger(t):
     return s
 
 
-TILES = [("295", "tests pass: ledger and its hooks, workspace map, guard, installer, miner, document checkers"),
-         ("140/140", "prompts reach their skill; 84/84 near-misses don't"),
+TILES = [("361", "tests pass: ledger and its hooks, workspace map, kit checker, guard, installer, miner, document checkers"),
+         ("144/144", "prompts reach their skill; 88/88 near-misses don't"),
          ("7/7", "checks in a live Claude Code run that fixed a planted bug"),
-         ("33/33", "skills pass SkillEvaluator's Tier 1 gate in CI")]
+         ("34/34", "skills pass SkillEvaluator's Tier 1 gate in CI")]
 
 
 def scorecard(t):
@@ -409,7 +409,7 @@ def chart(t):
         label = f"{round(100 * passed / total)}% · {passed} of {total}"
         s.text(x0 + w + 10, y + 15, label, 13.5, "body", "ink" if me else "muted", weight=700 if me else None,
                maxw=936 - (x0 + w + 10))
-    s.text(24, bottom + 50, "istack's CI now gates all 33 skills, with reviewed baselines for known false positives. "
+    s.text(24, bottom + 50, "istack's CI now gates all 34 skills, with reviewed baselines for known false positives. "
            "Details: docs/skillevaluator.", 13, "body", "muted", maxw=912)
     return s
 

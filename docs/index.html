@@ -326,7 +326,7 @@ footer { margin-top: 5rem; padding-block: 2rem 3rem; border-top: 1px solid var(-
           <a class="btn" href="https://github.com/Ilexpwh/istack">View on GitHub</a>
           <a class="btn ghost" href="https://github.com/Ilexpwh/istack/releases/tag/v0.7.0">Release notes</a>
         </div>
-        <p class="facts"><span><b>33</b> skills</span><span><b>13</b> playbooks</span><span><b>12</b> principles</span><span><b>5</b> subagents</span><span><b>2</b> hooks</span></p>
+        <p class="facts"><span><b>34</b> skills</span><span><b>13</b> playbooks</span><span><b>12</b> principles</span><span><b>5</b> subagents</span><span><b>2</b> hooks</span></p>
       </div>
 
       <div class="ledger-card" aria-label="Example ledger summary from an overnight run">
@@ -529,7 +529,7 @@ report stuck workers and take over their jobs.</pre>
         <div class="phase"><span class="pn">Design</span><span class="sk"><code>architect</code><code>frontend-ui</code></span></div>
         <div class="phase"><span class="pn">Plan</span><span class="sk"><code>plan-slices</code></span></div>
         <div class="phase"><span class="pn">Build</span><span class="sk"><code>fan-out</code><code>tdd</code><code>diagnose</code></span></div>
-        <div class="phase"><span class="pn">Verify</span><span class="sk"><code>prove-it-live</code><code>build-harness</code></span></div>
+        <div class="phase"><span class="pn">Verify</span><span class="sk"><code>prove-it-live</code><code>build-harness</code><code>verify-kit</code></span></div>
         <div class="phase"><span class="pn">Review</span><span class="sk"><code>review-change</code><code>show-the-work</code><code>security-check</code><code>threat-model</code><code>subtract</code><code>performance</code></span></div>
         <div class="phase"><span class="pn">Ship</span><span class="sk"><code>land</code><code>deploy-safely</code><code>cleanup</code></span></div>
         <div class="phase"><span class="pn">Report</span><span class="sk"><code>report</code><code>draft-message</code><code>systemview</code><code>techreport</code></span></div>
@@ -608,8 +608,8 @@ report stuck workers and take over their jobs.</pre>
       <h2>What has actually been run.</h2>
     </div>
     <div class="checks">
-      <div class="check"><span class="v">295</span><p>tests for the ledger engine and its hooks, run mode, the workspace map, guard, installer, session miner, systemview scripts and the document checker</p></div>
-      <div class="check"><span class="v">140/140</span><p>prompts route to the right skill; 84/84 near-misses don't</p></div>
+      <div class="check"><span class="v">361</span><p>tests for the ledger engine and its hooks, run mode, the workspace map, the verification kit, guard, installer, session miner, systemview scripts and the document checker</p></div>
+      <div class="check"><span class="v">144/144</span><p>prompts route to the right skill; 88/88 near-misses don't</p></div>
       <div class="check"><span class="v">7/7</span><p>checks passed when a real Claude Code session fixed a planted bug end to end</p></div>
       <div class="check"><span class="v">4/4</span><p>CI jobs green on Ubuntu and macOS, Python 3.10 and 3.14</p></div>
       <div class="check"><span class="v">~3.6k</span><p>tokens of skill descriptions per session; bodies load only when used</p></div>
@@ -620,7 +620,7 @@ report stuck workers and take over their jobs.</pre>
         <p>NVIDIA's open-source skill evaluator, run on istack and six well-known engineering packs: 236 skills in all.</p>
       </div>
       <div class="checks">
-        <div class="check"><span class="v">33/33</span><p>skills pass the Tier 1 gate in CI, with reviewed baselines; 25/30 outright as first shipped, second of seven packs</p></div>
+        <div class="check"><span class="v">34/34</span><p>skills pass the Tier 1 gate in CI, with reviewed baselines; 25/30 outright as first shipped, second of seven packs</p></div>
         <div class="check"><span class="v">0</span><p>schema failures, one of three packs with none</p></div>
         <div class="check"><span class="v">88.2</span><p>mean quality score out of 100 (grade B); every skill above the pass mark</p></div>
         <div class="check"><span class="v">0</span><p>exploitable security findings; all 39 critical and high scanner hits reviewed</p></div>

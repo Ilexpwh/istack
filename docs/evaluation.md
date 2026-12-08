@@ -17,6 +17,10 @@ The automated suite checks observable mechanics: task and host isolation, revisi
 
 The file-only recovery fixture starts with a goal and checkpoint, runs a PreCompact event, then binds another host/session and runs SessionStart. It checks that the objective, constraints, unresolved verification, failed approach and next step survive without a transcript. This is a protocol test, not an LLM performance evaluation.
 
+## Kit checker: deterministic and live coverage
+
+`tests/test_verify_kit.py` holds the verification kit's checker to its format reference: one case per rule of the format, each state `stale` can report, and the one command that writes, down to the bytes it leaves alone. Each finding of the adversarial reviews is kept as a test. One test is live: it starts the fixture notes service from `evals/behaviour/fixtures/`, drives it through the hand-built kit there, stamps, changes covered code, and breaks the build to see the smoke check fail. That test proves the checker and one kit against a product that really runs. It says nothing about whether a model follows the skill; no model run of `/verify-kit` has been graded yet.
+
 ## Manual or model-driven comparison
 
 For an accuracy claim, use matched repository snapshots and tasks with objective tests. Evaluate at least these arms:

@@ -7,6 +7,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -1527,6 +1528,17 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(inventory.ENV_FILE.search("app/.env.production"))
         self.assertTrue(inventory.ENV_EXAMPLE.search(".env.example"))
         self.assertFalse(inventory.ENV_EXAMPLE.search(".env.local"))
+
+    def test_a_reader_that_goes_away_is_not_a_failure(self):
+        """`| head` closes the pipe early. The command keeps its own exit code and Python says nothing at exit."""
+        for command in (("check", "ROOT"), ("inventory", "ROOT"), ("stale", "ROOT"), ("--help",)):
+            line = [sys.executable, "-I", str(ROOT / "skills/workspace/scripts/workspace.py"), *[str(self.root) if part == "ROOT" else part for part in command]]
+            read = subprocess.run(line, capture_output=True, text=True)
+            child = subprocess.Popen(line, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            child.stdout.close()
+            errors = child.stderr.read().decode()
+            self.assertEqual((child.wait(), "Exception ignored" in errors, "BrokenPipe" in errors),
+                             (read.returncode, False, False), command)
 
 
 if __name__ == "__main__":

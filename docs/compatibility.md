@@ -63,4 +63,6 @@ It found an existing unowned skill or a modified installed file. Preserve the cu
 
 ## Platform limits
 
+A verification kit lives in `.verify/` inside the repository, which both hosts can write. Codex and any other host are led to it by the `Verification kit:` line in `AGENTS.md`. The `verify-<app>` pointer skill is written for Claude Code only: Codex keeps `.agents/` read-only by default, so no pointer is put there.
+
 The hook commands and standalone installer use POSIX shell quoting and `python3`; Windows has not been validated. Hosts that do not support the required hook events can still use the skills and the ledger CLI manually. The package does not alter compaction thresholds, implement a token counter, rerun the agent by itself after a session ends, or train an SSSM. The opt-in keep-going guard is a bounded nudge inside a session; on Codex it follows the documented hook contract and has not yet been seen working there.

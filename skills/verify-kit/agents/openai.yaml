@@ -1,0 +1,6 @@
+interface:
+  display_name: "Verify kit"
+  short_description: "Build or audit a repository's verification kit and journey map"
+  default_prompt: "Use $verify-kit to build this repository's verification kit, or with audit to drive the journeys the code has moved under."
+policy:
+  allow_implicit_invocation: false

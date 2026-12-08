@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 33 skills, 13 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
+  <img src="docs/assets/hero-light.svg" alt="istack. Delegate outcomes. Trust the ledger. Done means seen working. 34 skills, 13 playbooks, 12 principles, 2 hooks. Example tracker item W1, Limiter middleware, moving from todo to verified overnight." width="100%">
 </picture>
 
 <p align="center">
@@ -8,13 +8,13 @@
   <img src="https://img.shields.io/badge/version-0.7.0-blue" alt="version 0.7.0">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT licence">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-555" alt="hosts: Claude Code and Codex">
-  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-33%2F33%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 33 of 33 skills"></a>
-  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-140%2F140-2B4FC6" alt="routing evals 140 of 140"></a>
+  <a href="docs/skillevaluator/README.md"><img src="https://img.shields.io/badge/NVIDIA%20SkillEvaluator%20Tier%201%20gate-34%2F34%20skills-2B4FC6" alt="NVIDIA SkillEvaluator Tier 1 gate: 34 of 34 skills"></a>
+  <a href="docs/evaluation.md"><img src="https://img.shields.io/badge/routing%20evals-144%2F144-2B4FC6" alt="routing evals 144 of 144"></a>
 </p>
 
 A methodology pack for coding agents, for when you hand over a whole outcome instead of sitting at the keyboard. You say what should be true, agree a one-page charter, and walk away. The agent takes it from issue to verified release, in parallel where it can. You come back to a ledger that answers "is it done?", lists the one command that needs you, and links the evidence for everything else.
 
-It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 13 playbooks, 33 skills, a ledger engine and two hooks, for Claude Code and Codex.
+It packages one engineer's way of running agents across many repositories (multi-day runs, specs that arrive as meetings, hundreds of pull requests) into one router, 13 playbooks, 34 skills, a ledger engine and two hooks, for Claude Code and Codex.
 
 ```
 /istack-mode I'll be away until 09:00. Take over and finish this outcome end to end:
@@ -105,7 +105,7 @@ Autonomy is set per outcome, in the charter, not globally.
 
 ## Skills
 
-Thirty-three skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
+Thirty-four skills by lifecycle phase. Full catalog with descriptions: [docs/skills.md](docs/skills.md).
 
 | Phase | Skills |
 |---|---|
@@ -115,7 +115,7 @@ Thirty-three skills by lifecycle phase. Full catalog with descriptions: [docs/sk
 | Design | [`architect`](skills/architect/SKILL.md) · [`frontend-ui`](skills/frontend-ui/SKILL.md) |
 | Plan | [`plan-slices`](skills/plan-slices/SKILL.md) |
 | Build | [`fan-out`](skills/fan-out/SKILL.md) · [`tdd`](skills/tdd/SKILL.md) · [`diagnose`](skills/diagnose/SKILL.md) |
-| Verify | [`prove-it-live`](skills/prove-it-live/SKILL.md) · [`build-harness`](skills/build-harness/SKILL.md) |
+| Verify | [`prove-it-live`](skills/prove-it-live/SKILL.md) · [`build-harness`](skills/build-harness/SKILL.md) · [`verify-kit`](skills/verify-kit/SKILL.md) |
 | Review | [`review-change`](skills/review-change/SKILL.md) · [`show-the-work`](skills/show-the-work/SKILL.md) · [`security-check`](skills/security-check/SKILL.md) · [`threat-model`](skills/threat-model/SKILL.md) · [`subtract`](skills/subtract/SKILL.md) · [`performance`](skills/performance/SKILL.md) |
 | Ship | [`land`](skills/land/SKILL.md) · [`deploy-safely`](skills/deploy-safely/SKILL.md) · [`cleanup`](skills/cleanup/SKILL.md) |
 | Report | [`report`](skills/report/SKILL.md) · [`draft-message`](skills/draft-message/SKILL.md) · [`systemview`](skills/systemview/SKILL.md) · [`techreport`](skills/techreport/SKILL.md) |
@@ -195,6 +195,30 @@ Real work crosses repositories. [`/workspace`](skills/workspace/SKILL.md) gives 
 - **The map says when it is stale.** `stale` reads the cited lines again at HEAD. A changed line, a new edge, a renamed file, or a new use of something the card ruled out turns the card stale or broken. A card is stamped only when every token is on the line it cites.
 - **The ledger uses it.** Tracker rows name their repository and branch, and the first time a session works in a repository the hook says what it depends on and what uses it.
 
+## The verification kit
+
+Every session used to work out again how to start a product and how to drive it. [`/verify-kit`](skills/verify-kit/SKILL.md) writes that down once, in the repository, and a script says which part of it the code has moved under.
+
+```
+<repository>/.verify/
+  README.md            Launch, Doctor, Drive, Evidence, Cleanup, Helpers, Checks
+  features/<name>.md   one user journey: how to reach it, how to drive it, what proves it
+  helpers/             the scripts the kit calls
+  evidence/            what drives captured; never committed
+```
+
+```
+---
+feature: search-notes
+covers: notes/search.py, notes/server.py
+checked: 2026-12-08 50abf13d5e4d sha256:8f577d807309
+---
+```
+
+- **It was run before it was written down.** Doctor passed against a running instance and failed against a stopped one, each journey was seen failing once before a pass counted, and a fresh agent drove one journey from the pointer line alone.
+- **It says when it is stale.** A journey names the code that is its own. `stale` lists the journeys whose code changed since they were last driven, and `/verify-kit audit` drives those and the three oldest stamps.
+- **A stamp is a claim, not a verdict.** It says someone drove the journey against that code. `stale` can only add work, `check` never fails because a journey is stale, and a verdict on a change still comes from [`prove-it-live`](skills/prove-it-live/SKILL.md) on the target.
+
 ## Hooks
 
 | Hook | Does |
@@ -230,13 +254,13 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="295 tests pass; 140 of 140 routing prompts reach their skill and 84 of 84 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 33 of 33 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="361 tests pass; 144 of 144 routing prompts reach their skill and 88 of 88 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 34 of 34 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **295 pass** (ledger engine and its hooks, run mode, the workspace map scripts, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
-| Routing evals | **140/140** prompts reach the right skill; **84/84** close-sounding prompts don't | `python3 evals/routing/run.py` |
+| Unit and integration tests | **361 pass** (ledger engine and its hooks, run mode, the workspace map scripts, the verification kit's checker, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
+| Routing evals | **144/144** prompts reach the right skill; **88/88** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
 | Structure and secrets | Every skill against the template, links, manifests, every hook command for both hosts, a secret scan | `python3 scripts/validate.py` |
@@ -245,7 +269,7 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 We ran NVIDIA's open-source [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.4.0 on istack and six well-known engineering packs (236 skills):
 
-- **33 of 33 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
+- **34 of 34 skills pass the Tier 1 gate in CI**, with reviewed baselines for known false positives. As first shipped, 25 of 30 passed outright, the second-highest rate of the seven packs.
 - **Zero schema failures**, one of three packs with none.
 - **Quality 88.2 / 100 (grade B)**, with every skill above the pass mark.
 - **No exploitable security finding.** All 39 critical and high scanner hits were reviewed; most are warnings in the text that forbid the risky command.

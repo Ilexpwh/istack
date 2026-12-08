@@ -1,0 +1,8 @@
+{"prompt": "build a verification kit for this repository so agents stop rediscovering how to run it", "expect": "verify-kit"}
+{"prompt": "/verify-kit audit, the journey map has drifted since the checkout rewrite", "expect": "verify-kit"}
+{"prompt": "write down once how to start, health-check, operate and clean up this product, with a map of user journeys", "expect": "verify-kit"}
+{"prompt": "the verification kit is out of date, audit it and drive the journeys again", "expect": "verify-kit"}
+{"prompt": "verify the app works", "not": "verify-kit"}
+{"prompt": "did the fix actually work on staging, show me the evidence", "not": "verify-kit"}
+{"prompt": "build a harness that drives the TUI through tmux and takes screenshots", "not": "verify-kit"}
+{"prompt": "map this codebase for a new engineer, modules and request flow", "not": "verify-kit"}

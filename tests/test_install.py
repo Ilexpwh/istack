@@ -46,11 +46,20 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(run.returncode, 1, run.stderr)
         self.assertIn("AGENTS.md: missing or unreadable at the workspace root", run.stdout)
         self.assertEqual(run.stderr, "")
+        kit = subprocess.run([sys.executable, "-I", str(skills / "verify-kit/scripts/check_kit.py"), "check", str(self.root)],
+                             capture_output=True, text=True)  # the kit checker loads the workspace script, which loads the cards
+        self.assertEqual((kit.returncode, kit.stdout.splitlines()[0], kit.stderr), (1, ".verify: no kit here", ""))
         (skills / "systemview/scripts/inventory.py").unlink()  # one skill copied without the others
         alone = subprocess.run([sys.executable, "-I", str(skills / "workspace/scripts/workspace.py"), "edges", str(self.root)],
                                capture_output=True, text=True)
         self.assertEqual(alone.returncode, 2)
         self.assertIn("install the systemview skill too", alone.stderr)
+        self.assertNotIn("Traceback", alone.stderr)
+        (skills / "workspace/scripts/workspace.py").unlink()
+        alone = subprocess.run([sys.executable, "-I", str(skills / "verify-kit/scripts/check_kit.py"), "check", str(self.root)],
+                               capture_output=True, text=True)
+        self.assertEqual(alone.returncode, 2)
+        self.assertIn("install the workspace skill too", alone.stderr)
         self.assertNotIn("Traceback", alone.stderr)
 
     def test_user_edits_block_upgrade_before_any_writes(self):

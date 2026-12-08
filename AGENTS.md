@@ -21,7 +21,7 @@ To feed in sessions, ledgers or ideas, use the maintainer skill `evolve-stack` (
 
 ## Map
 - `skills/<name>/`: shipped skills. `skills/istack-mode/` holds the router, `playbooks/`, `principles/`, `templates/`, `worker.md` and `scripts/guard.py`.
-- `skills/ledger/scripts/ledger.py`: the one ledger engine, used by every skill and both hosts' hooks. `cards.py` beside it reads a workspace index and its connection cards; the hook and `skills/workspace/scripts/workspace.py` load it by path.
+- `skills/ledger/scripts/ledger.py`: the one ledger engine, used by every skill and both hosts' hooks. `cards.py` beside it reads a workspace index and its connection cards; the hook and `skills/workspace/scripts/workspace.py` load it by path. `skills/verify-kit/scripts/check_kit.py` loads `workspace.py` in turn: the one writer of stamped files lives there.
 - `agents/`: Claude Code subagents. `hooks/`: generated wiring.
 - `evals/`: routing cases and behaviour fixtures. `tests/`: engine, guard, installer and miner tests.
 - `.agents/skills/`: maintainer-only skills, not shipped. `.claude/skills` holds generated pointers to them, and `.claude/CLAUDE.md` imports this file.

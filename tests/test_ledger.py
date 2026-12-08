@@ -2171,6 +2171,17 @@ class LedgerTests(unittest.TestCase):
         ledger.write_json(self.root / ledger.STORE / "config.json", {"sync_guard": "off"})
         self.assertIsNone(self.event("PostToolUse", tool_name="Read", cwd=str(api), tool_input={"file_path": str(api / "a")}))
 
+    def test_a_reader_that_goes_away_is_not_a_failure(self):
+        """`| head` closes the pipe early. The command keeps its own exit code and Python says nothing at exit."""
+        for command in (("--root", "ROOT", "list"), ("--version",), ("--help",), ("--root", "ROOT", "doctor")):
+            line = [sys.executable, "-I", str(CLI), *[str(self.root) if part == "ROOT" else part for part in command]]
+            read = subprocess.run(line, capture_output=True, text=True)
+            child = subprocess.Popen(line, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            child.stdout.close()
+            errors = child.stderr.read().decode()
+            self.assertEqual((child.wait(), "Exception ignored" in errors, "BrokenPipe" in errors),
+                             (read.returncode, False, False), command)
+
 
 if __name__ == "__main__":
     unittest.main()

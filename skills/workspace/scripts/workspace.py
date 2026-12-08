@@ -38,6 +38,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import stat
 import tempfile
 
@@ -96,7 +97,8 @@ KIND_HINTS = (("event", re.compile(r"topic|queue|publish|subscribe|consumer|prod
 
 
 def out(text=""):
-    sys.stdout.write(text + "\n")
+    if sys.stdout is not None:  # a command line started with its output closed has nowhere to print
+        sys.stdout.write(text + "\n")
 
 
 def text_of(raw):
@@ -900,29 +902,36 @@ def renamed(card, searched_by):
     return bool(stamped) and names_digest(searched_by or {}) not in (None, stamped)
 
 
-def open_map(listed):
-    """The map folder, held open, or None. What comes back stays with the folder itself whatever happens to its name
-    afterwards, and it is given only when the folder is, on disk, the very one the index was judged to name: not
-    a link, and not another folder put in its place while the search ran. Where a system cannot write into a
-    folder it holds open, the folder's path comes back after the same check."""
-    chart = listed.get("map")
-    if chart is None or listed.get("map_id") is None or cards.linked(chart):
+def open_folder(folder, judged):
+    """A folder, held open, or None. What comes back stays with the folder itself whatever happens to its name
+    afterwards, and it is given only when the folder is, on disk, the very one that was judged (`judged` is what
+    `cards.ident` said of it then): not a link, and not another folder put in its place since. Where a system
+    cannot write into a folder it holds open, the folder's path comes back after the same check. The kit checker
+    of the verify-kit skill writes its stamps through this too."""
+    if folder is None or judged is None or cards.linked(folder):
         return None
     if not WRITES_INSIDE:
-        return chart if cards.ident(chart) == listed["map_id"] else None
+        return folder if cards.ident(folder) == judged else None
     try:
-        handle = os.open(chart, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        handle = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except (OSError, ValueError):
         return None
     entry = os.fstat(handle)
-    if (entry.st_dev, entry.st_ino) != listed["map_id"]:
+    if (entry.st_dev, entry.st_ino) != judged:
         os.close(handle)
         return None
     return handle
 
 
-def card_bytes(folder, name):
-    """(bytes, mode) of a card inside the map folder, never through a link and never from a pipe, or (None, None)."""
+def open_map(listed):
+    """The map folder, held open, or None: the folder the index was judged to name, and no other put in its place
+    while the search ran."""
+    return open_folder(listed.get("map"), listed.get("map_id"))
+
+
+def card_bytes(folder, name, limit=None):
+    """(bytes, mode) of a card inside the map folder, never through a link and never from a pipe, or (None, None).
+    A file over `limit` bytes (four cards' worth unless given) is not read."""
     inside = {"dir_fd": folder} if isinstance(folder, int) else {}
     where = name if isinstance(folder, int) else os.path.join(folder, name)
     try:
@@ -931,7 +940,7 @@ def card_bytes(folder, name):
         return None, None
     try:
         entry, chunks = os.fstat(handle), []
-        if not stat.S_ISREG(entry.st_mode) or entry.st_size > cards.CARD_BYTES * 4:
+        if not stat.S_ISREG(entry.st_mode) or entry.st_size > (limit or cards.CARD_BYTES * 4):
             return None, None
         while True:
             chunk = os.read(handle, 65536)
@@ -945,12 +954,12 @@ def card_bytes(folder, name):
         os.close(handle)
 
 
-def rewrite(folder, name, checked=None, block=None):
+def rewrite(folder, name, checked=None, block=None, limit=None):
     """Write a card's stamp line and its generated block, and nothing else: every other line, the file's mode, its
-    line endings and a byte-order mark stay as they were. The card is read and replaced inside the map folder
-    `open_map` gave, in one step, and never through a link. True when it was written, False when nothing had to
-    change, None when it could not be done."""
-    raw, mode = card_bytes(folder, name)
+    line endings and a byte-order mark stay as they were. The card is read and replaced inside the folder
+    `open_folder` gave, in one step, and never through a link. True when it was written, False when nothing had
+    to change, None when it could not be done."""
+    raw, mode = card_bytes(folder, name, limit)
     if raw is None:
         return None
     mark = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
@@ -971,27 +980,42 @@ def rewrite(folder, name, checked=None, block=None):
     new = mark + "\n".join(lines).encode("utf-8", errors="surrogateescape")
     if new == raw:
         return False
+    return put(folder, name, new, mode, was=raw)
+
+
+def put(folder, name, new, mode, was=None):
+    """Replace one file inside a folder `open_folder` gave: written beside it as a draft and renamed over it in
+    one step, never through a link, with `mode` kept. With `was`, only while the file still holds those bytes: it
+    is read once more just before the rename, so an edit made since it was first read is not written over. An
+    edit that lands in the instant between that last look and the rename is lost, as it would be to any other
+    program that saves the file then. True when written, None when it could not be."""
     inside = {"dir_fd": folder} if isinstance(folder, int) else {}
     both = {"src_dir_fd": folder, "dst_dir_fd": folder} if isinstance(folder, int) else {}
     place = (lambda entry: entry) if isinstance(folder, int) else (lambda entry: os.path.join(folder, entry))
-    draft = f".{name}.{os.getpid()}.draft"
+    draft, left = f".{name}.{os.getpid()}.draft", True  # a draft may lie there from here on, until it is known not to
     try:
-        handle = os.open(place(draft), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600, **inside)
-    except (OSError, ValueError):
-        return None
-    try:
+        try:
+            handle = os.open(place(draft), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600, **inside)
+        except (OSError, ValueError):
+            left = False  # none was made: a file of that name is someone else's, and stays
+            return None
         with os.fdopen(handle, "wb") as out_file:
             out_file.write(new)
             out_file.flush()
             if hasattr(os, "fchmod"):
                 os.fchmod(out_file.fileno(), mode)
+        if was is not None and card_bytes(folder, name, max(len(was), 1))[0] != was:
+            return None  # the file changed after it was read
         os.replace(place(draft), place(name), **both)
+        left = False
     except OSError:
-        try:
-            os.unlink(place(draft), **inside)
-        except OSError:
-            pass
         return None
+    finally:  # whatever stopped this, at whatever moment, a request to end included: no draft is left behind
+        if left:
+            try:
+                os.unlink(place(draft), **inside)
+            except OSError:
+                pass
     return True
 
 
@@ -1142,15 +1166,59 @@ def main(argv=None):
         if name == "stale":
             sub.add_argument("--fast", action="store_true")
     args = parser.parse_args(argv)
-    root = cards.real(Path(args.root).expanduser()) if "\0" not in args.root else None
+    try:
+        root = cards.real(Path(args.root).expanduser()) if "\0" not in args.root else None
+    except (RuntimeError, OSError, ValueError):  # `~nobody/x` names no home folder
+        root = None
     if root is None or not cards.there(root, "dir"):
         parser.error(f"not a directory: {args.root[:200]!r}")
     try:
         return run(args, root)
+    except BrokenPipeError:  # the reader went away: `entry` deals with that
+        raise
     except Exception as error:  # what a workspace holds was written by others: say what stopped this, without a trace
         sys.stderr.write(f"workspace.py: could not finish {args.command}: {type(error).__name__}: {str(error)[:300]}\n")
         return 2
 
 
+ENDING = []  # the requests to end this command that were heard, in the order they came
+
+
+def ended(number, frame):
+    """A request to end the command (an interrupt, SIGTERM, SIGHUP) ends it as an exception, so that what a write
+    began is put away first and nothing is printed of it. Only the first is heard: a second must not cut the
+    putting away short."""
+    ENDING.append(number)
+    if len(ENDING) == 1:
+        raise SystemExit(128 + number)
+
+
+def entry(command=None):
+    """The command line. A reader that goes away before everything is printed (`| head`) is not this command's
+    failure: nothing is said of it when Python exits, and the exit code stays the command's own. Told to end, the
+    command exits with 128 plus the signal's number; a signal its caller told it to ignore stays ignored. The kit
+    checker of the verify-kit skill ends through this too, with its own `main`."""
+    code = 1
+    for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+        try:
+            if signal.getsignal(getattr(signal, name)) is not signal.SIG_IGN:
+                signal.signal(getattr(signal, name), ended)
+        except (AttributeError, ValueError, OSError):  # no such signal here, or this is not the main thread
+            pass
+    try:
+        try:
+            code = (command or main)()
+        except SystemExit as stop:  # how argparse leaves after --help, --version or a usage error
+            code = stop.code
+        if sys.stdout is not None:
+            sys.stdout.flush()
+    except BrokenPipeError:
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except (OSError, ValueError):
+            pass
+    return code
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(entry())
