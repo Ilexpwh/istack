@@ -1,6 +1,7 @@
 """The HTTP surface: GET /health, GET /notes, GET /notes?q=<word>, POST /notes."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import socketserver
 from urllib.parse import parse_qs, urlparse
 
 from . import VERSION, search, store
@@ -48,8 +49,17 @@ def handler(folder):
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        """Bind, and take the address for the server's name. The standard server asks the resolver for a name for
+        its address at this point; on some machines that answer takes longer than a launch should wait, and
+        nothing here uses the name."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def serve(port, folder):
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler(folder))
+    server = Server(("127.0.0.1", port), handler(folder))
     print(f"listening on {server.server_address[1]}", flush=True)
     try:
         server.serve_forever()

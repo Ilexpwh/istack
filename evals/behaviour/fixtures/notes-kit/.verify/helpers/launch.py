@@ -32,5 +32,8 @@ while time.monotonic() < deadline:
     if server.poll() is not None:
         break
     time.sleep(0.1)
+ended = server.poll()
 server.kill()
-sys.exit("not ready within 10 s; see .verify/run/server.log")
+last = (RUN / "server.log").read_text(errors="replace").strip().splitlines()[-5:]  # the reason, for whoever cannot open the file
+sys.exit(("not ready within 10 s" if ended is None else f"the product ended with status {ended} before it was ready")
+         + "; .verify/run/server.log " + ("ends: " + " | ".join(last) if last else "is empty"))

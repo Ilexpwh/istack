@@ -2,6 +2,12 @@
 
 Newest first. One entry per processed batch of inputs.
 
+## 2026-12-08: CI failed on the 0.8.0 release commit
+- **Input:** the CI run on the release commit. Both macOS jobs failed on one test, the live one that starts the fixture notes service through its kit; both Ubuntu jobs and the SkillEvaluator job passed, and so had every check on the development machine, which is a Mac.
+- **Found:** the test was right and the fixture was not. Its launch waits ten seconds for the service to say it is listening, and on the macOS runners the service was still starting when they were over. Python's standard HTTP server asks the resolver for a name for the address it binds before it listens; that answer comes in 7 ms on the development machine and takes longer than ten seconds there. The launch's message pointed at a log file in a folder that was gone by the time anyone could read it, so the log's timestamps had to say how long the launch had waited.
+- **Accepted:** the fixture's server takes its address for its name and asks nobody (E41). A test starts the product under a resolver made slow on purpose, and fails without the fix. The launch helper says whether the product ended or is still starting and prints the end of its log. The failure was reproduced on the development machine from the pushed commit by slowing that lookup: the same message after 10.2 seconds, and 0.3 seconds with the fix under the same slowing.
+- **Deferred:** saying the same in the skill, for every kit's Launch: a launch that fails prints why, and its wait is measured on the slowest machine that will run it. One real kit should show whether the template needs the sentence.
+
 ## 2026-12-08: a verification kit
 - **Input:** the maintainer's request to close the verification gaps, with pstack's verification skills as the model; a first-hand reading of pstack's `create-verification-skill` and `maintain-verification-skill`; the design review for this release (the third of the three in the entry "a ledger that stays true").
 - **Accepted:** one user-invoked skill with two modes, `verify-kit`, and a checker script with `check`, `stale` and `stamp` (E40). The kit lives in `.verify/` and not under `.agents/`, which Codex keeps read-only by default, and is found through one line in `AGENTS.md`. A journey's file carries `covers:` and a stamp that only the script writes, so staleness is read from git and not from anyone's memory. Three existing skills use a kit where one exists.

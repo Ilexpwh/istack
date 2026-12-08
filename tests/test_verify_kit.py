@@ -1444,6 +1444,25 @@ class LiveKitTests(unittest.TestCase):
         self.assertEqual(code, 0, output)
         return self.repo / output.split("evidence ", 1)[1] / "transcript.txt"
 
+    def test_the_product_starts_without_waiting_for_a_name_for_its_address(self):
+        """On some machines the resolver takes longer than a launch waits to name the address a server listens on,
+        and the standard server asks it before it listens: the first run of this suite on macOS in CI failed so."""
+        slow = Path(self.tmp.name) / "slow-resolver"
+        slow.mkdir()
+        (slow / "sitecustomize.py").write_text("import socket, time\n_real = socket.getfqdn\n\n\ndef getfqdn(name=''):\n"
+                                               "    time.sleep(30)\n    return _real(name)\n\n\nsocket.getfqdn = getfqdn\n")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": str(slow)}):
+            started = time.monotonic()
+            code, output = self.helper("launch.py")
+        self.assertEqual(code, 0, output)
+        self.assertLess(time.monotonic() - started, 8, output)
+        self.assertEqual(self.helper("doctor.py")[0], 0)
+        (self.repo / "notes/__main__.py").write_text("raise SystemExit('the product is broken')\n")
+        self.assertEqual(self.helper("stop.py")[0], 0)
+        code, output = self.helper("launch.py")  # and a launch that fails says why, where nobody can open its log
+        self.assertEqual((code, output), (1, "the product ended with status 1 before it was ready; .verify/run/server.log ends: "
+                                             "the product is broken"))
+
     def test_a_real_product_is_driven_stamped_changed_and_broken(self):
         code, output = self.kit("check")
         self.assertEqual((code, output.count("never driven and stamped"), output.splitlines()[-1]), (1, 2, "2 finding(s)"))

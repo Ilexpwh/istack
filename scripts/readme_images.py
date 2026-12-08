@@ -358,7 +358,7 @@ def ledger(t):
     return s
 
 
-TILES = [("361", "tests pass: ledger and its hooks, workspace map, kit checker, guard, installer, miner, document checkers"),
+TILES = [("362", "tests pass: ledger and its hooks, workspace map, kit checker, guard, installer, miner, document checkers"),
          ("144/144", "prompts reach their skill; 88/88 near-misses don't"),
          ("7/7", "checks in a live Claude Code run that fixed a planted bug"),
          ("34/34", "skills pass SkillEvaluator's Tier 1 gate in CI")]

@@ -254,12 +254,12 @@ They combine well. What istack borrowed from each, and what it adds: [docs/compa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scorecard-dark.svg">
-  <img src="docs/assets/scorecard-light.svg" alt="361 tests pass; 144 of 144 routing prompts reach their skill and 88 of 88 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 34 of 34 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
+  <img src="docs/assets/scorecard-light.svg" alt="362 tests pass; 144 of 144 routing prompts reach their skill and 88 of 88 near-misses don't; 7 of 7 checks in a live Claude Code bug-fix run; 34 of 34 skills pass the NVIDIA SkillEvaluator Tier 1 gate in CI." width="100%">
 </picture>
 
 | | Result | Command |
 |---|---|---|
-| Unit and integration tests | **361 pass** (ledger engine and its hooks, run mode, the workspace map scripts, the verification kit's checker, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
+| Unit and integration tests | **362 pass** (ledger engine and its hooks, run mode, the workspace map scripts, the verification kit's checker, guard, installer, session miner, systemview scripts, the ambitious document checker) | `python3 -m unittest discover -s tests` |
 | Routing evals | **144/144** prompts reach the right skill; **88/88** close-sounding prompts don't | `python3 evals/routing/run.py` |
 | Behaviour eval | **7/7** checks when a real Claude Code session fixed a planted bug end to end | `evals/behaviour/run.sh claude` (manual; spends tokens) |
 | CI | **4/4** jobs green: Ubuntu and macOS, Python 3.10 and 3.14 | [ci.yml](.github/workflows/ci.yml) |
